@@ -527,8 +527,8 @@ class BrowseActivity : BaseActivity() {
 
         pane.isVisible = true
         findViewById<View>(R.id.previewSep).isVisible = true
-        (findViewById<View>(R.id.itemsPane).layoutParams as LinearLayout.LayoutParams).weight = 3.0f
-        (pane.layoutParams as LinearLayout.LayoutParams).weight = 4.7f
+        (findViewById<View>(R.id.itemsPane).layoutParams as LinearLayout.LayoutParams).weight = 3.6f
+        (pane.layoutParams as LinearLayout.LayoutParams).weight = 4.1f
         pane.requestLayout()
         findViewById<View>(R.id.btnFullscreen).setOnClickListener { previewItem?.let { openItem(it, 0) } }
         findViewById<View>(R.id.btnSearch).setOnClickListener {
