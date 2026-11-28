@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">My TV</string>
+    <string name="app_name">DreamTV</string>
 
     <string name="login_title">Add your subscription</string>
     <string name="xtream">Xtream Codes</string>
