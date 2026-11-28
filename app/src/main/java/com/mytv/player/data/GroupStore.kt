@@ -85,6 +85,12 @@ class GroupStore(context: Context) {
         sp.edit().putString("r_${type.name}", gson.toJson(list)).apply()
     }
 
+    fun removeRecents(type: ContentType, keys: Collection<String>) {
+        val list = recents(type)
+        list.removeAll(keys.toSet())
+        sp.edit().putString("r_${type.name}", gson.toJson(list)).apply()
+    }
+
     fun clearRecents(type: ContentType) {
         sp.edit().remove("r_${type.name}").apply()
     }

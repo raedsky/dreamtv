@@ -173,4 +173,8 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="update_allow_install">Güncellemeleri yüklemek için bu uygulamaya bir kez uygulama yükleme izni verin, sonra geri dönüp tekrar basın.</string>
     <string name="open_settings">Ayarları aç</string>
     <string name="update_now">İçeriği yenile</string>
+    <string name="select_all">Tümünü seç</string>
+    <string name="delete_selected">Seçilenleri sil</string>
+    <string name="history_empty">Geçmiş boş</string>
+    <string name="history_removed">%d öğe silindi</string>
 </resources>

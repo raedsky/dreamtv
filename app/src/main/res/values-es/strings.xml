@@ -173,4 +173,8 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="update_allow_install">Para instalar actualizaciones, permite una vez que esta app instale apps, luego vuelve y pulsa de nuevo.</string>
     <string name="open_settings">Abrir ajustes</string>
     <string name="update_now">Actualizar contenido</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="delete_selected">Eliminar selección</string>
+    <string name="history_empty">Historial vacío</string>
+    <string name="history_removed">%d elemento(s) eliminado(s)</string>
 </resources>

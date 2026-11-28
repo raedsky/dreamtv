@@ -176,4 +176,8 @@
     <string name="update_allow_install">To install updates, allow this app to install apps once. Turn it on in the next screen, then come back and press Update again.</string>
     <string name="open_settings">Open settings</string>
     <string name="update_now">Refresh content</string>
+    <string name="select_all">Select all</string>
+    <string name="delete_selected">Delete selected</string>
+    <string name="history_empty">No history yet</string>
+    <string name="history_removed">Removed %d item(s)</string>
 </resources>

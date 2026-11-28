@@ -109,9 +109,46 @@ class SettingsActivity : BaseActivity() {
 
     // ---------------- الخيارات ----------------
 
+    /** يعرض سجل المشاهدة ونختار منه ما نريد مسحه. */
     private fun clearHistory(type: ContentType) {
-        app.groups.clearRecents(type)
-        Toast.makeText(this, R.string.history_cleared, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val keys = app.groups.recents(type)
+            if (keys.isEmpty()) {
+                Toast.makeText(this@SettingsActivity, R.string.history_empty, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val index = runCatching { app.repo.load(type).items.associateBy { it.key } }.getOrDefault(emptyMap())
+            val names = keys.map { k -> index[k]?.name ?: k.substringAfterLast('|').substringAfterLast(':') }
+            val labels = (listOf(getString(R.string.select_all)) + names).toTypedArray()
+            val checked = BooleanArray(labels.size)
+            val dlg = AlertDialog.Builder(this@SettingsActivity)
+                .setTitle(when (type) {
+                    ContentType.LIVE -> R.string.clear_live_history
+                    ContentType.MOVIE -> R.string.clear_movies_history
+                    else -> R.string.clear_series_history
+                })
+                .setMultiChoiceItems(labels, checked) { d, which, isChecked ->
+                    val lv = (d as AlertDialog).listView
+                    if (which == 0) {
+                        for (i in checked.indices) { checked[i] = isChecked; lv.setItemChecked(i, isChecked) }
+                    } else {
+                        checked[which] = isChecked
+                        val all = (1 until checked.size).all { checked[it] }
+                        checked[0] = all; lv.setItemChecked(0, all)
+                    }
+                }
+                .setPositiveButton(R.string.delete_selected) { _, _ ->
+                    val sel = keys.filterIndexed { i, _ -> checked[i + 1] }
+                    if (sel.isEmpty()) return@setPositiveButton
+                    if (sel.size == keys.size) app.groups.clearRecents(type)
+                    else app.groups.removeRecents(type, sel)
+                    Toast.makeText(this@SettingsActivity,
+                        getString(R.string.history_removed, sel.size), Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .create()
+            dlg.show()
+        }
     }
 
     private fun sortLabel(mode: String) = getString(when (mode) {

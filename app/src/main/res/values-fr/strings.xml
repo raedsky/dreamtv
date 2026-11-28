@@ -173,4 +173,8 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="update_allow_install">Pour installer les mises à jour, autorisez cette app à installer des apps (une seule fois), puis revenez et appuyez à nouveau.</string>
     <string name="open_settings">Ouvrir les paramètres</string>
     <string name="update_now">Actualiser le contenu</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="delete_selected">Supprimer la sélection</string>
+    <string name="history_empty">Historique vide</string>
+    <string name="history_removed">%d élément(s) supprimé(s)</string>
 </resources>
