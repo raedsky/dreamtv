@@ -79,10 +79,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" MyTV.apk
-          REPO_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/MyTV.apk"
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" DreamTV.apk
+          cp DreamTV.apk MyTV.apk
+          REPO_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/DreamTV.apk"
           printf '{"code":%s,"name":"%s","url":"%s"}' "$APP_VCODE" "$APP_VNAME" "$REPO_URL" > version.json
           cat version.json
           gh release delete app-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create app-latest MyTV.apk version.json --title "MyTV (latest)" \
+          gh release create app-latest DreamTV.apk MyTV.apk version.json --title "DreamTV (latest)" \
             --notes "Latest build from ${GITHUB_SHA::7}" --latest
