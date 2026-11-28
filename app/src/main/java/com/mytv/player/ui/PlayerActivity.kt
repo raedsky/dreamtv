@@ -360,6 +360,9 @@ class PlayerActivity : BaseActivity() {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { zap(-1); return true }
                 KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN -> { zap(1); return true }
+                // سهم يمين = القناة التالية، سهم يسار = القناة السابقة (من الريموت مباشرة)
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { zap(1); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT -> { zap(-1); return true }
             }
         }
         return super.dispatchKeyEvent(event)
