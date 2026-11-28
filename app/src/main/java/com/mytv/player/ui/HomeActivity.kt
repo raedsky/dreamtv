@@ -98,7 +98,7 @@ class HomeActivity : BaseActivity() {
             panelDevice = device
             refreshInfo()
             // تحديث جديد للتطبيق؟ نعرضه مرة وحدة لكل نسخة
-            st.update?.let { u ->
+            Updater.latest(this@HomeActivity, refresh = false)?.let { u ->
                 val spu = getSharedPreferences("settings", MODE_PRIVATE)
                 if (Updater.isNewer(this@HomeActivity, u) && spu.getInt("upd_offered", 0) != u.code) {
                     spu.edit().putInt("upd_offered", u.code).apply()

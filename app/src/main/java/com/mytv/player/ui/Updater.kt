@@ -40,18 +40,22 @@ object Updater {
     /** آخر نسخة: من اللوحة (يدعم تطبيقات الموزعين) وإلا من GitHub */
     suspend fun latest(ctx: Context, refresh: Boolean): PanelUpdate? {
         var u: PanelUpdate? = null
-        if (PanelConfig.enabled) {
-            val st = if (refresh) (Panel.sync(ctx) ?: Panel.cached()) else Panel.cached()
-            u = st?.update
-        }
-        if (u == null && PanelConfig.RESELLER.isBlank()) {
+        // التطبيق الرئيسي: نسأل GitHub مباشرة (أحدث معلومة بدون كاش اللوحة)
+        if (PanelConfig.RESELLER.isBlank()) {
             u = withContext(Dispatchers.IO) {
                 runCatching {
-                    App.http.newCall(Request.Builder().url(FALLBACK_URL).build()).execute().use { r ->
+                    val url = "$FALLBACK_URL?t=${System.currentTimeMillis() / 60000}"
+                    App.http.newCall(Request.Builder().url(url).header("Cache-Control", "no-cache").build()).execute().use { r ->
                         if (!r.isSuccessful) null else Gson().fromJson(r.body?.string(), PanelUpdate::class.java)
                     }
                 }.getOrNull()
             }
+        }
+        // تطبيقات الموزعين (أو إذا تعذّر GitHub): من اللوحة
+        if (PanelConfig.enabled) {
+            val st = if (refresh) (Panel.sync(ctx) ?: Panel.cached()) else Panel.cached()
+            val p = st?.update
+            if (p != null && (u == null || p.code > u.code)) u = p
         }
         return u?.takeIf { !it.url.isNullOrBlank() }
     }
