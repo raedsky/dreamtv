@@ -583,6 +583,8 @@ class BrowseActivity : BaseActivity() {
         val p = previewPlayer ?: Players.create(this).also {
             previewPlayer = it
             previewView.player = it
+            // أثناء المعاينة الشاشة ما تقفل
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         p.setMediaItem(Players.mediaItem(url))
         p.prepare()
@@ -673,6 +675,7 @@ class BrowseActivity : BaseActivity() {
         previewPlayer?.release()
         previewPlayer = null
         if (::previewView.isInitialized) previewView.player = null
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onStart() {

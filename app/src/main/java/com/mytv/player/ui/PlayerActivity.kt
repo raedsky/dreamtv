@@ -49,6 +49,8 @@ object Players {
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource))
             .setLoadControl(loadControl)
             .build()
+        // يخلي الواي فاي والمعالج شغالين وقت التشغيل (ما ينقطع البث لما الجهاز يحاول ينام)
+        player.setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
         if (App.instance.prefs.sdOnly) {
             // إذا كان السيرفر يوفر أكثر من جودة نختار SD
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -128,6 +130,8 @@ class PlayerActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // الشاشة تبقى شغالة طول ما المشغّل مفتوح (ما يقفل الجوال/التابلت أثناء المشاهدة)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (PlayQueue.current == null) { finish(); return }
         setContentView(R.layout.activity_player)
         playerView = findViewById(R.id.playerView)
