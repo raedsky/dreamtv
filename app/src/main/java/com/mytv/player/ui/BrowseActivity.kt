@@ -157,6 +157,8 @@ class BrowseActivity : BaseActivity() {
                 if (type == ContentType.LIVE && intent.getBooleanExtra(EXTRA_AUTOPLAY, false)) {
                     intent.removeExtra(EXTRA_AUTOPLAY)
                     autoplayLast()
+                } else if (type == ContentType.LIVE && previewItem == null) {
+                    previewLast()
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -501,6 +503,26 @@ class BrowseActivity : BaseActivity() {
     }
 
     // ---------------- التشغيل ----------------
+
+    /** دخول المباشر: نشغّل آخر قناة في المعاينة مباشرة (وإلا أول قناة) */
+    private fun previewLast() {
+        val c = content ?: return
+        val last = app.groups.recents(type).firstNotNullOfOrNull { index[it] }?.takeIf { it.url != null }
+        if (last != null) {
+            c.categories.find { it.id == last.categoryId }?.let { cat ->
+                current = CategoryRow(Kind.SERVER, cat.id, cat.name, 0)
+                refresh(reloadItems = true)
+            }
+        }
+        val list = itemAdapter.items
+        val item = last?.takeIf { it in list } ?: list.firstOrNull { it.url != null } ?: return
+        startPreview(item)
+        val pos = list.indexOf(item)
+        if (pos >= 0) {
+            rvItems.scrollToPosition(pos)
+            rvItems.post { rvItems.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+        }
+    }
 
     /** يحدد باقة آخر قناة، يقف عليها، ويشغّلها بملء الشاشة */
     private fun autoplayLast() {
