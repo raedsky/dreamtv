@@ -216,8 +216,16 @@ class SettingsActivity : BaseActivity() {
             when {
                 u == null -> Toast.makeText(this@SettingsActivity, R.string.update_unavailable, Toast.LENGTH_LONG).show()
                 Updater.isNewer(this@SettingsActivity, u) -> Updater.offer(this@SettingsActivity, u)
-                else -> Toast.makeText(this@SettingsActivity,
-                    getString(R.string.update_latest, Updater.currentName(this@SettingsActivity)), Toast.LENGTH_LONG).show()
+                else -> {
+                    val notes = Updater.currentNotes(this@SettingsActivity)
+                    val msg = getString(R.string.update_latest, Updater.currentName(this@SettingsActivity)) +
+                        (notes?.let { "\n\n" + getString(R.string.whats_new) + "\n" + it } ?: "")
+                    AlertDialog.Builder(this@SettingsActivity)
+                        .setTitle(R.string.update_app)
+                        .setMessage(msg)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
             }
         }
     }

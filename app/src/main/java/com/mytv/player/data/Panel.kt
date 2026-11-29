@@ -30,7 +30,7 @@ data class PanelState(
 )
 
 /** آخر نسخة متاحة من التطبيق */
-data class PanelUpdate(val code: Int, val name: String?, val url: String?)
+data class PanelUpdate(val code: Int, val name: String?, val url: String?, val notes: String? = null)
 
 /** الاتصال بلوحة التحكم (api.php). */
 object Panel {

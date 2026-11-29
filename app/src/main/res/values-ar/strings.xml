@@ -180,4 +180,6 @@
     <string name="delete_selected">حذف المحدد</string>
     <string name="history_empty">السجل فارغ</string>
     <string name="history_removed">تم مسح %d عنصر</string>
+    <string name="whats_new">ما الجديد:</string>
+    <string name="whats_new_title">ما الجديد في %1$s</string>
 </resources>

@@ -177,4 +177,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="delete_selected">Supprimer la sélection</string>
     <string name="history_empty">Historique vide</string>
     <string name="history_removed">%d élément(s) supprimé(s)</string>
+    <string name="whats_new">Nouveautés :</string>
+    <string name="whats_new_title">Nouveautés de %1$s</string>
 </resources>

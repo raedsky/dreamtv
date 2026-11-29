@@ -97,6 +97,7 @@ class HomeActivity : BaseActivity() {
             }?.let { p -> app.repo.fetchExpiry(p)?.let { app.prefs.saveProfile(p.copy(expiry = it)) } }
             panelDevice = device
             refreshInfo()
+            Updater.showWhatsNewOnce(this@HomeActivity)
             // تحديث جديد للتطبيق؟ نعرضه مرة وحدة لكل نسخة
             Updater.latest(this@HomeActivity, refresh = false)?.let { u ->
                 val spu = getSharedPreferences("settings", MODE_PRIVATE)

@@ -145,10 +145,37 @@ object Updater {
     }
 
     /** نافذة "يوجد تحديث" */
+    /** ملاحظات النسخة المثبتة حالياً (تُضاف وقت البناء في assets/whatsnew.txt) */
+    fun currentNotes(ctx: Context): String? =
+        runCatching { ctx.assets.open("whatsnew.txt").bufferedReader().use { it.readText() }.trim() }
+            .getOrNull()?.takeIf { it.isNotBlank() }
+
+    /** يعرض «ما الجديد» مرة وحدة بعد ما يتحدّث التطبيق */
+    fun showWhatsNewOnce(act: Activity) {
+        val sp = act.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val code = currentCode(act)
+        val seen = sp.getInt("whatsnew_seen", 0)
+        if (seen == code) return
+        sp.edit().putInt("whatsnew_seen", code).apply()
+        if (seen == 0) return   // تثبيت جديد: ما نعرض شي
+        showNotes(act)
+    }
+
+    fun showNotes(act: Activity) {
+        val notes = currentNotes(act) ?: return
+        AlertDialog.Builder(act)
+            .setTitle(act.getString(R.string.whats_new_title, currentName(act)))
+            .setMessage(notes)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     fun offer(act: Activity, u: PanelUpdate) {
+        val msg = act.getString(R.string.update_available_msg, u.name ?: u.code.toString(), currentName(act)) +
+            (u.notes?.takeIf { it.isNotBlank() }?.let { "\n\n" + act.getString(R.string.whats_new) + "\n" + it.trim() } ?: "")
         AlertDialog.Builder(act)
             .setTitle(R.string.update_available)
-            .setMessage(act.getString(R.string.update_available_msg, u.name ?: u.code.toString(), currentName(act)))
+            .setMessage(msg)
             .setPositiveButton(R.string.update_now_btn) { _, _ -> downloadAndInstall(act, u) }
             .setNegativeButton(R.string.later, null)
             .show()

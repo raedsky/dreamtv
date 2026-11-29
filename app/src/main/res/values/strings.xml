@@ -180,4 +180,6 @@
     <string name="delete_selected">Delete selected</string>
     <string name="history_empty">No history yet</string>
     <string name="history_removed">Removed %d item(s)</string>
+    <string name="whats_new">What\'s new:</string>
+    <string name="whats_new_title">What\'s new in %1$s</string>
 </resources>
