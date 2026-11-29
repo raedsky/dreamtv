@@ -153,7 +153,7 @@ object Updater {
     /** يعرض «ما الجديد» مرة وحدة بعد ما يتحدّث التطبيق */
     fun showWhatsNewOnce(act: Activity) {
         val sp = act.getSharedPreferences("settings", Context.MODE_PRIVATE)
-        val code = currentCode(act)
+        val code = currentCode(act).toInt()
         val seen = sp.getInt("whatsnew_seen", 0)
         if (seen == code) return
         sp.edit().putInt("whatsnew_seen", code).apply()
