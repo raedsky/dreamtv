@@ -178,6 +178,10 @@
                     android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                     android:layout_marginTop="@dimen/h_row_gap"
                     android:orientation="horizontal">
+                    <LinearLayout android:id="@+id/btnSports" style="@style/DreamSmall">
+                        <com.mytv.player.ui.GradientImageView style="@style/DreamSmallIcon" android:src="@drawable/ic_sports" />
+                        <TextView style="@style/DreamSmallText" android:text="@string/sports" />
+                    </LinearLayout>
                     <LinearLayout android:id="@+id/btnSettings" style="@style/DreamSmall">
                         <com.mytv.player.ui.GradientImageView style="@style/DreamSmallIcon" android:src="@drawable/ic_settings" />
                         <TextView style="@style/DreamSmallText" android:text="@string/settings" />

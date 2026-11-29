@@ -180,4 +180,16 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="whats_new">Novedades:</string>
     <string name="whats_new_title">Novedades de %1$s</string>
     <string name="autoplay_last_title">Reproducir el último canal al iniciar</string>
+    <string name="sports">Deportes</string>
+    <string name="sports_error">No se pudieron cargar los partidos</string>
+    <string name="sports_updated">Actualizado %1$s</string>
+    <string name="sports_all">Todo</string>
+    <string name="sports_today">Hoy</string>
+    <string name="sports_tomorrow">Mañana</string>
+    <string name="sports_yesterday">Ayer</string>
+    <string name="sports_empty">No hay partidos próximos</string>
+    <string name="sports_no_channel">Sin canal para este partido</string>
+    <string name="sports_channel_missing">Canal &quot;%1$s&quot; no encontrado</string>
+    <string name="sports_live">EN VIVO</string>
+    <string name="sports_finished">Finalizado</string>
 </resources>

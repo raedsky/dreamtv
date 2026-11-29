@@ -48,13 +48,14 @@ class HomeActivity : BaseActivity() {
             app.repo.clear()
             Toast.makeText(this, R.string.data_cleared, Toast.LENGTH_SHORT).show()
         }
+        findViewById<View>(R.id.btnSports).setOnClickListener { startActivity(Intent(this, SportsActivity::class.java)) }
         findViewById<View>(R.id.btnSettings).setOnClickListener { settingsLauncher.launch(Intent(this, SettingsActivity::class.java)) }
         findViewById<View>(R.id.btnExit).setOnClickListener { finishAffinity() }
         findViewById<View>(R.id.btnAccount).setOnClickListener { showAccount() }
 
         // تكبير بسيط للعنصر المحدد بالريموت
         for (id in intArrayOf(R.id.tileLive, R.id.tileMovies, R.id.tileSeries,
-                R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
+                R.id.btnSports, R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
             findViewById<View>(id).setOnFocusChangeListener { v, has ->
                 val s = if (has) (if (v.id == R.id.tileLive || v.id == R.id.tileMovies || v.id == R.id.tileSeries) 1.04f else 1.08f) else 1f
                 v.animate().scaleX(s).scaleY(s).setDuration(120).start()

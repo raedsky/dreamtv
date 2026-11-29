@@ -180,4 +180,16 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="whats_new">Yenilikler:</string>
     <string name="whats_new_title">%1$s yenilikleri</string>
     <string name="autoplay_last_title">Açılışta son kanalı oynat</string>
+    <string name="sports">Spor</string>
+    <string name="sports_error">Maçlar yüklenemedi</string>
+    <string name="sports_updated">Güncellendi %1$s</string>
+    <string name="sports_all">Tümü</string>
+    <string name="sports_today">Bugün</string>
+    <string name="sports_tomorrow">Yarın</string>
+    <string name="sports_yesterday">Dün</string>
+    <string name="sports_empty">Yaklaşan maç yok</string>
+    <string name="sports_no_channel">Bu maç için kanal yok</string>
+    <string name="sports_channel_missing">&quot;%1$s&quot; kanalı bulunamadı</string>
+    <string name="sports_live">CANLI</string>
+    <string name="sports_finished">Bitti</string>
 </resources>

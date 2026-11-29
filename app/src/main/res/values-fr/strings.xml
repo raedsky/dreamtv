@@ -180,4 +180,16 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="whats_new">Nouveautés :</string>
     <string name="whats_new_title">Nouveautés de %1$s</string>
     <string name="autoplay_last_title">Lire la dernière chaîne au démarrage</string>
+    <string name="sports">Sport</string>
+    <string name="sports_error">Impossible de charger les matchs</string>
+    <string name="sports_updated">Mis à jour %1$s</string>
+    <string name="sports_all">Tout</string>
+    <string name="sports_today">Aujourd\'hui</string>
+    <string name="sports_tomorrow">Demain</string>
+    <string name="sports_yesterday">Hier</string>
+    <string name="sports_empty">Aucun match à venir</string>
+    <string name="sports_no_channel">Aucune chaîne pour ce match</string>
+    <string name="sports_channel_missing">Chaîne &quot;%1$s&quot; introuvable</string>
+    <string name="sports_live">EN DIRECT</string>
+    <string name="sports_finished">Terminé</string>
 </resources>

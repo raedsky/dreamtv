@@ -183,4 +183,16 @@
     <string name="whats_new">ما الجديد:</string>
     <string name="whats_new_title">ما الجديد في %1$s</string>
     <string name="autoplay_last_title">تشغيل آخر قناة عند الفتح</string>
+    <string name="sports">رياضة</string>
+    <string name="sports_error">تعذّر تحميل المباريات</string>
+    <string name="sports_updated">آخر تحديث %1$s</string>
+    <string name="sports_all">الكل</string>
+    <string name="sports_today">اليوم</string>
+    <string name="sports_tomorrow">غداً</string>
+    <string name="sports_yesterday">أمس</string>
+    <string name="sports_empty">لا توجد مباريات في الأيام القادمة</string>
+    <string name="sports_no_channel">لم تُحدَّد قناة لهذه المباراة</string>
+    <string name="sports_channel_missing">القناة &quot;%1$s&quot; غير موجودة في قائمتك</string>
+    <string name="sports_live">مباشر</string>
+    <string name="sports_finished">انتهت</string>
 </resources>

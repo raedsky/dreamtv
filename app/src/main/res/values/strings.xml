@@ -183,4 +183,16 @@
     <string name="whats_new">What\'s new:</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
     <string name="autoplay_last_title">Play last channel on start</string>
+    <string name="sports">Sports</string>
+    <string name="sports_error">Couldn\'t load matches</string>
+    <string name="sports_updated">Updated %1$s</string>
+    <string name="sports_all">All</string>
+    <string name="sports_today">Today</string>
+    <string name="sports_tomorrow">Tomorrow</string>
+    <string name="sports_yesterday">Yesterday</string>
+    <string name="sports_empty">No matches in the coming days</string>
+    <string name="sports_no_channel">No channel set for this match</string>
+    <string name="sports_channel_missing">Channel &quot;%1$s&quot; not found in your list</string>
+    <string name="sports_live">LIVE</string>
+    <string name="sports_finished">Finished</string>
 </resources>
