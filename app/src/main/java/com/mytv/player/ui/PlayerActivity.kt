@@ -160,6 +160,7 @@ class PlayerActivity : BaseActivity() {
         }
         playerView.keepScreenOn = true
         if (PlayQueue.live) playerView.controllerAutoShow = false
+        else playerView.controllerShowTimeoutMs = 8000
         hasTouch = packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
 
         // أزرار اللمس: رجوع + تغيير القناة
@@ -389,6 +390,25 @@ class PlayerActivity : BaseActivity() {
                 KeyEvent.KEYCODE_DPAD_LEFT -> { zap(-1); return true }
             }
         }
+        // مسلسل/فيلم: أي زر في الريموت يُظهر شريط الوقت حتى لو اختفى
+        if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> { seekBy(-10_000); playerView.showController(); return true }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { seekBy(10_000); playerView.showController(); return true }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER,
+                KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> {
+                    playerView.showController(); return true
+                }
+            }
+        }
         return super.dispatchKeyEvent(event)
+    }
+
+    private fun seekBy(ms: Long) {
+        val p = player ?: return
+        val dur = p.duration
+        var t = p.currentPosition + ms
+        if (dur > 0 && dur != androidx.media3.common.C.TIME_UNSET) t = t.coerceAtMost(dur - 1000)
+        p.seekTo(t.coerceAtLeast(0))
     }
 }

@@ -101,6 +101,14 @@ class SportsActivity : BaseActivity() {
         }
     }
 
+    /** الوقت بنظام 12 ساعة: 9:30 م */
+    private fun time12(ms: Long): String {
+        val c = Calendar.getInstance().apply { timeInMillis = ms }
+        val h = (c.get(Calendar.HOUR) ).let { if (it == 0) 12 else it }
+        val ampm = if (c.get(Calendar.AM_PM) == Calendar.AM) getString(R.string.time_am) else getString(R.string.time_pm)
+        return String.format(Locale.US, "%d:%02d %s", h, c.get(Calendar.MINUTE), ampm)
+    }
+
     private fun apiUrl() = PanelConfig.API_URL.substringBeforeLast('/') + "/sports_api.php"
 
     private suspend fun load() {
@@ -117,7 +125,7 @@ class SportsActivity : BaseActivity() {
         }
         val first = all.isEmpty()
         all = r.matches
-        status.text = getString(R.string.sports_updated, SimpleDateFormat("HH:mm", Locale.US).format(Date()))
+        status.text = getString(R.string.sports_updated, time12(System.currentTimeMillis()))
         buildChips()
         rebuild(keepFocus = !first)
     }
@@ -275,7 +283,7 @@ class SportsActivity : BaseActivity() {
         }
 
         fun bind(m: Match) {
-            time.text = SimpleDateFormat("HH:mm", Locale.US).format(Date(m.start * 1000))
+            time.text = time12(m.start * 1000)
             homeName.text = m.home
             awayName.text = m.away
             Images.load(homeLogo, m.home_logo)

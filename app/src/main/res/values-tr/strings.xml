@@ -192,4 +192,6 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="sports_channel_missing">&quot;%1$s&quot; kanalı bulunamadı</string>
     <string name="sports_live">CANLI</string>
     <string name="sports_finished">Bitti</string>
+    <string name="time_am">ÖÖ</string>
+    <string name="time_pm">ÖS</string>
 </resources>

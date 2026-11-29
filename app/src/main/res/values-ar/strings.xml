@@ -195,4 +195,6 @@
     <string name="sports_channel_missing">القناة &quot;%1$s&quot; غير موجودة في قائمتك</string>
     <string name="sports_live">مباشر</string>
     <string name="sports_finished">انتهت</string>
+    <string name="time_am">ص</string>
+    <string name="time_pm">م</string>
 </resources>

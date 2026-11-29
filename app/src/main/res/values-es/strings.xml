@@ -192,4 +192,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="sports_channel_missing">Canal &quot;%1$s&quot; no encontrado</string>
     <string name="sports_live">EN VIVO</string>
     <string name="sports_finished">Finalizado</string>
+    <string name="time_am">a. m.</string>
+    <string name="time_pm">p. m.</string>
 </resources>

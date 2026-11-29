@@ -192,4 +192,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="sports_channel_missing">Chaîne &quot;%1$s&quot; introuvable</string>
     <string name="sports_live">EN DIRECT</string>
     <string name="sports_finished">Terminé</string>
+    <string name="time_am">AM</string>
+    <string name="time_pm">PM</string>
 </resources>

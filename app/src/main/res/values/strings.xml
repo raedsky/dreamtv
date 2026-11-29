@@ -195,4 +195,6 @@
     <string name="sports_channel_missing">Channel &quot;%1$s&quot; not found in your list</string>
     <string name="sports_live">LIVE</string>
     <string name="sports_finished">Finished</string>
+    <string name="time_am">AM</string>
+    <string name="time_pm">PM</string>
 </resources>
