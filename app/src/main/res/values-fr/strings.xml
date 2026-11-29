@@ -179,4 +179,5 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="history_removed">%d élément(s) supprimé(s)</string>
     <string name="whats_new">Nouveautés :</string>
     <string name="whats_new_title">Nouveautés de %1$s</string>
+    <string name="autoplay_last_title">Lire la dernière chaîne au démarrage</string>
 </resources>

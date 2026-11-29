@@ -182,4 +182,5 @@
     <string name="history_removed">تم مسح %d عنصر</string>
     <string name="whats_new">ما الجديد:</string>
     <string name="whats_new_title">ما الجديد في %1$s</string>
+    <string name="autoplay_last_title">تشغيل آخر قناة عند الفتح</string>
 </resources>

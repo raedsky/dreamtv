@@ -41,8 +41,13 @@ class BrowseActivity : BaseActivity() {
     companion object {
         private const val EXTRA_TYPE = "type"
         private const val LATEST_COUNT = 100
+        private const val EXTRA_AUTOPLAY = "autoplay"
         fun start(ctx: Context, type: ContentType) =
             ctx.startActivity(Intent(ctx, BrowseActivity::class.java).putExtra(EXTRA_TYPE, type.name))
+        /** يفتح المباشر على آخر قناة ويشغّلها بملء الشاشة */
+        fun startAutoplay(ctx: Context) =
+            ctx.startActivity(Intent(ctx, BrowseActivity::class.java)
+                .putExtra(EXTRA_TYPE, ContentType.LIVE.name).putExtra(EXTRA_AUTOPLAY, true))
     }
 
     private val app get() = App.instance
@@ -149,6 +154,10 @@ class BrowseActivity : BaseActivity() {
                 index = c.items.associateBy { it.key }
                 refresh(reloadItems = true)
                 rvCategories.post { rvCategories.getChildAt(0)?.requestFocus() }
+                if (type == ContentType.LIVE && intent.getBooleanExtra(EXTRA_AUTOPLAY, false)) {
+                    intent.removeExtra(EXTRA_AUTOPLAY)
+                    autoplayLast()
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -492,6 +501,29 @@ class BrowseActivity : BaseActivity() {
     }
 
     // ---------------- التشغيل ----------------
+
+    /** يحدد باقة آخر قناة، يقف عليها، ويشغّلها بملء الشاشة */
+    private fun autoplayLast() {
+        val c = content ?: return
+        val item = app.groups.recents(type).firstNotNullOfOrNull { index[it] }?.takeIf { it.url != null } ?: return
+        c.categories.find { it.id == item.categoryId }?.let { cat ->
+            current = CategoryRow(Kind.SERVER, cat.id, cat.name, 0)
+            refresh(reloadItems = true)
+        }
+        val list = itemAdapter.items
+        val pos = list.indexOf(item)
+        if (pos >= 0) {
+            rvItems.scrollToPosition(pos)
+            rvItems.post { rvItems.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+        }
+        val playable = list.filter { it.url != null }
+        val start = playable.indexOf(item)
+        if (start < 0) {
+            Playback.play(this, listOf(PlayQueue.Entry(item.name, item.url!!)), 0, live = true)
+        } else {
+            Playback.play(this, playable.map { PlayQueue.Entry(it.name, it.url!!) }, start, live = true)
+        }
+    }
 
     private fun openItem(item: StreamItem, position: Int) {
         app.groups.addRecent(type, item.key)

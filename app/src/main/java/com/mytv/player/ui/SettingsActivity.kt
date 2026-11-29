@@ -94,6 +94,10 @@ class SettingsActivity : BaseActivity() {
                 { getString(if (p.playerMode == Prefs.PLAYER_EXTERNAL) R.string.player_external else R.string.player_internal) }) {
                 choosePlayer()
             },
+            Option(R.drawable.ic_play_circle, getString(R.string.autoplay_last_title), { getString(if (p.autoplayLast) R.string.on else R.string.off) }) {
+                p.autoplayLast = !p.autoplayLast
+                refresh()
+            },
             Option(R.drawable.ic_hd, getString(R.string.sd_only_title), { getString(if (p.sdOnly) R.string.on else R.string.off) }) {
                 p.sdOnly = !p.sdOnly
                 refresh()

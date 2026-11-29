@@ -61,6 +61,12 @@ class HomeActivity : BaseActivity() {
             }
         }
         tileLive.requestFocus()
+        // فتح التطبيق: نرجع لآخر قناة ونشغّلها مباشرة
+        if (savedInstanceState == null && app.prefs.autoplayLast && app.prefs.profile != null &&
+            app.groups.recents(ContentType.LIVE).isNotEmpty() &&
+            !(PanelConfig.enabled && Panel.cached()?.device?.allowed == false)) {
+            BrowseActivity.startAutoplay(this)
+        }
         // في نظام 24 ساعة نخفي ص/م
         findViewById<View>(R.id.tvAmPm).visibility =
             if (android.text.format.DateFormat.is24HourFormat(this)) View.GONE else View.VISIBLE

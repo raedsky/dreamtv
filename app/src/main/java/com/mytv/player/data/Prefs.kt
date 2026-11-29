@@ -76,6 +76,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("sd_only", false)
         set(v) { sp.edit().putBoolean("sd_only", v).apply() }
 
+    /** تشغيل آخر قناة تلقائياً عند فتح التطبيق */
+    var autoplayLast: Boolean
+        get() = sp.getBoolean("autoplay_last", true)
+        set(v) { sp.edit().putBoolean("autoplay_last", v).apply() }
+
     // ---------------- لوحة التحكم ----------------
 
     /** آخر رد من اللوحة (JSON) للعمل بدون إنترنت */

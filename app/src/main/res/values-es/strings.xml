@@ -179,4 +179,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="history_removed">%d elemento(s) eliminado(s)</string>
     <string name="whats_new">Novedades:</string>
     <string name="whats_new_title">Novedades de %1$s</string>
+    <string name="autoplay_last_title">Reproducir el último canal al iniciar</string>
 </resources>

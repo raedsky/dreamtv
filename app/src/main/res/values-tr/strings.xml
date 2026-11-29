@@ -179,4 +179,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="history_removed">%d öğe silindi</string>
     <string name="whats_new">Yenilikler:</string>
     <string name="whats_new_title">%1$s yenilikleri</string>
+    <string name="autoplay_last_title">Açılışta son kanalı oynat</string>
 </resources>

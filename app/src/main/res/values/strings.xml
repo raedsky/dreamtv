@@ -182,4 +182,5 @@
     <string name="history_removed">Removed %d item(s)</string>
     <string name="whats_new">What\'s new:</string>
     <string name="whats_new_title">What\'s new in %1$s</string>
+    <string name="autoplay_last_title">Play last channel on start</string>
 </resources>
