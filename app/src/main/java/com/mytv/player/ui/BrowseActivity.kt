@@ -716,8 +716,19 @@ class BrowseActivity : BaseActivity() {
         if (content != null && app.repo.isStale(type)) load(force = false)
         // تحديث عدّاد "المشاهدات الأخيرة" بعد الرجوع من التشغيل
         else if (content != null) refresh(reloadItems = current?.kind == Kind.RECENT)
-        // الرجوع من ملء الشاشة: نكمل المعاينة على نفس القناة
-        if (type == ContentType.LIVE) previewItem?.let { startPreview(it) }
+        // الرجوع من ملء الشاشة: نكمل تشغيل القناة اللي كانت شغالة (حتى لو تنقّلت بين القنوات)
+        if (type == ContentType.LIVE) {
+            val fromPlayer = if (PlayQueue.live) PlayQueue.current?.url?.let { u ->
+                content?.items?.firstOrNull { it.url == u } } else null
+            (fromPlayer ?: previewItem)?.let { item ->
+                startPreview(item)
+                val pos = itemAdapter.items.indexOf(item)
+                if (pos >= 0) {
+                    rvItems.scrollToPosition(pos)
+                    rvItems.post { rvItems.findViewHolderForAdapterPosition(pos)?.itemView?.requestFocus() }
+                }
+            }
+        }
     }
 
     override fun onStop() {
