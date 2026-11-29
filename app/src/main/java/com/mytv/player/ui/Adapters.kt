@@ -263,6 +263,7 @@ class EpisodeAdapter(
         // سطر "توقفت عند 23:10 من 45:00" قبل الدخول للحلقة
         val ctx = h.itemView.context
         h.resume.isVisible = resumeAt != null || w.isWatched(key)
+        h.resume.setTextColor(ThemeUi.progressColor())
         h.resume.text = when {
             resumeAt != null && prog != null && prog.duration > 0 -> "⏸  " + ctx.getString(R.string.stopped_at_of,
                 com.mytv.player.data.WatchStore.format(resumeAt), com.mytv.player.data.WatchStore.format(prog.duration)) +

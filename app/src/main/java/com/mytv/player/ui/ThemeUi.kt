@@ -122,9 +122,17 @@ object ThemeUi {
     )
 
     /** شريط تقدّم واضح: خلفية رمادية + الجزء المشاهد بلون الثيم */
+    /** لون خط المشاهدة: مختلف عن لون الثيم (أحمر، أو أصفر إذا الثيم نفسه أحمر) */
+    fun progressColor(): Int {
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(t.accent, hsv)
+        val reddish = hsv[1] > 0.35f && (hsv[0] < 25f || hsv[0] > 330f)
+        return if (reddish) 0xFFFFC107.toInt() else 0xFFE53935.toInt()
+    }
+
     fun progressBar(ctx: Context): Drawable {
         val track = shape(ctx, 3f, 0x66FFFFFF)
-        val fill = android.graphics.drawable.ClipDrawable(shape(ctx, 3f, t.accent),
+        val fill = android.graphics.drawable.ClipDrawable(shape(ctx, 3f, progressColor()),
             android.view.Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL)
         return android.graphics.drawable.LayerDrawable(arrayOf(track, fill)).apply {
             setId(0, android.R.id.background)

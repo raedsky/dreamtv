@@ -120,6 +120,22 @@ class PlayerActivity : BaseActivity() {
     private var player: ExoPlayer? = null
     private lateinit var playerView: PlayerView
     private lateinit var tvTitle: TextView
+    private lateinit var tvTime: TextView
+    /** وقت المشاهدة (الدقيقة الحالية / المدة / المتبقي) يتحدّث كل ثانية والتحكم ظاهر */
+    private val timeTick = object : Runnable {
+        override fun run() {
+            val p = player
+            if (p == null || PlayQueue.live || !controllerVisible) { tvTime.isVisible = false; return }
+            val dur = p.duration.takeIf { it > 0 && it != androidx.media3.common.C.TIME_UNSET }
+            val pos = p.currentPosition.coerceAtLeast(0)
+            tvTime.text = if (dur != null) {
+                val left = (dur - pos).coerceAtLeast(0)
+                "${com.mytv.player.data.WatchStore.format(pos)} / ${com.mytv.player.data.WatchStore.format(dur)}   −${com.mytv.player.data.WatchStore.format(left)}"
+            } else com.mytv.player.data.WatchStore.format(pos)
+            tvTime.isVisible = true
+            tvTime.postDelayed(this, 1000)
+        }
+    }
     private lateinit var btnBack: View
     private lateinit var zapButtons: View
     private lateinit var gestures: GestureDetector
@@ -136,6 +152,12 @@ class PlayerActivity : BaseActivity() {
         setContentView(R.layout.activity_player)
         playerView = findViewById(R.id.playerView)
         tvTitle = findViewById(R.id.tvTitle)
+        tvTime = findViewById(R.id.tvTime)
+        // شريط التقدم في المشغّل بلون مختلف عن الثيم
+        playerView.findViewById<androidx.media3.ui.DefaultTimeBar>(androidx.media3.ui.R.id.exo_progress)?.apply {
+            setPlayedColor(ThemeUi.progressColor())
+            setScrubberColor(ThemeUi.progressColor())
+        }
         playerView.keepScreenOn = true
         if (PlayQueue.live) playerView.controllerAutoShow = false
         hasTouch = packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
@@ -153,6 +175,8 @@ class PlayerActivity : BaseActivity() {
         playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
             controllerVisible = visibility == View.VISIBLE
             setOverlayVisible(controllerVisible)
+            tvTime.removeCallbacks(timeTick)
+            if (controllerVisible && !PlayQueue.live) timeTick.run() else tvTime.isVisible = false
         })
         if (PlayQueue.live) {
             playerView.setShowFastForwardButton(false)
