@@ -127,12 +127,34 @@ class SeriesDetailActivity : BaseActivity() {
         }
     }
 
+    private var resumedOnce = false
+
     override fun onResume() {
         super.onResume()
         if (allEpisodes.isNotEmpty()) {
             adapter.notifyDataSetChanged()
             updateResume()
+            // رجعنا من المشغّل: نقف على آخر حلقة شاهدها (حتى لو انتقل لموسم/حلقة ثانية)
+            if (resumedOnce) lastEpisode()?.let { ep ->
+                if (ep.season != currentSeason) showSeason(ep.season)
+                focusEpisode(ep)
+            }
         }
+        resumedOnce = true
+    }
+
+    /** يمرّر القائمة للحلقة ويحط المؤشر عليها (يعيد المحاولة لين تنرسم) */
+    private fun focusEpisode(ep: Episode) {
+        val pos = adapter.episodes.indexOf(ep)
+        if (pos < 0) return
+        (rv.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(pos, rv.height / 3)
+        var tries = 0
+        fun attempt() {
+            val v = rv.findViewHolderForAdapterPosition(pos)?.itemView
+            if (v != null) { v.requestFocus(); return }
+            if (++tries < 15) rv.postDelayed({ attempt() }, 60)
+        }
+        rv.post { attempt() }
     }
 
     private fun updateFav() {
@@ -196,9 +218,7 @@ class SeriesDetailActivity : BaseActivity() {
         val startSeason = last?.season ?: seasons.firstOrNull()
         startSeason?.let { showSeason(it) }
         if (last != null) {
-            val pos = adapter.episodes.indexOf(last).coerceAtLeast(0)
-            rv.scrollToPosition(pos)
-            rv.post { (rv.findViewHolderForAdapterPosition(pos)?.itemView ?: rv.getChildAt(0))?.requestFocus() }
+            focusEpisode(last)
         } else {
             (if (seasons.size > 1) seasonBar.getChildAt(0) else null)?.requestFocus()
                 ?: rv.post { rv.getChildAt(0)?.requestFocus() }
