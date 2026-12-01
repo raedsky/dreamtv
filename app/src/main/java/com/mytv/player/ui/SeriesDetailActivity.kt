@@ -96,7 +96,8 @@ class SeriesDetailActivity : BaseActivity() {
             this,
             list.map {
                 PlayQueue.Entry("${item.name} - ${EpisodeAdapter.episodeLabel(it)}", it.url,
-                    key = com.mytv.player.data.WatchStore.episodeKey(it), seriesKey = item.key)
+                    key = com.mytv.player.data.WatchStore.episodeKey(it), seriesKey = item.key,
+                    subQuery = item.name, season = it.season, episode = it.number)
             },
             index, live = false
         )

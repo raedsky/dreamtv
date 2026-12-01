@@ -199,4 +199,13 @@
     <string name="time_pm">PM</string>
     <string name="ep_label_sn">Season %1$d • Episode %2$d</string>
     <string name="ep_label_n">Episode %1$d</string>
+    <string name="subs_button">CC  Subtitles</string>
+    <string name="subs_title">Subtitles</string>
+    <string name="subs_off">No subtitles</string>
+    <string name="subs_embedded">Built-in subtitle</string>
+    <string name="subs_searching">Searching for subtitles…</string>
+    <string name="subs_loading">Loading subtitle…</string>
+    <string name="subs_failed">Couldn\'t load the subtitle</string>
+    <string name="subs_none_found">No subtitles found online</string>
+    <string name="lang_ar_name">Arabic</string>
 </resources>

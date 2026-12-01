@@ -196,4 +196,13 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="time_pm">p. m.</string>
     <string name="ep_label_sn">Temporada %1$d • Episodio %2$d</string>
     <string name="ep_label_n">Episodio %1$d</string>
+    <string name="subs_button">CC  Subtítulos</string>
+    <string name="subs_title">Subtítulos</string>
+    <string name="subs_off">Sin subtítulos</string>
+    <string name="subs_embedded">Subtítulo integrado</string>
+    <string name="subs_searching">Buscando subtítulos…</string>
+    <string name="subs_loading">Cargando subtítulo…</string>
+    <string name="subs_failed">No se pudo cargar</string>
+    <string name="subs_none_found">No se encontraron subtítulos</string>
+    <string name="lang_ar_name">Árabe</string>
 </resources>

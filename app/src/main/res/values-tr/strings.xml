@@ -196,4 +196,13 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="time_pm">ÖS</string>
     <string name="ep_label_sn">Sezon %1$d • Bölüm %2$d</string>
     <string name="ep_label_n">Bölüm %1$d</string>
+    <string name="subs_button">CC  Altyazı</string>
+    <string name="subs_title">Altyazı</string>
+    <string name="subs_off">Altyazı yok</string>
+    <string name="subs_embedded">Gömülü altyazı</string>
+    <string name="subs_searching">Altyazı aranıyor…</string>
+    <string name="subs_loading">Altyazı yükleniyor…</string>
+    <string name="subs_failed">Altyazı yüklenemedi</string>
+    <string name="subs_none_found">Altyazı bulunamadı</string>
+    <string name="lang_ar_name">Arapça</string>
 </resources>

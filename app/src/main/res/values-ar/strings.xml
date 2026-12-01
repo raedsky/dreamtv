@@ -199,4 +199,13 @@
     <string name="time_pm">م</string>
     <string name="ep_label_sn">الموسم %1$d • الحلقة %2$d</string>
     <string name="ep_label_n">الحلقة %1$d</string>
+    <string name="subs_button">CC  ترجمة</string>
+    <string name="subs_title">الترجمة</string>
+    <string name="subs_off">بدون ترجمة</string>
+    <string name="subs_embedded">ترجمة مدمجة</string>
+    <string name="subs_searching">جاري البحث عن ترجمة…</string>
+    <string name="subs_loading">جاري تحميل الترجمة…</string>
+    <string name="subs_failed">تعذّر تحميل الترجمة</string>
+    <string name="subs_none_found">ما لقينا ترجمة لهذا المحتوى</string>
+    <string name="lang_ar_name">عربي</string>
 </resources>

@@ -196,4 +196,13 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="time_pm">PM</string>
     <string name="ep_label_sn">Saison %1$d • Épisode %2$d</string>
     <string name="ep_label_n">Épisode %1$d</string>
+    <string name="subs_button">CC  Sous-titres</string>
+    <string name="subs_title">Sous-titres</string>
+    <string name="subs_off">Sans sous-titres</string>
+    <string name="subs_embedded">Sous-titre intégré</string>
+    <string name="subs_searching">Recherche de sous-titres…</string>
+    <string name="subs_loading">Chargement…</string>
+    <string name="subs_failed">Échec du chargement</string>
+    <string name="subs_none_found">Aucun sous-titre trouvé</string>
+    <string name="lang_ar_name">Arabe</string>
 </resources>

@@ -50,7 +50,7 @@ class MovieDetailActivity : BaseActivity() {
         btnPlay.setOnClickListener {
             val url = item.url ?: return@setOnClickListener
             app.groups.addRecent(ContentType.MOVIE, item.key)
-            Playback.play(this, listOf(PlayQueue.Entry(item.name, url, key = item.key)), 0, live = false)
+            Playback.play(this, listOf(PlayQueue.Entry(item.name, url, key = item.key, subQuery = item.name)), 0, live = false)
         }
         btnFav = findViewById(R.id.btnFav)
         btnFav.setOnClickListener {

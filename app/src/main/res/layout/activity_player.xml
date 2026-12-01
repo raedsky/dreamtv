@@ -18,6 +18,17 @@
         android:contentDescription="@string/back"
         android:src="@drawable/ic_back" />
 
+    <!-- زر الترجمة (مسلسلات وأفلام) -->
+    <TextView
+        android:id="@+id/btnSubs"
+        android:layout_width="wrap_content" android:layout_height="56dp"
+        android:layout_gravity="top|end" android:layout_margin="20dp"
+        android:background="@drawable/bg_round_btn"
+        android:gravity="center" android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:text="@string/subs_button" android:textColor="@android:color/white"
+        android:textSize="17sp" android:textStyle="bold"
+        android:focusable="true" android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/zapButtons"
         android:layout_width="wrap_content" android:layout_height="wrap_content"

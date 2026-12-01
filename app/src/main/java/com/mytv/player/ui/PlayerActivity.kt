@@ -93,7 +93,9 @@ object Playback {
 /** قائمة التشغيل الحالية (تُستخدم لتقليب القنوات بالأسهم في المباشر). */
 object PlayQueue {
     /** [key] لحفظ مكان المشاهدة (أفلام/حلقات)، [seriesKey] لتذكّر آخر حلقة في المسلسل */
-    data class Entry(val title: String, val url: String, val key: String? = null, val seriesKey: String? = null)
+    data class Entry(val title: String, val url: String, val key: String? = null, val seriesKey: String? = null,
+                     /** للبحث عن الترجمة: اسم الفيلم/المسلسل + الموسم والحلقة */
+                     val subQuery: String? = null, val season: Int? = null, val episode: Int? = null)
 
     var entries: List<Entry> = emptyList()
         private set
@@ -138,6 +140,8 @@ class PlayerActivity : BaseActivity() {
     }
     private lateinit var btnBack: View
     private lateinit var zapButtons: View
+    private lateinit var btnSubs: View
+    private lateinit var subs: Subtitles
     private lateinit var gestures: GestureDetector
     private var hasTouch = false
     private val hideTitle = Runnable { tvTitle.isVisible = false }
@@ -168,6 +172,10 @@ class PlayerActivity : BaseActivity() {
         btnBack = findViewById(R.id.btnBack)
         zapButtons = findViewById(R.id.zapButtons)
         btnBack.setOnClickListener { finish() }
+        btnSubs = findViewById(R.id.btnSubs)
+        subs = Subtitles(this, playerView)
+        subs.applyStyle()
+        btnSubs.setOnClickListener { player?.let { subs.show(it) } }
         findViewById<View>(R.id.btnChUp).setOnClickListener { zap(-1) }
         findViewById<View>(R.id.btnChDown).setOnClickListener { zap(1) }
         if (!hasTouch) {
@@ -336,6 +344,7 @@ class PlayerActivity : BaseActivity() {
     private fun setOverlayVisible(visible: Boolean) {
         btnBack.isVisible = visible
         zapButtons.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
+        if (::btnSubs.isInitialized) btnSubs.isVisible = visible && !PlayQueue.live
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -397,13 +406,18 @@ class PlayerActivity : BaseActivity() {
                 KeyEvent.KEYCODE_DPAD_LEFT -> { zap(-1); return true }
             }
         }
+        // زر الترجمة في الريموت (CC أو القائمة ☰ أو الأصفر)
+        if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN &&
+            event.keyCode in intArrayOf(KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_PROG_YELLOW, KeyEvent.KEYCODE_SUBTITLE)) {
+            player?.let { subs.show(it) }; return true
+        }
         // مسلسل/فيلم: أي زر في الريموت يُظهر شريط الوقت حتى لو اختفى
         if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_LEFT -> { seekBy(-10_000); playerView.showController(); return true }
                 KeyEvent.KEYCODE_DPAD_RIGHT -> { seekBy(10_000); playerView.showController(); return true }
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER,
-                KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> {
+                KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_INFO -> {
                     playerView.showController(); return true
                 }
             }
