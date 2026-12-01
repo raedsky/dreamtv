@@ -279,7 +279,9 @@ class EpisodeAdapter(
 
     companion object {
         fun episodeLabel(e: Episode): String {
-            val code = String.format(java.util.Locale.US, "S%02d E%02d", e.season, e.number)
+            val ctx = com.mytv.player.App.instance
+            val code = if (e.season > 0) ctx.getString(com.mytv.player.R.string.ep_label_sn, e.season, e.number)
+                       else ctx.getString(com.mytv.player.R.string.ep_label_n, e.number)
             // في M3U العنوان يحتوي الرقم أصلاً، فلا نكرّره
             return if (e.title.isBlank() || com.mytv.player.data.parseEpisode(e.title) != null) code
                    else "$code  •  ${e.title}"

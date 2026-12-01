@@ -194,4 +194,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="sports_finished">Terminé</string>
     <string name="time_am">AM</string>
     <string name="time_pm">PM</string>
+    <string name="ep_label_sn">Saison %1$d • Épisode %2$d</string>
+    <string name="ep_label_n">Épisode %1$d</string>
 </resources>

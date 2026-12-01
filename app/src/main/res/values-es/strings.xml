@@ -194,4 +194,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="sports_finished">Finalizado</string>
     <string name="time_am">a. m.</string>
     <string name="time_pm">p. m.</string>
+    <string name="ep_label_sn">Temporada %1$d • Episodio %2$d</string>
+    <string name="ep_label_n">Episodio %1$d</string>
 </resources>

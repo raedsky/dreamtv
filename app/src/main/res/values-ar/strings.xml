@@ -197,4 +197,6 @@
     <string name="sports_finished">انتهت</string>
     <string name="time_am">ص</string>
     <string name="time_pm">م</string>
+    <string name="ep_label_sn">الموسم %1$d • الحلقة %2$d</string>
+    <string name="ep_label_n">الحلقة %1$d</string>
 </resources>

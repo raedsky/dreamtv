@@ -57,8 +57,10 @@ class HomeActivity : BaseActivity() {
         for (id in intArrayOf(R.id.tileLive, R.id.tileMovies, R.id.tileSeries,
                 R.id.btnSports, R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
             findViewById<View>(id).setOnFocusChangeListener { v, has ->
-                val s = if (has) (if (v.id == R.id.tileLive || v.id == R.id.tileMovies || v.id == R.id.tileSeries) 1.04f else 1.08f) else 1f
-                v.animate().scaleX(s).scaleY(s).setDuration(120).start()
+                val big = v.id == R.id.tileLive || v.id == R.id.tileMovies || v.id == R.id.tileSeries
+                val s = if (has) (if (big) 1.07f else 1.14f) else 1f
+                v.animate().scaleX(s).scaleY(s).translationZ(if (has) 24f else 0f).setDuration(140).start()
+                v.alpha = 1f
             }
         }
         tileLive.requestFocus()

@@ -160,7 +160,8 @@ class PlayerActivity : BaseActivity() {
         }
         playerView.keepScreenOn = true
         if (PlayQueue.live) playerView.controllerAutoShow = false
-        else playerView.controllerShowTimeoutMs = 8000
+        // لوحة المعلومات تختفي بعد 5 ثواني
+        playerView.controllerShowTimeoutMs = 5000
         hasTouch = packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
 
         // أزرار اللمس: رجوع + تغيير القناة
@@ -178,6 +179,12 @@ class PlayerActivity : BaseActivity() {
             setOverlayVisible(controllerVisible)
             tvTime.removeCallbacks(timeTick)
             if (controllerVisible && !PlayQueue.live) timeTick.run() else tvTime.isVisible = false
+            // مسلسل/فيلم: العنوان ورقم الحلقة يظهر مع لوحة المعلومات
+            if (!PlayQueue.live) {
+                tvTitle.removeCallbacks(hideTitle)
+                if (controllerVisible) { PlayQueue.current?.let { tvTitle.text = it.title }; tvTitle.isVisible = true }
+                else tvTitle.isVisible = false
+            }
         })
         if (PlayQueue.live) {
             playerView.setShowFastForwardButton(false)
@@ -336,7 +343,7 @@ class PlayerActivity : BaseActivity() {
             // أي لمسة تُظهر زر الرجوع وأزرار القناة لمدة 4 ثوانٍ
             setOverlayVisible(true)
             btnBack.removeCallbacks(hideOverlay)
-            btnBack.postDelayed(hideOverlay, 4000)
+            btnBack.postDelayed(hideOverlay, 5000)
         }
         if (::gestures.isInitialized && gestures.onTouchEvent(ev)) return true
         return super.dispatchTouchEvent(ev)
@@ -363,7 +370,7 @@ class PlayerActivity : BaseActivity() {
         tvTitle.text = pos + title
         tvTitle.isVisible = true
         tvTitle.removeCallbacks(hideTitle)
-        tvTitle.postDelayed(hideTitle, 4000)
+        tvTitle.postDelayed(hideTitle, 5000)
     }
 
     private fun zap(delta: Int) {

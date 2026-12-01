@@ -50,7 +50,8 @@ object ThemeUi {
 
     /** بطاقة زجاجية مثل الصورة: رمادي شفاف بحد خفيف، والمحدد بحد بلون الثيم */
     fun card(ctx: Context, radius: Float = 22f) = states(
-        shape(ctx, radius, 0x33FFFFFF, t.accent, 2.5f, fillEnd = alpha(t.accent, 0x22)),
+        // المحدد بالريموت: حد أبيض عريض + تعبئة بلون الثيم واضحة
+        shape(ctx, radius, alpha(t.accent, 0x99), 0xFFFFFFFF.toInt(), 3.5f, fillEnd = alpha(t.accent, 0x44)),
         shape(ctx, radius, 0x1FFFFFFF, 0x26FFFFFF, 1f, fillEnd = 0x0AFFFFFF)
     )
 
