@@ -408,7 +408,7 @@ class PlayerActivity : BaseActivity() {
         }
         // زر الترجمة في الريموت (CC أو القائمة ☰ أو الأصفر)
         if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN &&
-            event.keyCode in intArrayOf(KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_PROG_YELLOW, KeyEvent.KEYCODE_SUBTITLE)) {
+            event.keyCode in intArrayOf(KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_PROG_YELLOW)) {
             player?.let { subs.show(it) }; return true
         }
         // مسلسل/فيلم: أي زر في الريموت يُظهر شريط الوقت حتى لو اختفى
