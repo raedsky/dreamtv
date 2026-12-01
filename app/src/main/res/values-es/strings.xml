@@ -205,4 +205,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="subs_failed">No se pudo cargar</string>
     <string name="subs_none_found">No se encontraron subtítulos</string>
     <string name="lang_ar_name">Árabe</string>
+    <string name="subs_quota">Se alcanzó el límite diario de subtítulos. Inténtalo más tarde.</string>
 </resources>

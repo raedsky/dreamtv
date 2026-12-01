@@ -208,4 +208,5 @@
     <string name="subs_failed">Couldn\'t load the subtitle</string>
     <string name="subs_none_found">No subtitles found online</string>
     <string name="lang_ar_name">Arabic</string>
+    <string name="subs_quota">Daily subtitle download limit reached. Try again later or use an uploaded subtitle.</string>
 </resources>

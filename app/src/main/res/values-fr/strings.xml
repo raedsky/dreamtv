@@ -205,4 +205,5 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="subs_failed">Échec du chargement</string>
     <string name="subs_none_found">Aucun sous-titre trouvé</string>
     <string name="lang_ar_name">Arabe</string>
+    <string name="subs_quota">Limite quotidienne de sous-titres atteinte. Réessayez plus tard.</string>
 </resources>

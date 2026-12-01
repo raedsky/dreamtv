@@ -205,4 +205,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="subs_failed">Altyazı yüklenemedi</string>
     <string name="subs_none_found">Altyazı bulunamadı</string>
     <string name="lang_ar_name">Arapça</string>
+    <string name="subs_quota">Günlük altyazı indirme sınırına ulaşıldı. Daha sonra deneyin.</string>
 </resources>

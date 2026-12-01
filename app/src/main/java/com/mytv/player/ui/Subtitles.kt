@@ -124,11 +124,13 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
         val e = PlayQueue.current ?: return
         Toast.makeText(act, R.string.subs_loading, Toast.LENGTH_SHORT).show()
         act.lifecycleScope.launch {
+            var quota = false
             val file = withContext(Dispatchers.IO) {
                 runCatching {
                     val url = api().toHttpUrlOrNull()!!.newBuilder()
                         .addQueryParameter("action", "get").addQueryParameter("id", item.id).build()
                     App.http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+                        if (r.code == 429) quota = true
                         if (!r.isSuccessful) return@use null
                         val body = r.body?.bytes() ?: return@use null
                         val dir = File(act.cacheDir, "subs").apply { mkdirs() }
@@ -138,7 +140,7 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
                 }.getOrNull()
             }
             if (file == null) {
-                Toast.makeText(act, R.string.subs_failed, Toast.LENGTH_LONG).show(); return@launch
+                Toast.makeText(act, if (quota) R.string.subs_quota else R.string.subs_failed, Toast.LENGTH_LONG).show(); return@launch
             }
             chosen[e.url] = file to item.lang
             attach(player, e.url, file, item.lang)

@@ -208,4 +208,5 @@
     <string name="subs_failed">تعذّر تحميل الترجمة</string>
     <string name="subs_none_found">ما لقينا ترجمة لهذا المحتوى</string>
     <string name="lang_ar_name">عربي</string>
+    <string name="subs_quota">انتهى الحد اليومي لتحميل الترجمات من الإنترنت. جرّب لاحقاً أو اختر ترجمة مرفوعة 📁</string>
 </resources>
