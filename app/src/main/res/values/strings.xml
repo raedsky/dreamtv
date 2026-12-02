@@ -209,4 +209,22 @@
     <string name="subs_none_found">No subtitles found online</string>
     <string name="lang_ar_name">Arabic</string>
     <string name="subs_quota">Daily subtitle download limit reached. Try again later or use an uploaded subtitle.</string>
+    <string name="downloads">Downloads</string>
+    <string name="download">Download</string>
+    <string name="dl_episode">Download episode</string>
+    <string name="dl_season">Download season</string>
+    <string name="dl_season_confirm">Download all %1$d episodes of this season?</string>
+    <string name="dl_disabled">Downloads are disabled by the provider</string>
+    <string name="dl_unsupported">This format can\'t be downloaded (live stream link)</string>
+    <string name="dl_no_space">Not enough space (free: %1$s)</string>
+    <string name="dl_started">Download started — see Downloads (free space: %1$s)</string>
+    <string name="dl_failed">Couldn\'t start the download</string>
+    <string name="dl_hint">Watch offline. Free space: %1$s  •  Long-press for options</string>
+    <string name="dl_empty">No downloads yet. Open a movie or episode and press Download.</string>
+    <string name="dl_not_ready">Still downloading…</string>
+    <string name="dl_delete">Delete</string>
+    <string name="dl_deleted">Deleted</string>
+    <string name="dl_done">Downloaded</string>
+    <string name="dl_failed_short">Failed</string>
+    <string name="dl_progress">Downloading %1$d%%</string>
 </resources>

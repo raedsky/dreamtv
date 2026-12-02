@@ -206,4 +206,22 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="subs_none_found">Aucun sous-titre trouvé</string>
     <string name="lang_ar_name">Arabe</string>
     <string name="subs_quota">Limite quotidienne de sous-titres atteinte. Réessayez plus tard.</string>
+    <string name="downloads">Téléchargements</string>
+    <string name="download">Télécharger</string>
+    <string name="dl_episode">Télécharger l\'épisode</string>
+    <string name="dl_season">Télécharger la saison</string>
+    <string name="dl_season_confirm">Télécharger les %1$d épisodes ?</string>
+    <string name="dl_disabled">Téléchargements désactivés</string>
+    <string name="dl_unsupported">Ce format ne peut pas être téléchargé</string>
+    <string name="dl_no_space">Espace insuffisant (libre : %1$s)</string>
+    <string name="dl_started">Téléchargement lancé (libre : %1$s)</string>
+    <string name="dl_failed">Échec du téléchargement</string>
+    <string name="dl_hint">Hors ligne. Libre : %1$s</string>
+    <string name="dl_empty">Aucun téléchargement.</string>
+    <string name="dl_not_ready">Téléchargement en cours…</string>
+    <string name="dl_delete">Supprimer</string>
+    <string name="dl_deleted">Supprimé</string>
+    <string name="dl_done">Téléchargé</string>
+    <string name="dl_failed_short">Échec</string>
+    <string name="dl_progress">Téléchargement %1$d%%</string>
 </resources>

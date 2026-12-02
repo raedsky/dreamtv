@@ -206,4 +206,22 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="subs_none_found">Altyazı bulunamadı</string>
     <string name="lang_ar_name">Arapça</string>
     <string name="subs_quota">Günlük altyazı indirme sınırına ulaşıldı. Daha sonra deneyin.</string>
+    <string name="downloads">İndirilenler</string>
+    <string name="download">İndir</string>
+    <string name="dl_episode">Bölümü indir</string>
+    <string name="dl_season">Sezonu indir</string>
+    <string name="dl_season_confirm">%1$d bölümün hepsi indirilsin mi?</string>
+    <string name="dl_disabled">İndirme devre dışı</string>
+    <string name="dl_unsupported">Bu biçim indirilemez</string>
+    <string name="dl_no_space">Yetersiz alan (boş: %1$s)</string>
+    <string name="dl_started">İndirme başladı (boş: %1$s)</string>
+    <string name="dl_failed">İndirme başlatılamadı</string>
+    <string name="dl_hint">Çevrimdışı izle. Boş: %1$s</string>
+    <string name="dl_empty">Henüz indirme yok.</string>
+    <string name="dl_not_ready">Hâlâ indiriliyor…</string>
+    <string name="dl_delete">Sil</string>
+    <string name="dl_deleted">Silindi</string>
+    <string name="dl_done">İndirildi</string>
+    <string name="dl_failed_short">Başarısız</string>
+    <string name="dl_progress">İndiriliyor %1$d%%</string>
 </resources>

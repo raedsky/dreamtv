@@ -101,6 +101,7 @@
                     android:orientation="horizontal">
                     <TextView android:id="@+id/btnPlay" style="@style/IboButton" android:text="@string/play" />
                     <TextView android:id="@+id/btnFav" style="@style/IboButton" />
+                    <TextView android:id="@+id/btnDownload" style="@style/IboButton" />
                     <TextView android:id="@+id/btnTrailer" style="@style/IboButton"
                         android:text="@string/trailer" android:visibility="gone" />
                 </LinearLayout>

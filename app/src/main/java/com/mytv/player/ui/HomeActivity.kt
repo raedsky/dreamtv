@@ -48,6 +48,7 @@ class HomeActivity : BaseActivity() {
             app.repo.clear()
             Toast.makeText(this, R.string.data_cleared, Toast.LENGTH_SHORT).show()
         }
+        findViewById<View>(R.id.btnDownloads).setOnClickListener { startActivity(Intent(this, DownloadsActivity::class.java)) }
         findViewById<View>(R.id.btnSports).setOnClickListener { startActivity(Intent(this, SportsActivity::class.java)) }
         findViewById<View>(R.id.btnSettings).setOnClickListener { settingsLauncher.launch(Intent(this, SettingsActivity::class.java)) }
         findViewById<View>(R.id.btnExit).setOnClickListener { finishAffinity() }
@@ -55,7 +56,7 @@ class HomeActivity : BaseActivity() {
 
         // تكبير بسيط للعنصر المحدد بالريموت
         for (id in intArrayOf(R.id.tileLive, R.id.tileMovies, R.id.tileSeries,
-                R.id.btnSports, R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
+                R.id.btnDownloads, R.id.btnSports, R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
             findViewById<View>(id).setOnFocusChangeListener { v, has ->
                 val big = v.id == R.id.tileLive || v.id == R.id.tileMovies || v.id == R.id.tileSeries
                 val s = if (has) (if (big) 1.07f else 1.14f) else 1f
@@ -90,6 +91,8 @@ class HomeActivity : BaseActivity() {
         if (!PanelConfig.enabled) return
         lifecycleScope.launch {
             val st = Panel.sync(this@HomeActivity) ?: Panel.cached() ?: return@launch
+            // اللوحة تقدر توقف ميزة التنزيل (قسم التنزيلات يبقى للي نزل قبل)
+            com.mytv.player.data.Downloads.enabled = st.downloads != false
             val device = st.device ?: return@launch
             if (!device.allowed) {
                 ActivationActivity.start(this@HomeActivity, device.status)

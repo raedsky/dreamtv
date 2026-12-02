@@ -209,4 +209,22 @@
     <string name="subs_none_found">ما لقينا ترجمة لهذا المحتوى</string>
     <string name="lang_ar_name">عربي</string>
     <string name="subs_quota">انتهى الحد اليومي لتحميل الترجمات من الإنترنت. جرّب لاحقاً أو اختر ترجمة مرفوعة 📁</string>
+    <string name="downloads">التنزيلات</string>
+    <string name="download">تنزيل</string>
+    <string name="dl_episode">تنزيل الحلقة</string>
+    <string name="dl_season">تنزيل الموسم</string>
+    <string name="dl_season_confirm">تنزيل كل حلقات الموسم (%1$d حلقة)؟</string>
+    <string name="dl_disabled">التنزيل متوقف من الإدارة</string>
+    <string name="dl_unsupported">هذا الرابط ما ينزل (بث مقطّع)</string>
+    <string name="dl_no_space">المساحة ما تكفي (المتاح: %1$s)</string>
+    <string name="dl_started">بدأ التنزيل — تابعه في «التنزيلات» (المساحة المتاحة: %1$s)</string>
+    <string name="dl_failed">تعذّر بدء التنزيل</string>
+    <string name="dl_hint">شاهد بدون إنترنت. المساحة المتاحة: %1$s  •  ضغطة طويلة للخيارات</string>
+    <string name="dl_empty">ما فيه تنزيلات. افتح فيلم أو حلقة واضغط «تنزيل».</string>
+    <string name="dl_not_ready">التنزيل ما خلص…</string>
+    <string name="dl_delete">حذف</string>
+    <string name="dl_deleted">تم الحذف</string>
+    <string name="dl_done">تم التنزيل</string>
+    <string name="dl_failed_short">فشل التنزيل</string>
+    <string name="dl_progress">جاري التنزيل %1$d%%</string>
 </resources>

@@ -54,6 +54,7 @@
         <activity android:name=".ui.MovieDetailActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.SettingsActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.SportsActivity" android:screenOrientation="sensorLandscape" />
+        <activity android:name=".ui.DownloadsActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.PlaylistsActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.ActivationActivity" />
         <activity

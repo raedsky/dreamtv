@@ -26,7 +26,8 @@ data class PanelState(
     val playlists: List<PanelPlaylist>?,
     val message: PanelMessage?,
     val theme: String? = null,
-    val update: PanelUpdate? = null
+    val update: PanelUpdate? = null,
+    val downloads: Boolean? = null
 )
 
 /** آخر نسخة متاحة من التطبيق */

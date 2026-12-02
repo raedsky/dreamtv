@@ -48,7 +48,7 @@ class MovieDetailActivity : BaseActivity() {
 
         val btnPlay = findViewById<TextView>(R.id.btnPlay)
         btnPlay.setOnClickListener {
-            val url = item.url ?: return@setOnClickListener
+            val url = com.mytv.player.data.Downloads.localUrl(this, item.key) ?: item.url ?: return@setOnClickListener
             app.groups.addRecent(ContentType.MOVIE, item.key)
             Playback.play(this, listOf(PlayQueue.Entry(item.name, url, key = item.key, subQuery = item.name)), 0, live = false)
         }
@@ -58,7 +58,17 @@ class MovieDetailActivity : BaseActivity() {
             updateFav()
         }
         updateFav()
-        for (id in intArrayOf(R.id.btnPlay, R.id.btnFav, R.id.btnTrailer, R.id.btnBack)) {
+        findViewById<TextView>(R.id.btnDownload).apply {
+            fun label() { text = "⬇  " + getString(if (com.mytv.player.data.Downloads.find(this@MovieDetailActivity, item.key) != null) R.string.downloads else R.string.download) }
+            label()
+            isVisible = com.mytv.player.data.Downloads.enabled
+            setOnClickListener {
+                if (com.mytv.player.data.Downloads.find(this@MovieDetailActivity, item.key) != null)
+                    startActivity(android.content.Intent(this@MovieDetailActivity, DownloadsActivity::class.java))
+                else { DownloadUi.download(this@MovieDetailActivity, item.key, item.name, item.url, item.icon, "movie"); label() }
+            }
+        }
+        for (id in intArrayOf(R.id.btnPlay, R.id.btnFav, R.id.btnDownload, R.id.btnTrailer, R.id.btnBack)) {
             findViewById<View>(id).setOnFocusChangeListener { v, has ->
                 val s = if (has) 1.06f else 1f
                 v.animate().scaleX(s).scaleY(s).setDuration(120).start()

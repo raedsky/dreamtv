@@ -62,9 +62,14 @@ class SeriesDetailActivity : BaseActivity() {
         val tvEmpty = findViewById<TextView>(R.id.tvEmpty)
         seasonBar = findViewById(R.id.seasonBar)
         rv = findViewById(R.id.rvEpisodes)
-        adapter = EpisodeAdapter({ item.icon }) { index ->
+        adapter = EpisodeAdapter({ item.icon }, { index -> episodeMenu(adapter.episodes[index], index) }) { index ->
             // نشغّل ضمن حلقات الموسم الحالي (⏮ ⏭ تنقل بين الحلقات)
             playEpisodes(adapter.episodes, index)
+        }
+        findViewById<TextView>(R.id.btnDlSeason).apply {
+            text = "⬇  " + getString(R.string.dl_season)
+            visibility = if (com.mytv.player.data.Downloads.enabled) View.VISIBLE else View.GONE
+            setOnClickListener { downloadSeason() }
         }
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
@@ -90,12 +95,44 @@ class SeriesDetailActivity : BaseActivity() {
 
     private lateinit var btnFav: TextView
 
+    /** خيارات الحلقة (ضغطة طويلة): تشغيل / تنزيل */
+    private fun episodeMenu(ep: Episode, index: Int) {
+        val dl = com.mytv.player.data.Downloads.find(this, com.mytv.player.data.WatchStore.episodeKey(ep))
+        val opts = arrayOf("▶  " + getString(R.string.play),
+            if (dl != null) "⬇  " + getString(R.string.downloads) else "⬇  " + getString(R.string.dl_episode),
+            "⬇  " + getString(R.string.dl_season))
+        android.app.AlertDialog.Builder(this).setTitle(EpisodeAdapter.episodeLabel(ep))
+            .setItems(opts) { _, w ->
+                when (w) {
+                    0 -> playEpisodes(adapter.episodes, index)
+                    1 -> if (dl != null) startActivity(android.content.Intent(this, DownloadsActivity::class.java)) else downloadEpisode(ep)
+                    else -> downloadSeason()
+                }
+            }.show()
+    }
+
+    private fun downloadEpisode(ep: Episode) {
+        DownloadUi.download(this, com.mytv.player.data.WatchStore.episodeKey(ep),
+            "${item.name} - ${EpisodeAdapter.episodeLabel(ep)}", ep.url, item.icon, "episode", item.key)
+        adapter.notifyDataSetChanged()
+    }
+
+    private fun downloadSeason() {
+        val eps = adapter.episodes
+        if (eps.isEmpty()) return
+        android.app.AlertDialog.Builder(this)
+            .setMessage(getString(R.string.dl_season_confirm, eps.size))
+            .setPositiveButton(R.string.dl_season) { _, _ -> eps.forEach { downloadEpisode(it) } }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
+
     private fun playEpisodes(list: List<Episode>, index: Int) {
         App.instance.groups.addRecent(com.mytv.player.data.ContentType.SERIES, item.key)
         Playback.play(
             this,
             list.map {
-                PlayQueue.Entry("${item.name} - ${EpisodeAdapter.episodeLabel(it)}", it.url,
+                PlayQueue.Entry("${item.name} - ${EpisodeAdapter.episodeLabel(it)}",
+                    com.mytv.player.data.Downloads.localUrl(this, com.mytv.player.data.WatchStore.episodeKey(it)) ?: it.url,
                     key = com.mytv.player.data.WatchStore.episodeKey(it), seriesKey = item.key,
                     subQuery = item.name, season = it.season, episode = it.number)
             },

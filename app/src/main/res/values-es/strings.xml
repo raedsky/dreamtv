@@ -206,4 +206,22 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="subs_none_found">No se encontraron subtítulos</string>
     <string name="lang_ar_name">Árabe</string>
     <string name="subs_quota">Se alcanzó el límite diario de subtítulos. Inténtalo más tarde.</string>
+    <string name="downloads">Descargas</string>
+    <string name="download">Descargar</string>
+    <string name="dl_episode">Descargar episodio</string>
+    <string name="dl_season">Descargar temporada</string>
+    <string name="dl_season_confirm">¿Descargar los %1$d episodios?</string>
+    <string name="dl_disabled">Descargas desactivadas</string>
+    <string name="dl_unsupported">Este formato no se puede descargar</string>
+    <string name="dl_no_space">Espacio insuficiente (libre: %1$s)</string>
+    <string name="dl_started">Descarga iniciada (libre: %1$s)</string>
+    <string name="dl_failed">No se pudo descargar</string>
+    <string name="dl_hint">Sin conexión. Libre: %1$s</string>
+    <string name="dl_empty">Aún no hay descargas.</string>
+    <string name="dl_not_ready">Descargando…</string>
+    <string name="dl_delete">Eliminar</string>
+    <string name="dl_deleted">Eliminado</string>
+    <string name="dl_done">Descargado</string>
+    <string name="dl_failed_short">Error</string>
+    <string name="dl_progress">Descargando %1$d%%</string>
 </resources>

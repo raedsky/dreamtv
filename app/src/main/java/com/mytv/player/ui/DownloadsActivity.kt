@@ -1,0 +1,156 @@
+package com.mytv.player.ui
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Bundle
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.mytv.player.R
+import com.mytv.player.data.Downloads
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** واجهة التنزيل المشتركة (تأكيد + فحص المساحة) */
+object DownloadUi {
+    fun download(act: Activity, key: String, title: String, url: String?, poster: String?, kind: String, seriesKey: String? = null) {
+        if (!Downloads.enabled) { Toast.makeText(act, R.string.dl_disabled, Toast.LENGTH_LONG).show(); return }
+        if (url == null || !Downloads.canDownload(url)) { Toast.makeText(act, R.string.dl_unsupported, Toast.LENGTH_LONG).show(); return }
+        val free = Downloads.freeSpace(act)
+        if (free in 1 until 300L * 1024 * 1024) {
+            Toast.makeText(act, act.getString(R.string.dl_no_space, Downloads.formatSize(free)), Toast.LENGTH_LONG).show(); return
+        }
+        val ok = Downloads.start(act, key, title, url, poster, kind, seriesKey)
+        Toast.makeText(act, if (ok) act.getString(R.string.dl_started, Downloads.formatSize(free)) else act.getString(R.string.dl_failed), Toast.LENGTH_LONG).show()
+    }
+}
+
+/** قسم «التنزيلات»: كل اللي نزل، ويشتغل بدون إنترنت */
+class DownloadsActivity : BaseActivity() {
+
+    private lateinit var list: RecyclerView
+    private lateinit var empty: TextView
+    private var items: List<Downloads.Item> = emptyList()
+    private val dp get() = resources.displayMetrics.density
+    private fun px(v: Int) = (v * dp).toInt()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = ThemeUi.bg()
+            setPadding(px(28), px(18), px(28), px(12))
+        }
+        root.addView(TextView(this).apply {
+            text = "⬇  " + getString(R.string.downloads)
+            setTextColor(Color.WHITE); textSize = 26f; setTypeface(typeface, Typeface.BOLD)
+        })
+        root.addView(TextView(this).apply {
+            text = getString(R.string.dl_hint, Downloads.formatSize(Downloads.freeSpace(this@DownloadsActivity)))
+            setTextColor(0xB3FFFFFF.toInt()); textSize = 13f
+            setPadding(0, px(4), 0, px(10))
+        })
+        empty = TextView(this).apply {
+            text = getString(R.string.dl_empty); setTextColor(0xB3FFFFFF.toInt()); textSize = 16f
+            gravity = Gravity.CENTER; setPadding(0, px(40), 0, 0)
+        }
+        root.addView(empty)
+        list = RecyclerView(this).apply {
+            layoutManager = LinearLayoutManager(this@DownloadsActivity)
+            adapter = Adapter()
+        }
+        root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        setContentView(root)
+
+        lifecycleScope.launch {
+            while (isActive) { refresh(); delay(2000) }
+        }
+    }
+
+    private fun refresh() {
+        val firstLoad = items.isEmpty()
+        items = Downloads.list(this)
+        empty.visibility = if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+        list.adapter?.notifyDataSetChanged()
+        if (firstLoad && items.isNotEmpty()) list.post { list.getChildAt(0)?.requestFocus() }
+    }
+
+    private fun open(it: Downloads.Item) {
+        val url = Downloads.localUrl(this, it.key)
+        if (url == null) { Toast.makeText(this, R.string.dl_not_ready, Toast.LENGTH_SHORT).show(); return }
+        Playback.play(this, listOf(PlayQueue.Entry(it.title, url, key = it.key, seriesKey = it.seriesKey, subQuery = it.title)), 0, live = false)
+    }
+
+    private fun menu(it: Downloads.Item) {
+        AlertDialog.Builder(this)
+            .setTitle(it.title)
+            .setItems(arrayOf("▶  " + getString(R.string.play), "🗑  " + getString(R.string.dl_delete))) { _, w ->
+                if (w == 0) open(it) else {
+                    Downloads.remove(this, it); refresh()
+                    Toast.makeText(this, R.string.dl_deleted, Toast.LENGTH_SHORT).show()
+                }
+            }.show()
+    }
+
+    private inner class Adapter : RecyclerView.Adapter<VH>() {
+        override fun getItemCount() = items.size
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(parent)
+        override fun onBindViewHolder(h: VH, position: Int) = h.bind(items[position])
+    }
+
+    private inner class VH(parent: ViewGroup) : RecyclerView.ViewHolder(LinearLayout(parent.context)) {
+        private val row = itemView as LinearLayout
+        private val img = ImageView(parent.context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        private val title = TextView(parent.context)
+        private val sub = TextView(parent.context)
+        private val bar = android.widget.ProgressBar(parent.context, null, android.R.attr.progressBarStyleHorizontal)
+
+        init {
+            row.apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                isFocusable = true; isClickable = true
+                background = ThemeUi.row(context)
+                setPadding(px(12), px(10), px(12), px(10))
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = px(6) }
+            }
+            row.addView(img, LinearLayout.LayoutParams(px(54), px(78)))
+            val col = LinearLayout(parent.context).apply { orientation = LinearLayout.VERTICAL; setPadding(px(14), 0, px(8), 0) }
+            title.apply { setTextColor(Color.WHITE); textSize = 17f; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setTypeface(typeface, Typeface.BOLD) }
+            sub.apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 13f }
+            bar.apply { max = 100; progressDrawable = ThemeUi.progressBar(context) }
+            col.addView(title)
+            col.addView(sub)
+            col.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(6)).apply { topMargin = px(6) })
+            row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+
+        fun bind(it: Downloads.Item) {
+            title.text = it.title
+            Images.load(img, it.poster)
+            val st = Downloads.status(this@DownloadsActivity, it)
+            when {
+                st == null -> { sub.text = getString(R.string.dl_failed_short); bar.visibility = android.view.View.GONE }
+                st.finished -> { sub.text = "✔ " + getString(R.string.dl_done) + "  •  " + Downloads.formatSize(st.total); bar.visibility = android.view.View.GONE }
+                st.failed -> { sub.text = "✖ " + getString(R.string.dl_failed_short); bar.visibility = android.view.View.GONE }
+                else -> {
+                    bar.visibility = android.view.View.VISIBLE
+                    bar.progress = st.percent
+                    sub.text = getString(R.string.dl_progress, st.percent) +
+                        (if (st.total > 0) "  •  ${Downloads.formatSize(st.done)} / ${Downloads.formatSize(st.total)}" else "")
+                }
+            }
+            row.setOnClickListener { _ -> if (st?.finished == true) open(it) else menu(it) }
+            row.setOnLongClickListener { _ -> menu(it); true }
+        }
+    }
+}

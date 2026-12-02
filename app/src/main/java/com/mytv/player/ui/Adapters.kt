@@ -226,6 +226,7 @@ class ItemAdapter(
 
 class EpisodeAdapter(
     private val fallbackImage: () -> String? = { null },
+    private val onLongClick: ((Int) -> Unit)? = null,
     private val onClick: (Int) -> Unit
 ) : RecyclerView.Adapter<EpisodeAdapter.VH>() {
 
@@ -274,6 +275,15 @@ class EpisodeAdapter(
         h.itemView.setOnClickListener {
             val pos = h.bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) onClick(pos)
+        }
+        // ضغطة طويلة (أو زر القائمة): خيارات الحلقة مثل التنزيل
+        onLongClick?.let { cb ->
+            h.itemView.setOnLongClickListener { val p = h.bindingAdapterPosition; if (p != RecyclerView.NO_POSITION) cb(p); true }
+            h.itemView.onMenuKey { val p = h.bindingAdapterPosition; if (p != RecyclerView.NO_POSITION) cb(p) }
+        }
+        // علامة الحلقة المنزّلة
+        if (com.mytv.player.data.Downloads.find(ctx, com.mytv.player.data.WatchStore.episodeKey(e)) != null) {
+            h.sub.text = "⬇ " + h.sub.text
         }
     }
 
