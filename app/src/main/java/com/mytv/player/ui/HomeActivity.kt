@@ -65,6 +65,8 @@ class HomeActivity : BaseActivity() {
             }
         }
         tileLive.requestFocus()
+        // نجهّز المباشر والأفلام والمسلسلات بالخلفية من أول ما يفتح التطبيق
+        if (app.prefs.profile != null) app.repo.prefetch()
         // فتح التطبيق: نرجع لآخر قناة ونشغّلها مباشرة
         if (savedInstanceState == null && app.prefs.autoplayLast && app.prefs.profile != null &&
             app.groups.recents(ContentType.LIVE).isNotEmpty() &&

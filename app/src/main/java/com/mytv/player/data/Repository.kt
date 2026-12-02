@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import okhttp3.Request
 import java.io.IOException
 
@@ -74,11 +75,56 @@ class Repository(private val prefs: Prefs) {
         }
     }
 
+    // ===== حفظ القوائم على الجهاز: تفتح فوراً من التخزين وتتحدّث بالخلفية =====
+    private val gson = com.google.gson.Gson()
+    private fun diskFile(p: Profile, type: ContentType) =
+        java.io.File(App.instance.filesDir, "catalog_${(p.server + p.username + p.m3uUrl).hashCode().toUInt().toString(16)}_${type.name}.json")
+
+    private fun readDisk(p: Profile, type: ContentType): Pair<Content, Long>? = runCatching {
+        val f = diskFile(p, type)
+        if (!f.exists()) return null
+        f.bufferedReader().use { gson.fromJson(it, Content::class.java) }?.takeIf { it.items.isNotEmpty() }?.let { it to f.lastModified() }
+    }.getOrNull()
+
+    private fun writeDisk(p: Profile, type: ContentType, c: Content) = runCatching {
+        val f = diskFile(p, type)
+        val tmp = java.io.File(f.path + ".tmp")
+        tmp.bufferedWriter().use { gson.toJson(c, it) }
+        tmp.renameTo(f)
+    }
+
+    private val bgScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+    private val refreshing = java.util.Collections.synchronizedSet(HashSet<ContentType>())
+
+    /** يحدّث القسم من السيرفر بالخلفية (بدون ما ننتظر) */
+    fun refreshInBackground(type: ContentType) {
+        if (!refreshing.add(type)) return
+        bgScope.launch {
+            try { load(type, force = true) } catch (_: Exception) {} finally { refreshing.remove(type) }
+        }
+    }
+
+    /** تحميل مسبق للأقسام عند فتح التطبيق، عشان تفتح بسرعة */
+    fun prefetch() {
+        bgScope.launch {
+            for (t in listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES)) runCatching { load(t) }
+        }
+    }
+
     suspend fun load(type: ContentType, force: Boolean = false): Content = withContext(Dispatchers.IO) {
         mutex.withLock {
             val stale = isStale(type)
             if (!force && !stale) cache[type]?.let { return@withLock it }
             val p = prefs.profile ?: throw IOException("Not logged in")
+            // أول فتح: نعرض النسخة المحفوظة على الجهاز مباشرة، ونحدّث من السيرفر بالخلفية
+            if (!force && cache[type] == null && p.kind == Profile.XTREAM) {
+                readDisk(p, type)?.let { (c, at) ->
+                    cache[type] = c
+                    loadedAt[type] = System.currentTimeMillis()
+                    if (System.currentTimeMillis() - at > 10 * 60_000L) refreshInBackground(type)
+                    return@withLock c
+                }
+            }
             val content = if (p.kind == Profile.XTREAM) {
                 val x = xtream(p)
                 Content(x.categories(type), x.streams(type))
@@ -87,6 +133,7 @@ class Repository(private val prefs: Prefs) {
             }
             cache[type] = content
             loadedAt[type] = System.currentTimeMillis()
+            if (p.kind == Profile.XTREAM && content.items.isNotEmpty()) writeDisk(p, type, content)
             content
         }
     }
@@ -124,6 +171,8 @@ class Repository(private val prefs: Prefs) {
     }
 
     fun clear() {
+        // «تحديث المحتوى»: نمسح النسخ المحفوظة عشان ينزل من جديد
+        App.instance.filesDir.listFiles { f -> f.name.startsWith("catalog_") }?.forEach { it.delete() }
         cache.clear()
         loadedAt.clear()
         m3u = null

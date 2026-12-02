@@ -29,7 +29,7 @@ object Images {
         override fun sizeOf(key: String, value: android.graphics.Bitmap) = value.byteCount
     }
     private val exec = java.util.concurrent.ThreadPoolExecutor(
-        3, 3, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
+        6, 6, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
         object : java.util.concurrent.LinkedBlockingDeque<Runnable>() {
             override fun offer(e: Runnable): Boolean = offerFirst(e)   // LIFO
         }
@@ -37,7 +37,16 @@ object Images {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val client by lazy {
         com.mytv.player.App.http.newBuilder()
-            .cache(okhttp3.Cache(java.io.File(com.mytv.player.App.instance.cacheDir, "images_v2"), 60L * 1024 * 1024))
+            .cache(okhttp3.Cache(java.io.File(com.mytv.player.App.instance.cacheDir, "images_v2"), 150L * 1024 * 1024))
+            .connectionPool(okhttp3.ConnectionPool(8, 5, java.util.concurrent.TimeUnit.MINUTES))
+            .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+            // الصور ما تتغير: نخزنها 30 يوم حتى لو السيرفر قال لا (عشان تفتح فوراً المرة الجاية)
+            .addNetworkInterceptor { chain ->
+                chain.proceed(chain.request()).newBuilder()
+                    .removeHeader("Pragma").removeHeader("Expires")
+                    .header("Cache-Control", "public, max-age=2592000").build()
+            }
             .build()
     }
 
@@ -57,7 +66,7 @@ object Images {
     }
 
     private fun fetch(url: String): android.graphics.Bitmap? {
-        val req = okhttp3.Request.Builder().url(url).header("Connection", "close").build()
+        val req = okhttp3.Request.Builder().url(url).build()
         val bytes = client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) return null
             r.body?.bytes()
