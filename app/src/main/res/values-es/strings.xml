@@ -225,4 +225,11 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="dl_failed_short">Error</string>
     <string name="dl_progress">Descargando %1$d%%</string>
     <string name="reconnecting">Reconectando…</string>
+    <string name="weather_city">Ciudad del clima</string>
+    <string name="weather_city_hint">Escribe tu ciudad</string>
+    <string name="weather_auto">Automático</string>
+    <string name="weather_not_found">Ciudad no encontrada</string>
+    <string name="exp_warn_title">La suscripción vence pronto</string>
+    <string name="exp_warn_days">Tu suscripción vence en %1$d día(s) (%2$s).</string>
+    <string name="exp_warn_today">Tu suscripción vence hoy (%1$s).</string>
 </resources>

@@ -18,16 +18,47 @@ object Weather {
     private var cachedAt = 0L
     private const val TTL_MS = 30 * 60 * 1000L
 
+    data class City(val name: String, val region: String?, val country: String?, val lat: Double, val lon: Double)
+
+    private fun sp() = App.instance.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+
+    /** المدينة اللي اختارها المستخدم (null = تلقائي من الإنترنت) */
+    fun savedCity(): City? {
+        val s = sp()
+        val name = s.getString("w_city", null) ?: return null
+        return City(name, null, null, s.getFloat("w_lat", 0f).toDouble(), s.getFloat("w_lon", 0f).toDouble())
+    }
+
+    fun saveCity(c: City?) {
+        val e = sp().edit()
+        if (c == null) e.remove("w_city").remove("w_lat").remove("w_lon")
+        else e.putString("w_city", c.name).putFloat("w_lat", c.lat.toFloat()).putFloat("w_lon", c.lon.toFloat())
+        e.apply()
+        cached = null
+    }
+
+    /** البحث عن مدينة بالعربي أو الإنجليزي (open-meteo، مجاني) */
+    suspend fun search(q: String): List<City> = withContext(Dispatchers.IO) {
+        runCatching {
+            val url = "https://geocoding-api.open-meteo.com/v1/search?count=10&language=ar&name=" + java.net.URLEncoder.encode(q.trim(), "UTF-8")
+            val arr = JsonParser.parseString(fetch(url)).asJsonObject.getAsJsonArray("results") ?: return@runCatching emptyList()
+            arr.map { it.asJsonObject }.map { o ->
+                City(o.str("name") ?: "", o.str("admin1"), o.str("country"), o.get("latitude").asDouble, o.get("longitude").asDouble)
+            }
+        }.getOrDefault(emptyList())
+    }
+
     suspend fun get(): Info? = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         cached?.let { if (now - cachedAt < TTL_MS) return@withContext it }
         val info = runCatching {
-            val geo = JsonParser.parseString(fetch("https://ipwho.is/")).asJsonObject
-            if (geo.get("success")?.asBoolean == false) return@runCatching null
-            val city = geo.str("city")
-            val country = geo.str("country")
-            val lat = geo.str("latitude")
-            val lon = geo.str("longitude")
+            val chosen = savedCity()
+            val geo = if (chosen == null) JsonParser.parseString(fetch("https://ipwho.is/")).asJsonObject else null
+            if (geo != null && geo.get("success")?.asBoolean == false) return@runCatching null
+            val city = chosen?.name ?: geo?.str("city")
+            val country = geo?.str("country")
+            val lat = chosen?.lat?.toString() ?: geo?.str("latitude")
+            val lon = chosen?.lon?.toString() ?: geo?.str("longitude")
             var code: Int? = null
             val temp = if (lat != null && lon != null) runCatching {
                 val w = JsonParser.parseString(

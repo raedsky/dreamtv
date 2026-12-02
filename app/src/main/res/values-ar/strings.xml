@@ -228,4 +228,11 @@
     <string name="dl_failed_short">فشل التنزيل</string>
     <string name="dl_progress">جاري التنزيل %1$d%%</string>
     <string name="reconnecting">جاري إعادة الاتصال…</string>
+    <string name="weather_city">مدينة الطقس</string>
+    <string name="weather_city_hint">اكتب اسم مدينتك (مثلاً: القطيف)</string>
+    <string name="weather_auto">تلقائي</string>
+    <string name="weather_not_found">ما لقينا المدينة، جرّب كتابة ثانية</string>
+    <string name="exp_warn_title">⚠ اشتراكك قرب ينتهي</string>
+    <string name="exp_warn_days">اشتراكك ينتهي بعد %1$d يوم (%2$s). جدّد الاشتراك عشان ما تنقطع المشاهدة.</string>
+    <string name="exp_warn_today">اشتراكك ينتهي اليوم (%1$s). جدّد الاشتراك عشان ما تنقطع المشاهدة.</string>
 </resources>

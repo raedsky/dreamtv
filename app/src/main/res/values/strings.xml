@@ -228,4 +228,11 @@
     <string name="dl_failed_short">Failed</string>
     <string name="dl_progress">Downloading %1$d%%</string>
     <string name="reconnecting">Reconnecting…</string>
+    <string name="weather_city">Weather city</string>
+    <string name="weather_city_hint">Type your city (e.g. Qatif)</string>
+    <string name="weather_auto">Automatic</string>
+    <string name="weather_not_found">City not found, try another spelling</string>
+    <string name="exp_warn_title">Subscription ending soon</string>
+    <string name="exp_warn_days">Your subscription ends in %1$d day(s) (%2$s). Renew it to keep watching without interruption.</string>
+    <string name="exp_warn_today">Your subscription ends today (%1$s). Renew it to keep watching.</string>
 </resources>

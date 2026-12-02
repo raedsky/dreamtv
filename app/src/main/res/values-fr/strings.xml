@@ -225,4 +225,11 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="dl_failed_short">Échec</string>
     <string name="dl_progress">Téléchargement %1$d%%</string>
     <string name="reconnecting">Reconnexion…</string>
+    <string name="weather_city">Ville météo</string>
+    <string name="weather_city_hint">Tapez votre ville</string>
+    <string name="weather_auto">Automatique</string>
+    <string name="weather_not_found">Ville introuvable</string>
+    <string name="exp_warn_title">Abonnement bientôt expiré</string>
+    <string name="exp_warn_days">Votre abonnement expire dans %1$d jour(s) (%2$s).</string>
+    <string name="exp_warn_today">Votre abonnement expire aujourd\'hui (%1$s).</string>
 </resources>

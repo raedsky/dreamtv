@@ -225,4 +225,11 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="dl_failed_short">Başarısız</string>
     <string name="dl_progress">İndiriliyor %1$d%%</string>
     <string name="reconnecting">Yeniden bağlanıyor…</string>
+    <string name="weather_city">Hava durumu şehri</string>
+    <string name="weather_city_hint">Şehrinizi yazın</string>
+    <string name="weather_auto">Otomatik</string>
+    <string name="weather_not_found">Şehir bulunamadı</string>
+    <string name="exp_warn_title">Abonelik bitmek üzere</string>
+    <string name="exp_warn_days">Aboneliğiniz %1$d gün sonra bitiyor (%2$s).</string>
+    <string name="exp_warn_today">Aboneliğiniz bugün bitiyor (%1$s).</string>
 </resources>

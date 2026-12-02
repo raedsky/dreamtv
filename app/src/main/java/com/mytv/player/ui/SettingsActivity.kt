@@ -1,5 +1,7 @@
 package com.mytv.player.ui
 
+import com.mytv.player.data.Weather
+
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -89,6 +91,9 @@ class SettingsActivity : BaseActivity() {
                 p.liveFormat = if (p.liveFormat == "m3u8") "ts" else "m3u8"
                 app.repo.clear()
                 refresh()
+            },
+            Option(R.drawable.ic_sun, getString(R.string.weather_city), { Weather.savedCity()?.name ?: getString(R.string.weather_auto) }) {
+                WeatherCity.pick(this) { refresh() }
             },
             Option(R.drawable.ic_play_circle, getString(R.string.players),
                 { getString(if (p.playerMode == Prefs.PLAYER_EXTERNAL) R.string.player_external else R.string.player_internal) }) {

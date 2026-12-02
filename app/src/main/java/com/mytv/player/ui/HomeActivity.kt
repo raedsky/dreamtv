@@ -93,6 +93,7 @@ class HomeActivity : BaseActivity() {
         if (!PanelConfig.enabled) return
         lifecycleScope.launch {
             val st = Panel.sync(this@HomeActivity) ?: Panel.cached() ?: return@launch
+            warnExpiry(st.device?.expires_at)
             // اللوحة تقدر توقف ميزة التنزيل (قسم التنزيلات يبقى للي نزل قبل)
             com.mytv.player.data.Downloads.enabled = st.downloads != false
             val device = st.device ?: return@launch
@@ -224,10 +225,31 @@ class HomeActivity : BaseActivity() {
         tv.text = sp
     }
 
+    /** تنبيه قرب انتهاء الاشتراك (مرة في اليوم): اشتراك الجهاز في اللوحة أو حساب Xtream */
+    private fun warnExpiry(deviceExp: Long?) {
+        val now = System.currentTimeMillis() / 1000
+        val xt = app.prefs.profile?.takeIf { it.kind == Profile.XTREAM }?.expiry
+        val exp = listOfNotNull(deviceExp, xt).filter { it > now }.minOrNull() ?: return
+        val days = ((exp - now) / 86400).toInt()
+        if (days > 7) return
+        val sp = getSharedPreferences("settings", MODE_PRIVATE)
+        val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(Date())
+        if (sp.getString("exp_warn_day", "") == today) return
+        sp.edit().putString("exp_warn_day", today).apply()
+        val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(exp * 1000))
+        val msg = if (days == 0) getString(R.string.exp_warn_today, date) else getString(R.string.exp_warn_days, days, date)
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.exp_warn_title)
+            .setMessage(msg)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun loadWeather() {
         val tvPlace = findViewById<TextView>(R.id.tvWeather)
         val tvTemp = findViewById<TextView>(R.id.tvTemp)
         val icon = findViewById<android.widget.ImageView>(R.id.ivWeather)
+        (tvPlace.parent as? android.view.View)?.setOnClickListener { WeatherCity.pick(this) { loadWeather() } }
         lifecycleScope.launch {
             val w = Weather.get() ?: return@launch
             tvPlace.text = w.place
