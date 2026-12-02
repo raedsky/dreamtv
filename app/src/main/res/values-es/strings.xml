@@ -224,4 +224,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="dl_done">Descargado</string>
     <string name="dl_failed_short">Error</string>
     <string name="dl_progress">Descargando %1$d%%</string>
+    <string name="reconnecting">Reconectando…</string>
 </resources>

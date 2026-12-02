@@ -39,11 +39,12 @@ object Players {
             .setUserAgent(App.USER_AGENT)
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
-            .setReadTimeoutMs(20_000)
+            .setReadTimeoutMs(12_000)
         val dataSource = DefaultDataSource.Factory(ctx, http)
         // مخزن أكبر = تقطيع أقل في البث المباشر
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(30_000, 60_000, 2_500, 5_000)
+            .setBufferDurationsMs(40_000, 90_000, 2_500, 5_000)
+            .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         val player = ExoPlayer.Builder(ctx)
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource))
@@ -288,10 +289,50 @@ class PlayerActivity : BaseActivity() {
         if (p.playbackState == Player.STATE_READY) p.seekTo(pos) else pendingSeek = pos
     }
 
+    // ===== إعادة الاتصال التلقائي للبث المباشر =====
+    private var retries = 0
+    private val stallWatch = Runnable {
+        // المباشر علّق على التحميل أكثر من 10 ثواني: نعيد الاتصال
+        val p = player ?: return@Runnable
+        if (PlayQueue.live && p.playbackState == Player.STATE_BUFFERING) reconnect("stall")
+    }
+
+    private fun reconnect(reason: String) {
+        val p = player ?: return
+        val e = PlayQueue.current ?: return
+        if (!PlayQueue.live) return
+        retries++
+        val delay = when { retries <= 2 -> 500L; retries <= 5 -> 2000L; else -> 5000L }
+        tvTitle.text = getString(R.string.reconnecting)
+        tvTitle.isVisible = true
+        tvTitle.removeCallbacks(hideTitle)
+        tvTitle.postDelayed({
+            if (isFinishing || PlayQueue.current != e) return@postDelayed
+            if (reason == "behind") {
+                p.seekToDefaultPosition(); p.prepare()
+            } else {
+                p.setMediaItem(Players.mediaItem(e.url)); p.prepare()
+            }
+            p.playWhenReady = true
+        }, delay)
+    }
+
     private fun initPlayer() {
         val p = Players.create(this)
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
+                if (PlayQueue.live) {
+                    tvTitle.removeCallbacks(stallWatch)
+                    when (state) {
+                        Player.STATE_BUFFERING -> tvTitle.postDelayed(stallWatch, 10_000)
+                        Player.STATE_READY -> {
+                            if (retries > 0) { tvTitle.postDelayed(hideTitle, 1500) }
+                            retries = 0
+                        }
+                        // السيرفر قفل البث (يصير كثير مع روابط ts): نكمل تلقائياً
+                        Player.STATE_ENDED -> reconnect("ended")
+                    }
+                }
                 if (state == Player.STATE_READY && pendingSeek >= 0) {
                     val pos = pendingSeek
                     pendingSeek = -1
@@ -305,6 +346,11 @@ class PlayerActivity : BaseActivity() {
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                // المباشر: ما نوقف، نعيد الاتصال تلقائياً
+                if (PlayQueue.live) {
+                    reconnect(if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) "behind" else "error")
+                    if (retries < 6) return
+                }
                 Toast.makeText(
                     this@PlayerActivity,
                     getString(R.string.playback_error, error.errorCodeName),
@@ -361,6 +407,8 @@ class PlayerActivity : BaseActivity() {
     private fun playCurrent() {
         val e = PlayQueue.current ?: return
         val p = player ?: return
+        retries = 0
+        tvTitle.removeCallbacks(stallWatch)
         pendingSeek = -1
         p.setMediaItem(Players.mediaItem(e.url))
         p.prepare()

@@ -227,4 +227,5 @@
     <string name="dl_done">تم التنزيل</string>
     <string name="dl_failed_short">فشل التنزيل</string>
     <string name="dl_progress">جاري التنزيل %1$d%%</string>
+    <string name="reconnecting">جاري إعادة الاتصال…</string>
 </resources>

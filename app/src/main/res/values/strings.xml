@@ -227,4 +227,5 @@
     <string name="dl_done">Downloaded</string>
     <string name="dl_failed_short">Failed</string>
     <string name="dl_progress">Downloading %1$d%%</string>
+    <string name="reconnecting">Reconnecting…</string>
 </resources>

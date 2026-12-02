@@ -224,4 +224,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="dl_done">İndirildi</string>
     <string name="dl_failed_short">Başarısız</string>
     <string name="dl_progress">İndiriliyor %1$d%%</string>
+    <string name="reconnecting">Yeniden bağlanıyor…</string>
 </resources>
