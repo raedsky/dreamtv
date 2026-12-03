@@ -68,8 +68,17 @@ class BrowseActivity : BaseActivity() {
     private var rawContent: Repository.Content? = null
 
     /** المحتوى بعد حذف الباقات والعناصر المخفية من الإعدادات */
+    /** الباقات المقفولة بالرقم السري (والقفل مطبّق الحين) */
+    private var lockedIds: Set<String> = emptySet()
+
     private fun visibleContent(): Repository.Content {
-        val raw = rawContent ?: return Repository.Content(emptyList(), emptyList())
+        val raw0 = rawContent ?: return Repository.Content(emptyList(), emptyList())
+        // القفل الأبوي: محتوى الباقات المقفولة ما يظهر (وفي ملف الأطفال حتى الباقة نفسها تختفي)
+        lockedIds = if (com.mytv.player.data.Parental.enforcing())
+            raw0.categories.filter { com.mytv.player.data.Parental.isLockedCategory(type, it) }.map { it.id }.toSet() else emptySet()
+        val raw = if (lockedIds.isEmpty()) raw0 else Repository.Content(
+            if (com.mytv.player.data.Profiles.current().kids) raw0.categories.filter { it.id !in lockedIds } else raw0.categories,
+            raw0.items.filter { it.categoryId !in lockedIds })
         val hc = app.groups.hiddenCategories(type).keys
         val hi = app.groups.hiddenItems(type).keys
         if (hc.isEmpty() && hi.isEmpty()) return raw
@@ -194,7 +203,8 @@ class BrowseActivity : BaseActivity() {
         }
         rows += CategoryRow(Kind.ADD_GROUP, "add", getString(R.string.add_group), -1)
         for (cat in c.categories) {
-            rows += CategoryRow(Kind.SERVER, cat.id, cat.name, counts[cat.id] ?: 0)
+            val locked = cat.id in lockedIds
+            rows += CategoryRow(Kind.SERVER, cat.id, if (locked) "🔒 " + cat.name else cat.name, if (locked) -1 else counts[cat.id] ?: 0)
         }
         catAdapter.submit(rows)
 
@@ -298,6 +308,14 @@ class BrowseActivity : BaseActivity() {
                 current = CategoryRow(Kind.GROUP, g.id, g.name, 0)
                 refresh(reloadItems = true)
                 Toast.makeText(this, R.string.group_created, Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        if (row.kind == Kind.SERVER && row.id in lockedIds) {
+            PinDialog.ask(this) {
+                com.mytv.player.data.Parental.unlocked = true
+                current = row.copy(name = row.name.removePrefix("🔒 "))
+                reapplyHidden()
             }
             return
         }
@@ -541,9 +559,9 @@ class BrowseActivity : BaseActivity() {
         val playable = list.filter { it.url != null }
         val start = playable.indexOf(item)
         if (start < 0) {
-            Playback.play(this, listOf(PlayQueue.Entry(item.name, item.url!!)), 0, live = true)
+            Playback.play(this, listOf(entryOf(item)), 0, live = true)
         } else {
-            Playback.play(this, playable.map { PlayQueue.Entry(it.name, it.url!!) }, start, live = true)
+            Playback.play(this, playable.map { entryOf(it) }, start, live = true)
         }
     }
 
@@ -563,10 +581,20 @@ class BrowseActivity : BaseActivity() {
                 return
             }
             stopPreview()
-            Playback.play(this, playable.map { PlayQueue.Entry(it.name, it.url!!) }, start, live = true)
+            Playback.play(this, playable.map { entryOf(it) }, start, live = true)
         } else {
             MovieDetailActivity.open(this, item)
         }
+    }
+
+    /** عنصر تشغيل للمباشر (مع الأرشيف للإعادة) */
+    private fun entryOf(it: StreamItem) =
+        PlayQueue.Entry(it.name, it.url!!, key = it.key, icon = it.icon, archive = it.archive)
+
+    /** قنوات القائمة الحالية كعناصر تشغيل + موقع القناة المحددة */
+    private fun liveQueue(item: StreamItem?): Pair<List<PlayQueue.Entry>, Int> {
+        val playable = itemAdapter.items.filter { it.url != null }
+        return playable.map { entryOf(it) } to (item?.let { playable.indexOf(it) } ?: 0).coerceAtLeast(0)
     }
 
     // ---------------- المعاينة ----------------
@@ -596,7 +624,17 @@ class BrowseActivity : BaseActivity() {
             refresh(reloadItems = current?.kind == Kind.FAVORITES)
             updatePreviewFav()
         }
-        for (id in intArrayOf(R.id.btnFullscreen, R.id.btnPreviewFav, R.id.btnSearch)) {
+        findViewById<View>(R.id.btnGuide).setOnClickListener {
+            val (q, i) = liveQueue(previewItem); if (q.isNotEmpty()) GuideActivity.open(this, q, i)
+        }
+        findViewById<View>(R.id.btnMulti).setOnClickListener {
+            val (q, i) = liveQueue(previewItem)
+            if (q.isNotEmpty()) { stopPreview(); MultiViewActivity.open(this, q, i) }
+        }
+        findViewById<View>(R.id.btnCatchup).setOnClickListener {
+            previewItem?.takeIf { it.url != null }?.let { Catchup.show(this, entryOf(it)) }
+        }
+        for (id in intArrayOf(R.id.btnFullscreen, R.id.btnPreviewFav, R.id.btnSearch, R.id.btnGuide, R.id.btnCatchup, R.id.btnMulti)) {
             findViewById<View>(id).isFocusable = true
         }
         // مقاس 16:9
@@ -648,6 +686,7 @@ class BrowseActivity : BaseActivity() {
         itemAdapter.selectedKey = item.key
         updatePreviewFav()
         previewCategory.text = content?.categories?.firstOrNull { it.id == item.categoryId }?.name.orEmpty()
+        findViewById<View>(R.id.btnCatchup).isVisible = item.archive > 0
         loadEpg(item)
     }
 

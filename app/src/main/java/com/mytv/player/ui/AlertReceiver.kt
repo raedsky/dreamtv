@@ -1,0 +1,26 @@
+package com.mytv.player.ui
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.mytv.player.R
+import com.mytv.player.data.Reminders
+
+/** تذكير المباراة + إعادة الجدولة بعد تشغيل الجهاز */
+class AlertReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            Reminders.rescheduleAll(ctx)
+            BgJob.schedule(ctx)
+            return
+        }
+        if (intent.getStringExtra("kind") != "reminder") return
+        val id = intent.getStringExtra("id") ?: return
+        val r = Reminders.get(id) ?: return
+        Reminders.remove(ctx, id)
+        val open = Intent(ctx, SportsActivity::class.java).putExtra(SportsActivity.EXTRA_CHANNEL, r.channel)
+        val body = r.title + if (r.channel.isNotBlank()) "\n📺 " + r.channel else ""
+        Notifier.show(ctx, ctx.getString(R.string.reminder_title), body, if (r.channel.isNotBlank()) open else null,
+            ctx.getString(R.string.watch_now))
+    }
+}

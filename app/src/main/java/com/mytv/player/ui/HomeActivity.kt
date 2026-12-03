@@ -53,6 +53,14 @@ class HomeActivity : BaseActivity() {
         findViewById<View>(R.id.btnSettings).setOnClickListener { settingsLauncher.launch(Intent(this, SettingsActivity::class.java)) }
         findViewById<View>(R.id.btnExit).setOnClickListener { finishAffinity() }
         findViewById<View>(R.id.btnAccount).setOnClickListener { showAccount() }
+        findViewById<View>(R.id.btnProfile).setOnClickListener { ProfilesUi.choose(this) { onProfileChanged() } }
+        updateProfileLabel()
+        handleOpenSeries(intent)
+        // أكثر من ملف: «من يشاهد؟» أول ما يفتح التطبيق
+        if (savedInstanceState == null && !askedProfile && com.mytv.player.data.Profiles.multiple()) {
+            askedProfile = true
+            ProfilesUi.choose(this) { onProfileChanged() }
+        }
 
         // تكبير بسيط للعنصر المحدد بالريموت
         for (id in intArrayOf(R.id.tileLive, R.id.tileMovies, R.id.tileSeries,
@@ -87,6 +95,91 @@ class HomeActivity : BaseActivity() {
         refreshInfo()
         loadWeather()
         syncPanel()
+        updateProfileLabel()
+        refreshContinue()
+        // حلقات جديدة للمسلسلات المتابعة (كل 6 ساعات)
+        lifecycleScope.launch { runCatching { BgJob.work(applicationContext, background = false) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleOpenSeries(intent)
+    }
+
+    /** من إشعار «حلقة جديدة»: نفتح المسلسل */
+    private fun handleOpenSeries(i: Intent?) {
+        val key = i?.getStringExtra(EXTRA_OPEN_SERIES) ?: return
+        i.removeExtra(EXTRA_OPEN_SERIES)
+        com.mytv.player.data.Follows.all()[key]?.item?.let { SeriesDetailActivity.open(this, it) }
+    }
+
+    private fun onProfileChanged() {
+        updateProfileLabel()
+        refreshContinue()
+    }
+
+    private fun updateProfileLabel() {
+        val tv = findViewById<TextView>(R.id.btnProfile)
+        val p = com.mytv.player.data.Profiles.current()
+        tv.text = ProfilesUi.label(this, p)
+    }
+
+    // ---------------- أكمل المشاهدة ----------------
+
+    private fun refreshContinue() {
+        val row = findViewById<View>(R.id.rowContinue)
+        val box = findViewById<android.widget.LinearLayout>(R.id.listContinue)
+        val list = if (app.prefs.profile != null) app.watch.continueList() else emptyList()
+        box.removeAllViews()
+        row.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        for (c in list) box.addView(continueCard(c))
+    }
+
+    private fun continueCard(c: com.mytv.player.data.WatchStore.Cont): View {
+        val d = resources.displayMetrics.density
+        val w = (176 * d).toInt(); val h = (84 * d).toInt()
+        val card = android.widget.FrameLayout(this).apply {
+            isFocusable = true; isClickable = true; isLongClickable = true
+            tag = "card_small"
+            ThemeUi.apply(this)
+            setPadding((3 * d).toInt(), (3 * d).toInt(), (3 * d).toInt(), (3 * d).toInt())
+            layoutParams = android.widget.LinearLayout.LayoutParams(w, h).apply { marginEnd = (12 * d).toInt() }
+            setOnFocusChangeListener { v, has -> v.animate().scaleX(if (has) 1.08f else 1f).scaleY(if (has) 1.08f else 1f).setDuration(120).start() }
+        }
+        val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; alpha = 0.55f }
+        card.addView(iv, android.widget.FrameLayout.LayoutParams(-1, -1))
+        Images.load(iv, c.icon ?: c.series?.icon)
+        val col = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = android.view.Gravity.BOTTOM
+            setPadding((8 * d).toInt(), 0, (8 * d).toInt(), (6 * d).toInt())
+        }
+        col.addView(TextView(this).apply {
+            text = c.title; setTextColor(android.graphics.Color.WHITE); textSize = 13f; maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setShadowLayer(4f, 0f, 1f, android.graphics.Color.BLACK)
+        })
+        col.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100; progress = c.percent
+            progressTintList = android.content.res.ColorStateList.valueOf(ThemeUi.progressColor())
+        }, android.widget.LinearLayout.LayoutParams(-1, (4 * d).toInt()).apply { topMargin = (4 * d).toInt() })
+        card.addView(col, android.widget.FrameLayout.LayoutParams(-1, -1))
+        card.setOnClickListener { playContinue(c) }
+        card.setOnLongClickListener {
+            AlertDialog.Builder(this).setTitle(c.title)
+                .setItems(arrayOf(getString(R.string.remove_from_continue))) { _, _ ->
+                    app.watch.removeContinue(c.key); refreshContinue()
+                }.show()
+            true
+        }
+        return card
+    }
+
+    private fun playContinue(c: com.mytv.player.data.WatchStore.Cont) {
+        val series = c.series
+        if (series != null) { SeriesDetailActivity.openResume(this, series); return }
+        val url = com.mytv.player.data.Downloads.localUrl(this, c.key) ?: c.url
+        Playback.play(this, listOf(PlayQueue.Entry(c.title, url, key = c.key, subQuery = c.subQuery, icon = c.icon)), 0, live = false)
     }
 
     // ---------------- لوحة التحكم ----------------
@@ -161,6 +254,9 @@ class HomeActivity : BaseActivity() {
         private val expiryChecked = mutableSetOf<String>()
         /** فتحنا شاشة إضافة القائمة تلقائياً في هذا التشغيل؟ */
         private var askedAdd = false
+        /** سألنا «من يشاهد؟» في هذا التشغيل؟ */
+        private var askedProfile = false
+        const val EXTRA_OPEN_SERIES = "open_series"
     }
 
     private fun openSection(type: ContentType) {

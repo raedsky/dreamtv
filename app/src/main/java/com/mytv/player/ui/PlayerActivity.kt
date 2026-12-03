@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.OptIn
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -67,6 +68,11 @@ object Players {
             .build()
         // يخلي الواي فاي والمعالج شغالين وقت التشغيل (ما ينقطع البث لما الجهاز يحاول ينام)
         player.setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
+        // لغة الصوت المفضلة (الدبلجة)
+        App.instance.prefs.audioLang?.let { lang ->
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setPreferredAudioLanguage(lang).build()
+        }
         if (App.instance.prefs.sdOnly) {
             // إذا كان السيرفر يوفر أكثر من جودة نختار SD
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -131,7 +137,11 @@ object PlayQueue {
     /** [key] لحفظ مكان المشاهدة (أفلام/حلقات)، [seriesKey] لتذكّر آخر حلقة في المسلسل */
     data class Entry(val title: String, val url: String, val key: String? = null, val seriesKey: String? = null,
                      /** للبحث عن الترجمة: اسم الفيلم/المسلسل + الموسم والحلقة */
-                     val subQuery: String? = null, val season: Int? = null, val episode: Int? = null)
+                     val subQuery: String? = null, val season: Int? = null, val episode: Int? = null,
+                     /** صورة (لـ «أكمل المشاهدة») والمسلسل الأصلي */
+                     val icon: String? = null, val series: com.mytv.player.data.StreamItem? = null,
+                     /** المباشر: أيام الأرشيف (الإعادة) — 0 = ما فيه */
+                     val archive: Int = 0)
 
     var entries: List<Entry> = emptyList()
         private set
@@ -177,6 +187,7 @@ class PlayerActivity : BaseActivity() {
     private lateinit var btnBack: View
     private lateinit var zapButtons: View
     private lateinit var btnSubs: View
+    private lateinit var btnMenu: View
     private lateinit var subs: Subtitles
     private lateinit var gestures: GestureDetector
     private var hasTouch = false
@@ -212,6 +223,8 @@ class PlayerActivity : BaseActivity() {
         subs = Subtitles(this, playerView)
         subs.applyStyle()
         btnSubs.setOnClickListener { player?.let { subs.show(it) } }
+        btnMenu = findViewById(R.id.btnMenu)
+        btnMenu.setOnClickListener { showOptions() }
         findViewById<View>(R.id.btnChUp).setOnClickListener { zap(-1) }
         findViewById<View>(R.id.btnChDown).setOnClickListener { zap(1) }
         if (!hasTouch) {
@@ -293,6 +306,9 @@ class PlayerActivity : BaseActivity() {
         if (pendingSeek >= 0 || p.playbackState == Player.STATE_IDLE) return
         val dur = p.duration.takeIf { it > 0 } ?: 0L
         App.instance.watch.save(key, p.currentPosition, dur, e.seriesKey)
+        if (!e.url.startsWith("file:") && !e.url.startsWith("/")) App.instance.watch.touchContinue(
+            com.mytv.player.data.WatchStore.Cont(key, e.title, e.url, e.icon, e.seriesKey, e.series,
+                e.subQuery, e.season, e.episode, p.currentPosition, dur))
     }
 
     private var resumeDialog: androidx.appcompat.app.AlertDialog? = null
@@ -426,6 +442,7 @@ class PlayerActivity : BaseActivity() {
         btnBack.isVisible = visible
         zapButtons.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
         if (::btnSubs.isInitialized) btnSubs.isVisible = visible && !PlayQueue.live
+        if (::btnMenu.isInitialized) btnMenu.isVisible = visible
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -489,10 +506,16 @@ class PlayerActivity : BaseActivity() {
                 KeyEvent.KEYCODE_DPAD_LEFT -> { zap(-1); return true }
             }
         }
-        // زر الترجمة في الريموت (CC أو القائمة ☰ أو الأصفر)
+        // زر الترجمة في الريموت (CC أو الأصفر)
         if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN &&
-            event.keyCode in intArrayOf(KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_PROG_YELLOW)) {
+            event.keyCode in intArrayOf(KeyEvent.KEYCODE_CAPTIONS, KeyEvent.KEYCODE_PROG_YELLOW)) {
             player?.let { subs.show(it) }; return true
+        }
+        // زر القائمة ☰ في الريموت = خيارات المشغّل (الصوت، الإعادة، الدليل، الشاشة المتعددة)
+        if (event.action == KeyEvent.ACTION_DOWN &&
+            event.keyCode in intArrayOf(KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_GUIDE, KeyEvent.KEYCODE_PROG_BLUE)) {
+            if (event.keyCode == KeyEvent.KEYCODE_GUIDE && PlayQueue.live) openGuide() else showOptions()
+            return true
         }
         // مسلسل/فيلم: أي زر في الريموت يُظهر شريط الوقت حتى لو اختفى
         if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible) {
@@ -506,6 +529,67 @@ class PlayerActivity : BaseActivity() {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    // ---------------- خيارات المشغّل ----------------
+
+    private fun showOptions() {
+        val p = player ?: return
+        val e = PlayQueue.current ?: return
+        val labels = ArrayList<String>()
+        val actions = ArrayList<() -> Unit>()
+        labels += "🔊  " + getString(R.string.audio_track); actions += { chooseAudio(p) }
+        if (!PlayQueue.live) { labels += "💬  " + getString(R.string.subs_button); actions += { subs.show(p) } }
+        if (PlayQueue.live) {
+            if (e.archive > 0 && e.key?.startsWith("L:") == true) {
+                labels += "⟲  " + getString(R.string.catchup); actions += { Catchup.show(this, e) }
+            }
+            labels += "📅  " + getString(R.string.tv_guide); actions += { openGuide() }
+            if (PlayQueue.entries.size > 1) { labels += "▦  " + getString(R.string.multiview); actions += { openMultiView() } }
+        }
+        AlertDialog.Builder(this).setTitle(e.title)
+            .setItems(labels.toTypedArray()) { _, w -> actions[w]() }
+            .show()
+    }
+
+    /** اختيار الصوت / الدبلجة، ونحفظ اللغة المختارة للمرات الجاية */
+    private fun chooseAudio(p: ExoPlayer) {
+        data class T(val group: androidx.media3.common.Tracks.Group, val index: Int, val label: String, val lang: String?)
+        val list = ArrayList<T>()
+        for (g in p.currentTracks.groups) {
+            if (g.type != androidx.media3.common.C.TRACK_TYPE_AUDIO) continue
+            for (i in 0 until g.length) {
+                if (!g.isTrackSupported(i)) continue
+                val f = g.getTrackFormat(i)
+                val lang = f.language?.takeIf { it.isNotBlank() && it != "und" }
+                val name = lang?.let { java.util.Locale(it).getDisplayLanguage(java.util.Locale.getDefault()).ifBlank { it } }
+                    ?: getString(R.string.audio_n, list.size + 1)
+                val extra = listOfNotNull(f.label?.takeIf { it.isNotBlank() && it != name },
+                    f.channelCount.takeIf { it > 0 }?.let { if (it >= 6) "5.1" else if (it == 2) "Stereo" else null }).joinToString(" · ")
+                list += T(g, i, if (extra.isEmpty()) name else "$name  ($extra)", lang)
+            }
+        }
+        if (list.isEmpty()) { Toast.makeText(this, R.string.audio_none, Toast.LENGTH_SHORT).show(); return }
+        val sel = list.indexOfFirst { it.group.isTrackSelected(it.index) }
+        AlertDialog.Builder(this).setTitle(R.string.audio_track)
+            .setSingleChoiceItems(list.map { it.label }.toTypedArray(), sel) { d, w ->
+                val t = list[w]
+                p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                    .setOverrideForType(androidx.media3.common.TrackSelectionOverride(t.group.mediaTrackGroup, t.index))
+                    .apply { t.lang?.let { setPreferredAudioLanguage(it) } }
+                    .build()
+                App.instance.prefs.audioLang = t.lang
+                d.dismiss()
+            }.show()
+    }
+
+    private fun openGuide() {
+        GuideActivity.open(this, PlayQueue.entries, PlayQueue.index)
+    }
+
+    private fun openMultiView() {
+        MultiViewActivity.open(this, PlayQueue.entries, PlayQueue.index)
+        finish()
     }
 
     private fun seekBy(ms: Long) {

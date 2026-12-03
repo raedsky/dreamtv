@@ -88,6 +88,16 @@ class Prefs(context: Context) {
         get() = sp.getString("panel_cache", null)
         set(v) { sp.edit().putString("panel_cache", v).apply() }
 
+    /** آخر إشعار فوري من اللوحة */
+    var seenPushId: Long
+        get() = sp.getLong("seen_push", 0L)
+        set(v) { sp.edit().putLong("seen_push", v).apply() }
+
+    /** لغة الصوت المفضلة (للدبلجة): رمز اللغة مثل ar / en أو null = الافتراضي */
+    var audioLang: String?
+        get() = sp.getString("audio_lang", null)
+        set(v) { sp.edit().putString("audio_lang", v).apply() }
+
     /** آخر رسالة من اللوحة رآها المستخدم */
     var seenMessageId: Long
         get() = sp.getLong("seen_msg", 0L)

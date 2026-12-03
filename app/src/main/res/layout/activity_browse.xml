@@ -182,6 +182,14 @@
                 <LinearLayout
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:gravity="end" android:orientation="horizontal"
+                    android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp">
+                    <TextView android:id="@+id/btnGuide" style="@style/CellButton" android:text="@string/tv_guide_short" />
+                    <TextView android:id="@+id/btnCatchup" style="@style/CellButton" android:text="@string/catchup_short" android:visibility="gone" />
+                    <TextView android:id="@+id/btnMulti" style="@style/CellButton" android:text="@string/multiview_short" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="end" android:orientation="horizontal"
                     android:padding="12dp">
                     <TextView android:id="@+id/btnFullscreen" style="@style/CellButton" android:text="@string/fullscreen" />
                     <TextView android:id="@+id/btnPreviewFav" style="@style/CellButton" android:text="@string/add_favorite" />

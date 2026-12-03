@@ -73,6 +73,13 @@
                         android:paddingStart="18dp" android:paddingEnd="18dp"
                         android:textSize="14sp" />
                     <TextView
+                        android:id="@+id/btnFollow"
+                        style="@style/IboButton"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:paddingStart="18dp" android:paddingEnd="18dp"
+                        android:textSize="14sp" />
+                    <TextView
                         android:id="@+id/btnDlSeason"
                         style="@style/IboButton"
                         android:layout_height="44dp"

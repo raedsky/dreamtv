@@ -26,9 +26,16 @@ class SeriesDetailActivity : BaseActivity() {
 
     companion object {
         private var pending: StreamItem? = null
+        private var pendingResume = false
         fun open(ctx: Context, item: StreamItem) {
             pending = item
+            pendingResume = false
             ctx.startActivity(Intent(ctx, SeriesDetailActivity::class.java))
+        }
+        /** من «أكمل المشاهدة»: يفتح المسلسل ويكمّل آخر حلقة مباشرة */
+        fun openResume(ctx: Context, item: StreamItem) {
+            open(ctx, item)
+            pendingResume = true
         }
     }
 
@@ -57,6 +64,19 @@ class SeriesDetailActivity : BaseActivity() {
             updateFav()
         }
         updateFav()
+        val autoResume = pendingResume.also { pendingResume = false }
+        btnFollow = findViewById(R.id.btnFollow)
+        btnFollow.setOnClickListener {
+            if (com.mytv.player.data.Follows.isFollowed(item.key)) {
+                com.mytv.player.data.Follows.unfollow(item.key)
+            } else {
+                com.mytv.player.data.Follows.follow(item, allEpisodes.size)
+                Notifier.askPermission(this)
+                android.widget.Toast.makeText(this, R.string.follow_added, android.widget.Toast.LENGTH_LONG).show()
+            }
+            updateFollow()
+        }
+        updateFollow()
 
         val progress = findViewById<ProgressBar>(R.id.progress)
         val tvEmpty = findViewById<TextView>(R.id.tvEmpty)
@@ -82,6 +102,8 @@ class SeriesDetailActivity : BaseActivity() {
                 tvEmpty.setText(R.string.no_episodes)
                 tvEmpty.isVisible = allEpisodes.isEmpty()
                 buildSeasons()
+                com.mytv.player.data.Follows.seen(item.key, eps.size)
+                if (autoResume) { updateResume(); findViewById<TextView>(R.id.btnResume).takeIf { it.isVisible }?.performClick() }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -94,6 +116,12 @@ class SeriesDetailActivity : BaseActivity() {
     }
 
     private lateinit var btnFav: TextView
+    private lateinit var btnFollow: TextView
+
+    private fun updateFollow() {
+        btnFollow.text = if (com.mytv.player.data.Follows.isFollowed(item.key)) "🔔  " + getString(R.string.following)
+            else "🔕  " + getString(R.string.follow)
+    }
 
     /** خيارات الحلقة (ضغطة طويلة): تشغيل / تنزيل */
     private fun episodeMenu(ep: Episode, index: Int) {
@@ -134,7 +162,8 @@ class SeriesDetailActivity : BaseActivity() {
                 PlayQueue.Entry("${item.name} - ${EpisodeAdapter.episodeLabel(it)}",
                     com.mytv.player.data.Downloads.localUrl(this, com.mytv.player.data.WatchStore.episodeKey(it)) ?: it.url,
                     key = com.mytv.player.data.WatchStore.episodeKey(it), seriesKey = item.key,
-                    subQuery = item.name, season = it.season, episode = it.number)
+                    subQuery = item.name, season = it.season, episode = it.number,
+                    icon = it.icon ?: item.icon, series = item)
             },
             index, live = false
         )

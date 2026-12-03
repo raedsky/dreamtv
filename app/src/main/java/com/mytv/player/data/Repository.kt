@@ -172,6 +172,30 @@ class Repository(private val prefs: Prefs) {
         runCatching { xtream(p).shortEpg(item.id) }.getOrDefault(emptyList())
     }
 
+    /** دليل برامج لعدة ساعات (للدليل الكامل): قصير لكن أطول من المعاينة */
+    suspend fun epgLong(item: StreamItem): List<EpgEntry> = withContext(Dispatchers.IO) {
+        val p = prefs.profile?.takeIf { it.kind == Profile.XTREAM } ?: return@withContext emptyList()
+        if (!item.key.startsWith("L:")) return@withContext emptyList()
+        runCatching { xtream(p).shortEpg(item.id, 24) }.getOrDefault(emptyList())
+    }
+
+    /** برامج الأرشيف (الإعادة) للقناة */
+    suspend fun archiveEpg(streamId: String): List<EpgEntry> = withContext(Dispatchers.IO) {
+        val p = prefs.profile?.takeIf { it.kind == Profile.XTREAM } ?: return@withContext emptyList()
+        runCatching { xtream(p).fullEpg(streamId) }.getOrDefault(emptyList())
+    }
+
+    @Volatile private var tzOffset: Int? = null
+
+    /** رابط تشغيل برنامج من الأرشيف */
+    suspend fun timeshiftUrl(streamId: String, e: EpgEntry): String? = withContext(Dispatchers.IO) {
+        val p = prefs.profile?.takeIf { it.kind == Profile.XTREAM } ?: return@withContext null
+        val x = xtream(p)
+        val off = tzOffset ?: runCatching { x.serverOffsetMinutes() }.getOrDefault(0).also { tzOffset = it }
+        val minutes = (((e.end - e.start) + 59) / 60).toInt().coerceAtLeast(1)
+        x.timeshiftUrl(streamId, e.start, minutes, off)
+    }
+
     /** تاريخ انتهاء اشتراك Xtream بدون مسح البيانات المحمّلة. */
     suspend fun fetchExpiry(p: Profile): Long? = withContext(Dispatchers.IO) {
         runCatching { xtream(p).authenticate() }.getOrNull()

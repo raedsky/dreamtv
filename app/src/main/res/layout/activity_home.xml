@@ -64,6 +64,16 @@
 
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
 
+            <TextView
+                android:id="@+id/btnProfile"
+                android:layout_width="wrap_content" android:layout_height="@dimen/h_pill_h"
+                android:layout_marginEnd="20dp"
+                android:tag="cellbtn"
+                android:clickable="true" android:focusable="true"
+                android:gravity="center" android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:maxLines="1"
+                android:textColor="@color/text_primary" android:textSize="16sp" android:textStyle="bold" />
+
             <LinearLayout
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:gravity="end" android:orientation="vertical">
@@ -208,6 +218,28 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+        </LinearLayout>
+
+        <!-- أكمل المشاهدة -->
+        <LinearLayout
+            android:id="@+id/rowContinue"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/h_cards_margin" android:layout_marginEnd="@dimen/h_cards_margin"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical" android:visibility="gone">
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/continue_watching"
+                android:textColor="@color/text_secondary" android:textSize="13sp" android:textStyle="bold" />
+            <HorizontalScrollView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:scrollbars="none" android:clipToPadding="false"
+                android:paddingTop="4dp" android:paddingBottom="4dp">
+                <LinearLayout
+                    android:id="@+id/listContinue"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
         </LinearLayout>
 
         <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />

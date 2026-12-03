@@ -24,7 +24,11 @@ data class StreamItem(
     /** التقييم من 10 (أفلام/مسلسلات) إن وُجد */
     val rating: String? = null,
     /** رقم القناة في السيرفر */
-    val num: Int = 0
+    val num: Int = 0,
+    /** المباشر: عدد أيام الأرشيف (الإعادة) — 0 = ما يدعم */
+    val archive: Int = 0,
+    /** المباشر: معرّف القناة في دليل البرامج */
+    val epgId: String? = null
 )
 
 /** تفاصيل فيلم أو مسلسل (من get_vod_info / get_series_info). */
@@ -42,7 +46,9 @@ data class MediaInfo(
 )
 
 /** برنامج في دليل القنوات. الأوقات بثواني Unix. */
-data class EpgEntry(val title: String, val start: Long, val end: Long, val desc: String? = null)
+data class EpgEntry(val title: String, val start: Long, val end: Long, val desc: String? = null,
+                    /** متاح في الأرشيف (الإعادة) */
+                    val archived: Boolean = false)
 
 data class Episode(
     val id: String,

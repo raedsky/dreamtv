@@ -79,6 +79,10 @@ class SettingsActivity : BaseActivity() {
             Option(R.drawable.ic_translate, getString(R.string.language), { currentLanguageName() }) { chooseLanguage() },
             Option(R.drawable.ic_palette, getString(R.string.theme), { Themes.current.name }) { chooseTheme() },
             Option(R.drawable.ic_tv_format, getString(R.string.device_type), { deviceModeName(DeviceMode.get(this)) }) { chooseDeviceMode() },
+            Option(R.drawable.ic_eye_off, getString(R.string.parental), {
+                getString(if (com.mytv.player.data.Parental.hasPin()) R.string.on else R.string.off) }) {
+                if (com.mytv.player.data.Parental.hasPin()) PinDialog.ask(this) { parentalMenu() } else PinDialog.set(this) { refresh(); parentalMenu() }
+            },
             Option(R.drawable.ic_eye_off, getString(R.string.hide_live)) { manageHidden(ContentType.LIVE, getString(R.string.live)) },
             Option(R.drawable.ic_eye_off, getString(R.string.hide_movies)) { manageHidden(ContentType.MOVIE, getString(R.string.movies)) },
             Option(R.drawable.ic_eye_off, getString(R.string.hide_series)) { manageHidden(ContentType.SERIES, getString(R.string.series)) },
@@ -282,6 +286,46 @@ class SettingsActivity : BaseActivity() {
     // ---------------- الإخفاء ----------------
 
     /** كل الباقات + العناصر المخفية: المؤشَّر = مخفي */
+    // ---------------- القفل الأبوي ----------------
+
+    private fun parentalMenu() {
+        val P = com.mytv.player.data.Parental
+        val opts = arrayOf(
+            "🔒  " + getString(R.string.lock_live), "🔒  " + getString(R.string.lock_movies), "🔒  " + getString(R.string.lock_series),
+            (if (P.autoAdult) "✓  " else "✗  ") + getString(R.string.lock_adult_auto),
+            "🔑  " + getString(R.string.pin_change), "🗑  " + getString(R.string.pin_remove))
+        AlertDialog.Builder(this).setTitle(R.string.parental)
+            .setItems(opts) { _, w ->
+                when (w) {
+                    0 -> chooseLocked(ContentType.LIVE, getString(R.string.live))
+                    1 -> chooseLocked(ContentType.MOVIE, getString(R.string.movies))
+                    2 -> chooseLocked(ContentType.SERIES, getString(R.string.series))
+                    3 -> { P.autoAdult = !P.autoAdult; parentalMenu() }
+                    4 -> PinDialog.set(this) { refresh() }
+                    else -> { P.setPin(null); refresh(); Toast.makeText(this, R.string.pin_removed, Toast.LENGTH_SHORT).show() }
+                }
+            }.show()
+    }
+
+    private fun chooseLocked(type: ContentType, title: String) {
+        if (app.prefs.profile == null) { Toast.makeText(this, R.string.no_playlist, Toast.LENGTH_LONG).show(); return }
+        lifecycleScope.launch {
+            val cats = runCatching { app.repo.load(type, false) }.getOrNull()?.categories.orEmpty()
+            if (cats.isEmpty()) { Toast.makeText(this@SettingsActivity, R.string.empty_list, Toast.LENGTH_SHORT).show(); return@launch }
+            val P = com.mytv.player.data.Parental
+            val locked = P.locked(type)
+            val checked = BooleanArray(cats.size) { cats[it].id in locked }
+            val labels = cats.map { (if (P.autoAdult && P.isAdultName(it.name)) "🔞 " else "") + it.name }.toTypedArray()
+            AlertDialog.Builder(this@SettingsActivity).setTitle(getString(R.string.lock_title, title))
+                .setMultiChoiceItems(labels, checked) { _, i, on -> checked[i] = on }
+                .setPositiveButton(R.string.save) { _, _ ->
+                    P.setLocked(type, cats.filterIndexed { i, _ -> checked[i] }.map { it.id }.toSet())
+                    Toast.makeText(this@SettingsActivity, R.string.saved, Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton(R.string.cancel, null).show()
+        }
+    }
+
     private fun manageHidden(type: ContentType, title: String) {
         if (app.prefs.profile == null) {
             Toast.makeText(this, R.string.no_playlist, Toast.LENGTH_LONG).show()

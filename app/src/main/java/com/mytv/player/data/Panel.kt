@@ -89,8 +89,39 @@ object Panel {
             (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "")
         App.http.newCall(Request.Builder().url(url).build()).enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
-            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) { response.close() }
+            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                val body = response.use { runCatching { it.body?.string() }.getOrNull() }
+                body?.let { handlePush(ctx, it) }
+            }
         })
+    }
+
+    data class PanelPush(val id: Long = 0, val title: String? = null, val body: String? = null)
+    private data class PushResp(val push: PanelPush? = null)
+
+    /** إشعار فوري من اللوحة (يوصل مع النبضة كل دقيقة، أو من الفحص بالخلفية) */
+    private fun handlePush(ctx: Context, json: String) {
+        val p = runCatching { gson.fromJson(json, PushResp::class.java)?.push }.getOrNull() ?: return
+        val prefs = App.instance.prefs
+        if (p.id <= prefs.seenPushId || p.body.isNullOrBlank()) return
+        prefs.seenPushId = p.id
+        com.mytv.player.ui.Notifier.show(ctx,
+            p.title?.takeIf { it.isNotBlank() } ?: ctx.getString(com.mytv.player.R.string.message), p.body)
+    }
+
+    /** فحص الإشعارات من الخلفية (بدون تحديث حالة "متصل") */
+    suspend fun checkPush(ctx: Context) = withContext(Dispatchers.IO) {
+        if (!PanelConfig.enabled) return@withContext
+        val (mac, key) = deviceIds(ctx)
+        fun e(s: String) = URLEncoder.encode(s, "UTF-8")
+        val url = PanelConfig.API_URL + (if ('?' in PanelConfig.API_URL) "&" else "?") +
+            "act=push&key=${e(PanelConfig.API_KEY)}&mac=${e(mac)}&dkey=${e(key)}" +
+            (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "")
+        runCatching {
+            App.http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+                r.body?.string()?.let { handlePush(ctx, it) }
+            }
+        }
     }
 
     /** يتصل باللوحة ويحفظ النتيجة. يرجع null إذا تعذّر الاتصال. */

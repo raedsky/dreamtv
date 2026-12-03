@@ -6,8 +6,39 @@ import android.content.Context
  * يحفظ آخر مكان وصلت له في كل فيلم / حلقة، وآخر حلقة شاهدتها في كل مسلسل.
  * المفتاح: StreamItem.key للأفلام، و "E:<id>" للحلقات.
  */
-class WatchStore(context: Context) {
-    private val sp = context.getSharedPreferences("watch", Context.MODE_PRIVATE)
+class WatchStore(context: Context, suffix: String = "") {
+    private val sp = context.getSharedPreferences("watch$suffix", Context.MODE_PRIVATE)
+    private val gson = com.google.gson.Gson()
+
+    /** عنصر في «أكمل المشاهدة» */
+    data class Cont(
+        val key: String, val title: String, val url: String, val icon: String? = null,
+        val seriesKey: String? = null, val series: StreamItem? = null,
+        val subQuery: String? = null, val season: Int? = null, val episode: Int? = null,
+        val position: Long = 0, val duration: Long = 0, val at: Long = 0
+    ) {
+        val percent: Int get() = if (duration > 0) ((position * 100) / duration).toInt().coerceIn(0, 100) else 0
+    }
+
+    private val contType = object : com.google.gson.reflect.TypeToken<MutableList<Cont>>() {}.type
+
+    fun continueList(): MutableList<Cont> =
+        runCatching { gson.fromJson<MutableList<Cont>>(sp.getString("continue", null), contType) }.getOrNull() ?: mutableListOf()
+
+    /** يحدّث «أكمل المشاهدة»: المسلسل يظهر مرة وحدة (آخر حلقة)، واللي خلص ينشال */
+    fun touchContinue(c: Cont) {
+        val list = continueList()
+        list.removeAll { it.key == c.key || (c.seriesKey != null && it.seriesKey == c.seriesKey) }
+        val finished = c.duration > 0 && c.position >= c.duration * 95 / 100
+        if (!finished && c.position > 30_000) list.add(0, c.copy(at = System.currentTimeMillis()))
+        while (list.size > 20) list.removeAt(list.size - 1)
+        sp.edit().putString("continue", gson.toJson(list)).apply()
+    }
+
+    fun removeContinue(key: String) {
+        val list = continueList()
+        if (list.removeAll { it.key == key }) sp.edit().putString("continue", gson.toJson(list)).apply()
+    }
 
     data class Progress(val position: Long, val duration: Long) {
         val percent: Int get() = if (duration > 0) ((position * 100) / duration).toInt().coerceIn(0, 100) else 0

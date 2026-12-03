@@ -35,6 +35,11 @@ import java.util.Locale
 /** خانة «رياضة»: مباريات الدوريات من لوحة التحكم (الوقت بتوقيت الجهاز) */
 class SportsActivity : BaseActivity() {
 
+    companion object {
+        /** فتح القناة الناقلة مباشرة (من التذكير) */
+        const val EXTRA_CHANNEL = "play_channel"
+    }
+
     data class Match(
         val id: String = "", val league: String = "", val league_name: String = "",
         val start: Long = 0, val home: String = "", val away: String = "",
@@ -92,6 +97,11 @@ class SportsActivity : BaseActivity() {
         setContentView(root)
 
         status.text = "…"
+        // جاي من التذكير: نفتح القناة الناقلة مباشرة
+        intent.getStringExtra(EXTRA_CHANNEL)?.takeIf { it.isNotBlank() }?.let { ch ->
+            intent.removeExtra(EXTRA_CHANNEL)
+            openChannelName(ch)
+        }
         // تحديث كل دقيقة (للنتائج المباشرة)
         lifecycleScope.launch {
             while (isActive) {
@@ -195,8 +205,33 @@ class SportsActivity : BaseActivity() {
     }
 
     /** الضغط على مباراة لها قناة: نبحث عن القناة في المباشر ونشغّلها */
-    private fun openChannel(m: Match) {
-        val ch = m.channel?.trim().orEmpty()
+    /** الضغط على مباراة: قبل البداية نعرض «ذكّرني»، وإلا نفتح القناة */
+    private fun onMatchClick(m: Match) {
+        val future = m.state == "pre" && m.start * 1000 > System.currentTimeMillis()
+        if (!future) { openChannel(m); return }
+        val has = com.mytv.player.data.Reminders.has(m.id)
+        val opts = arrayOf("📺  " + getString(R.string.watch_channel),
+            if (has) "🔕  " + getString(R.string.reminder_cancel) else "🔔  " + getString(R.string.reminder_set))
+        android.app.AlertDialog.Builder(this).setTitle("${m.home} × ${m.away}")
+            .setItems(opts) { _, w ->
+                if (w == 0) openChannel(m)
+                else if (has) {
+                    com.mytv.player.data.Reminders.remove(this, m.id)
+                    Toast.makeText(this, R.string.reminder_removed, Toast.LENGTH_SHORT).show()
+                    rebuild(keepFocus = true)
+                } else {
+                    Notifier.askPermission(this)
+                    com.mytv.player.data.Reminders.add(this, com.mytv.player.data.Reminders.R(
+                        m.id, "${m.home} × ${m.away}", m.channel?.trim().orEmpty(), m.start))
+                    Toast.makeText(this, R.string.reminder_added, Toast.LENGTH_LONG).show()
+                    rebuild(keepFocus = true)
+                }
+            }.show()
+    }
+
+    private fun openChannel(m: Match) = openChannelName(m.channel?.trim().orEmpty())
+
+    private fun openChannelName(ch: String) {
         if (ch.isEmpty()) {
             Toast.makeText(this, R.string.sports_no_channel, Toast.LENGTH_SHORT).show(); return
         }
@@ -213,7 +248,8 @@ class SportsActivity : BaseActivity() {
                 return@launch
             }
             val sameCat = items.filter { it.categoryId == hit.categoryId }
-            Playback.play(this@SportsActivity, sameCat.map { PlayQueue.Entry(it.name, it.url!!) }, sameCat.indexOf(hit).coerceAtLeast(0), live = true)
+            Playback.play(this@SportsActivity, sameCat.map { PlayQueue.Entry(it.name, it.url!!, key = it.key, icon = it.icon, archive = it.archive) },
+                sameCat.indexOf(hit).coerceAtLeast(0), live = true)
         }
     }
 
@@ -297,14 +333,14 @@ class SportsActivity : BaseActivity() {
                 else -> ""
             }
             val parts = listOfNotNull(
-                m.league_name.takeIf { it.isNotBlank() },
+                ((if (com.mytv.player.data.Reminders.has(m.id)) "🔔 " else "") + m.league_name).takeIf { it.isNotBlank() },
                 m.channel?.takeIf { it.isNotBlank() }?.let { "📺 $it" },
                 stateTxt.takeIf { it.isNotBlank() }
             )
             info.text = parts.joinToString("\n")
             info.setTextColor(if (live) 0xFFEF4444.toInt() else 0xB3FFFFFF.toInt())
             row.alpha = if (m.state == "post") 0.6f else 1f
-            row.setOnClickListener { openChannel(m) }
+            row.setOnClickListener { onMatchClick(m) }
         }
     }
 }

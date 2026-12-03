@@ -78,9 +78,11 @@ class XtreamClient(
             when (type) {
                 ContentType.LIVE -> {
                     val id = o.str("stream_id") ?: return@mapNotNull null
+                    val arch = if (o.str("tv_archive") == "1") (o.str("tv_archive_duration")?.toIntOrNull() ?: 1).coerceAtLeast(1) else 0
                     StreamItem("L:$id", id, name, o.str("stream_icon"), cat, type,
                         "$base/live/$user/$pass/$id.$liveExt", o.str("added")?.toLongOrNull() ?: 0,
-                        num = o.str("num")?.toIntOrNull() ?: 0)
+                        num = o.str("num")?.toIntOrNull() ?: 0, archive = arch,
+                        epgId = o.str("epg_channel_id")?.takeIf { it.isNotBlank() })
                 }
                 ContentType.MOVIE -> {
                     val id = o.str("stream_id") ?: return@mapNotNull null
@@ -151,6 +153,47 @@ class XtreamClient(
             val end = o.str("stop_timestamp")?.toLongOrNull() ?: return@mapNotNull null
             EpgEntry(b64(o.str("title")) ?: "", start, end, b64(o.str("description")))
         }.filter { it.end > System.currentTimeMillis() / 1000 }
+    }
+
+    /** كل برامج القناة (الماضية والقادمة) مع علامة الأرشيف — للإعادة */
+    fun fullEpg(streamId: String): List<EpgEntry> {
+        val root = request("get_simple_data_table", "&stream_id=" + enc(streamId))
+        val arr = root.takeIf { it.isJsonObject }?.asJsonObject?.get("epg_listings")
+            ?.takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
+        fun b64(s: String?): String? = s?.let {
+            runCatching { String(android.util.Base64.decode(it, android.util.Base64.DEFAULT), Charsets.UTF_8) }.getOrDefault(it)
+        }?.trim()
+        return arr.mapNotNull { e ->
+            val o = e.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
+            val start = o.str("start_timestamp")?.toLongOrNull() ?: return@mapNotNull null
+            val end = o.str("stop_timestamp")?.toLongOrNull() ?: return@mapNotNull null
+            EpgEntry(b64(o.str("title")) ?: "", start, end, b64(o.str("description")),
+                archived = o.str("has_archive") == "1")
+        }.sortedBy { it.start }
+    }
+
+    /** رابط الإعادة: يبدأ من [start] (ثواني Unix) لمدة [minutes] دقيقة */
+    fun timeshiftUrl(streamId: String, start: Long, minutes: Int, serverOffsetMin: Int): String {
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.US)
+        f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        val t = f.format(java.util.Date((start + serverOffsetMin * 60L) * 1000))
+        return "$base/timeshift/$user/$pass/$minutes/$t/$streamId.ts"
+    }
+
+    /** فرق توقيت السيرفر عن UTC بالدقائق (من server_info) */
+    fun serverOffsetMinutes(): Int {
+        val root = request(null)
+        val si = root.takeIf { it.isJsonObject }?.asJsonObject?.obj("server_info") ?: return 0
+        val tz = si.str("timezone")
+        if (!tz.isNullOrBlank()) runCatching {
+            return java.util.TimeZone.getTimeZone(tz).getOffset(System.currentTimeMillis()) / 60_000
+        }
+        // احتياط: نحسبه من الوقت المحلي للسيرفر
+        val now = si.str("timestamp_now")?.toLongOrNull() ?: return 0
+        val local = si.str("time_now") ?: return 0
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val asUtc = runCatching { f.parse(local)!!.time / 1000 }.getOrNull() ?: return 0
+        return (((asUtc - now) / 60.0).let { Math.round(it / 15.0) * 15 }).toInt()
     }
 
     fun seriesEpisodes(seriesId: String): List<Episode> = seriesDetails(seriesId).second

@@ -22,12 +22,22 @@ class App : Application() {
         super.onCreate()
         instance = this
         prefs = Prefs(this)
-        groups = GroupStore(this)
         repo = Repository(prefs)
-        watch = com.mytv.player.data.WatchStore(this)
+        reloadProfileStores()
         com.mytv.player.data.Themes.load(this)
         startHeartbeat()
+        com.mytv.player.ui.BgJob.schedule(this)
     }
+
+    /** الملف الشخصي تغيّر: المفضلة والقروبات وسجل المشاهدة خاصة بكل ملف */
+    fun reloadProfileStores() {
+        val sfx = com.mytv.player.data.Profiles.suffix()
+        groups = GroupStore(this, sfx)
+        watch = com.mytv.player.data.WatchStore(this, sfx)
+    }
+
+    /** الشاشة الظاهرة الحين (للتنبيهات داخل التطبيق) */
+    @Volatile var resumed: android.app.Activity? = null
 
     // ---------- نبضة "متصل" كل دقيقة ما دام التطبيق ظاهر ----------
     private var started = 0
@@ -53,8 +63,8 @@ class App : Application() {
                 }
             }
             override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
-            override fun onActivityResumed(a: android.app.Activity) {}
-            override fun onActivityPaused(a: android.app.Activity) {}
+            override fun onActivityResumed(a: android.app.Activity) { resumed = a }
+            override fun onActivityPaused(a: android.app.Activity) { if (resumed === a) resumed = null }
             override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
             override fun onActivityDestroyed(a: android.app.Activity) {}
         })

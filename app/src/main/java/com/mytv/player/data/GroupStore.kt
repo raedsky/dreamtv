@@ -8,8 +8,8 @@ import java.util.UUID
 /**
  * يحفظ القروبات الخاصة والمفضلة لكل قسم (مباشر / أفلام / مسلسلات) بشكل منفصل.
  */
-class GroupStore(context: Context) {
-    private val sp = context.getSharedPreferences("groups", Context.MODE_PRIVATE)
+class GroupStore(context: Context, suffix: String = "") {
+    private val sp = context.getSharedPreferences("groups$suffix", Context.MODE_PRIVATE)
     private val gson = Gson()
     private val groupListType = object : TypeToken<MutableList<UserGroup>>() {}.type
     private val stringListType = object : TypeToken<MutableList<String>>() {}.type
