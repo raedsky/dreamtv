@@ -23,7 +23,30 @@ class GroupStore(context: Context, suffix: String = "") {
     }
 
     private fun saveGroups(type: ContentType, list: List<UserGroup>) {
-        sp.edit().putString("g_${type.name}", gson.toJson(list)).apply()
+        sp.edit().putString("g_${type.name}", gson.toJson(list)).putLong("rev", System.currentTimeMillis()).apply()
+    }
+
+    // ---------- المزامنة مع اللوحة (المفضلة + القروبات) ----------
+
+    /** وقت آخر تعديل محلي على المفضلة أو القروبات */
+    var rev: Long
+        get() = sp.getLong("rev", 0L)
+        set(v) { sp.edit().putLong("rev", v).apply() }
+
+    data class Snapshot(val fav: Map<String, List<String>> = emptyMap(), val groups: Map<String, List<UserGroup>> = emptyMap())
+
+    fun export(): Snapshot = Snapshot(
+        ContentType.values().associate { it.name to favorites(it).toList() },
+        ContentType.values().associate { it.name to groups(it).toList() })
+
+    /** يستبدل المفضلة والقروبات بنسخة اللوحة */
+    fun import(s: Snapshot, remoteRev: Long) {
+        val e = sp.edit()
+        for (t in ContentType.values()) {
+            s.fav[t.name]?.let { e.putString("f_${t.name}", gson.toJson(it)) }
+            s.groups[t.name]?.let { e.putString("g_${t.name}", gson.toJson(it)) }
+        }
+        e.putLong("rev", remoteRev).apply()
     }
 
     fun add(type: ContentType, name: String): UserGroup {
@@ -107,7 +130,7 @@ class GroupStore(context: Context, suffix: String = "") {
     fun toggleFavorite(type: ContentType, key: String): Boolean {
         val list = favorites(type)
         val nowFav = if (key in list) { list.remove(key); false } else { list += key; true }
-        sp.edit().putString("f_${type.name}", gson.toJson(list)).apply()
+        sp.edit().putString("f_${type.name}", gson.toJson(list)).putLong("rev", System.currentTimeMillis()).apply()
         return nowFav
     }
 

@@ -99,6 +99,8 @@ class HomeActivity : BaseActivity() {
         refreshContinue()
         // حلقات جديدة للمسلسلات المتابعة (كل 6 ساعات)
         lifecycleScope.launch { runCatching { BgJob.work(applicationContext, background = false) } }
+        // مزامنة المفضلة مع اللوحة (تنتقل مع العميل لو غيّر الجهاز)
+        lifecycleScope.launch { com.mytv.player.data.FavSync.run() }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -116,6 +118,7 @@ class HomeActivity : BaseActivity() {
     private fun onProfileChanged() {
         updateProfileLabel()
         refreshContinue()
+        lifecycleScope.launch { com.mytv.player.data.FavSync.run(force = true) }
     }
 
     private fun updateProfileLabel() {
