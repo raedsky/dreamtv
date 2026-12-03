@@ -233,8 +233,8 @@
                 android:textColor="@color/text_secondary" android:textSize="13sp" android:textStyle="bold" />
             <HorizontalScrollView
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:scrollbars="none" android:clipToPadding="false"
-                android:paddingTop="4dp" android:paddingBottom="4dp">
+                android:layout_marginTop="2dp" android:scrollbars="none" android:clipToPadding="false"
+                android:paddingTop="8dp" android:paddingBottom="8dp" android:paddingStart="8dp" android:paddingEnd="8dp">
                 <LinearLayout
                     android:id="@+id/listContinue"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
