@@ -89,7 +89,8 @@ def build_html(day, groups):
     names = json.loads((HERE / "teams_ar.json").read_text(encoding="utf-8"))
     ar = lambda n: names.get(n, n)
     date_txt = f"{DAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}"
-    feat = pick_featured(groups)
+    # كل المباريات بنفس المقاس (بدون مربع كبير لمباراة اليوم)
+    feat = None
 
     def mid_html(m, big=False):
         if m.get("state") == "in":
