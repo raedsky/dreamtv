@@ -45,7 +45,8 @@ class SportsActivity : BaseActivity() {
         val start: Long = 0, val home: String = "", val away: String = "",
         val home_logo: String? = null, val away_logo: String? = null,
         val home_score: String? = null, val away_score: String? = null,
-        val state: String = "pre", val detail: String? = null, val channel: String? = null
+        val state: String = "pre", val detail: String? = null, val channel: String? = null,
+        val channel_label: String? = null
     )
     private data class Resp(val ok: Boolean = false, val matches: List<Match>? = null)
 
@@ -119,12 +120,12 @@ class SportsActivity : BaseActivity() {
         return String.format(Locale.US, "%d:%02d %s", h, c.get(Calendar.MINUTE), ampm)
     }
 
-    private fun apiUrl() = PanelConfig.API_URL.substringBeforeLast('/') + "/sports_api.php"
+    private fun apiUrl() = PanelConfig.API_URL.substringBeforeLast('/') + "/sports_api.php?lang=" + App.instance.lang()
 
     private suspend fun load() {
         val r = withContext(Dispatchers.IO) {
             runCatching {
-                App.http.newCall(Request.Builder().url(apiUrl() + "?t=" + System.currentTimeMillis() / 30000).build()).execute().use {
+                App.http.newCall(Request.Builder().url(apiUrl() + "&t=" + System.currentTimeMillis() / 30000).build()).execute().use {
                     if (!it.isSuccessful) null else Gson().fromJson(it.body?.string(), Resp::class.java)
                 }
             }.getOrNull()
@@ -170,7 +171,7 @@ class SportsActivity : BaseActivity() {
         val c = Calendar.getInstance().apply { timeInMillis = ts * 1000 }
         val today = Calendar.getInstance()
         val diff = ((startOfDay(c) - startOfDay(today)) / 86_400_000L).toInt()
-        val date = SimpleDateFormat("EEEE  d/M", Locale("ar")).format(c.time)
+        val date = SimpleDateFormat("EEEE  d/M", Locale(App.instance.lang())).format(c.time)
         return when (diff) {
             0 -> getString(R.string.sports_today) + "  ·  " + date
             1 -> getString(R.string.sports_tomorrow) + "  ·  " + date
@@ -334,7 +335,7 @@ class SportsActivity : BaseActivity() {
             }
             val parts = listOfNotNull(
                 ((if (com.mytv.player.data.Reminders.has(m.id)) "🔔 " else "") + m.league_name).takeIf { it.isNotBlank() },
-                m.channel?.takeIf { it.isNotBlank() }?.let { "📺 $it" },
+                (m.channel_label ?: m.channel)?.takeIf { it.isNotBlank() }?.let { "📺 $it" },
                 stateTxt.takeIf { it.isNotBlank() }
             )
             info.text = parts.joinToString("\n")

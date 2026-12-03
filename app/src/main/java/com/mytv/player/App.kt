@@ -29,6 +29,13 @@ class App : Application() {
         com.mytv.player.ui.BgJob.schedule(this)
     }
 
+    /** لغة واجهة التطبيق الحالية (ar / en / fr ...) */
+    fun lang(): String {
+        val tag = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
+            .substringBefore(',').substringBefore('-')
+        return tag.ifBlank { java.util.Locale.getDefault().language.ifBlank { "en" } }
+    }
+
     /** الملف الشخصي تغيّر: المفضلة والقروبات وسجل المشاهدة خاصة بكل ملف */
     fun reloadProfileStores() {
         val sfx = com.mytv.player.data.Profiles.suffix()

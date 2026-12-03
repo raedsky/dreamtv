@@ -1,0 +1,17 @@
+• Everything follows the app language: sports, weather and "What's new"
+• The white focus frame now shows fully around icons
+• Favorites and groups are saved to your account and come back if you change device
+• Continue watching on the home screen
+• Audio and dubbing from the Options button in the player
+• Catch-up (archive), full TV guide and multi-view
+• Remind me for matches and programmes
+• New episode alerts for followed series
+• Profiles and a kids profile with a PIN lock
+• Instant notifications from the administration
+• Opening the app without a subscription goes straight to Add playlist
+• The device is activated automatically in the panel for the length of the Xtream subscription
+• DRM channels from the control panel (Widevine, PlayReady and ClearKey) appear in Live
+• New DreamTV logo (icon, TV banner and inside the app)
+• Alert 7 days before the subscription expires (once a day)
+• Weather: choose your exact city (Settings → Weather city, or tap the weather on the home screen)
+• Live: automatic reconnect if a channel stops

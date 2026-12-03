@@ -57,4 +57,12 @@ open class BaseActivity : AppCompatActivity() {
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(DeviceMode.wrap(newBase))
     }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        // لغة التطبيق المختارة = لغة التواريخ والأرقام بعد
+        androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.let {
+            if (java.util.Locale.getDefault().language != it.language) java.util.Locale.setDefault(it)
+        }
+        super.onCreate(savedInstanceState)
+    }
 }

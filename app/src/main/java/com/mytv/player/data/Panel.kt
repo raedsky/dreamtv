@@ -38,7 +38,8 @@ data class PanelDrm(
 )
 
 /** آخر نسخة متاحة من التطبيق */
-data class PanelUpdate(val code: Int, val name: String?, val url: String?, val notes: String? = null)
+data class PanelUpdate(val code: Int, val name: String?, val url: String?, val notes: String? = null,
+                       val notes_i18n: Map<String, String>? = null)
 
 /** الاتصال بلوحة التحكم (api.php). */
 object Panel {

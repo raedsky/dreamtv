@@ -1,0 +1,17 @@
+• Todo sigue el idioma de la app: deportes, tiempo y «Novedades»
+• El marco blanco de selección se ve completo alrededor de los iconos
+• Favoritos y grupos se guardan en tu cuenta y vuelven si cambias de dispositivo
+• Seguir viendo en la pantalla principal
+• Audio y doblaje desde el botón Opciones del reproductor
+• Repetición (archivo), guía de TV completa y multipantalla
+• Recordatorios de partidos y programas
+• Aviso de episodios nuevos de las series que sigues
+• Perfiles y perfil infantil con PIN
+• Notificaciones instantáneas de la administración
+• Sin suscripción, la app abre directamente Añadir lista
+• El dispositivo se activa automáticamente en el panel según la duración de la suscripción Xtream
+• Canales DRM desde el panel (Widevine, PlayReady y ClearKey) en En vivo
+• Nuevo logo de DreamTV (icono, banner de TV y dentro de la app)
+• Aviso 7 días antes de que termine la suscripción (una vez al día)
+• Tiempo: elige tu ciudad exacta (Ajustes → Ciudad del tiempo, o toca el tiempo en la pantalla principal)
+• En vivo: reconexión automática si un canal se detiene

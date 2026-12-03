@@ -146,9 +146,24 @@ object Updater {
 
     /** نافذة "يوجد تحديث" */
     /** ملاحظات النسخة المثبتة حالياً (تُضاف وقت البناء في assets/whatsnew.txt) */
-    fun currentNotes(ctx: Context): String? =
-        runCatching { ctx.assets.open("whatsnew.txt").bufferedReader().use { it.readText() }.trim() }
-            .getOrNull()?.takeIf { it.isNotBlank() }
+    fun currentNotes(ctx: Context): String? {
+        val lang = langOf(ctx)
+        val files = if (lang == "ar") listOf("whatsnew.txt") else listOf("whatsnew-$lang.txt", "whatsnew-en.txt", "whatsnew.txt")
+        for (f in files) {
+            runCatching { ctx.assets.open(f).bufferedReader().use { it.readText() }.trim() }
+                .getOrNull()?.takeIf { it.isNotBlank() }?.let { return it }
+        }
+        return null
+    }
+
+    private fun langOf(@Suppress("UNUSED_PARAMETER") ctx: Context): String = com.mytv.player.App.instance.lang()
+
+    /** ملاحظات التحديث الجديد بلغة التطبيق */
+    private fun notesFor(ctx: Context, u: PanelUpdate): String? {
+        val lang = langOf(ctx)
+        val m = u.notes_i18n.orEmpty()
+        return (if (lang == "ar") u.notes else m[lang] ?: m["en"] ?: u.notes)?.takeIf { it.isNotBlank() }
+    }
 
     /** يعرض «ما الجديد» مرة وحدة بعد ما يتحدّث التطبيق */
     fun showWhatsNewOnce(act: Activity) {
@@ -172,7 +187,7 @@ object Updater {
 
     fun offer(act: Activity, u: PanelUpdate) {
         val msg = act.getString(R.string.update_available_msg, u.name ?: u.code.toString(), currentName(act)) +
-            (u.notes?.takeIf { it.isNotBlank() }?.let { "\n\n" + act.getString(R.string.whats_new) + "\n" + it.trim() } ?: "")
+            (notesFor(act, u)?.let { "\n\n" + act.getString(R.string.whats_new) + "\n" + it.trim() } ?: "")
         AlertDialog.Builder(act)
             .setTitle(R.string.update_available)
             .setMessage(msg)

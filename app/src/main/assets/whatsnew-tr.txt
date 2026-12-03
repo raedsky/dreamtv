@@ -1,0 +1,17 @@
+• Her şey uygulama dilini izler: spor, hava durumu ve "Yenilikler"
+• Beyaz seçim çerçevesi simgelerin etrafında tam görünür
+• Favoriler ve gruplar hesabınıza kaydedilir, cihaz değiştirirseniz geri gelir
+• Ana ekranda izlemeye devam et
+• Oynatıcıdaki Seçenekler düğmesinden ses ve dublaj
+• Tekrar izleme (arşiv), tam yayın rehberi ve çoklu ekran
+• Maçlar ve programlar için hatırlatma
+• Takip edilen diziler için yeni bölüm uyarısı
+• Profiller ve PIN kilitli çocuk profili
+• Yönetimden anlık bildirimler
+• Abonelik yoksa uygulama doğrudan liste eklemeye açılır
+• Cihaz, Xtream aboneliği süresince panelde otomatik etkinleşir
+• Panelden DRM kanalları (Widevine, PlayReady ve ClearKey) Canlı bölümünde
+• Yeni DreamTV logosu (simge, TV banner’ı ve uygulama içi)
+• Abonelik bitmeden 7 gün önce uyarı (günde bir kez)
+• Hava durumu: tam şehrinizi seçin (Ayarlar → Hava durumu şehri veya ana ekranda hava durumuna dokunun)
+• Canlı: kanal durursa otomatik yeniden bağlanma

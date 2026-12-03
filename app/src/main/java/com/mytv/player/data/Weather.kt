@@ -40,7 +40,7 @@ object Weather {
     /** البحث عن مدينة بالعربي أو الإنجليزي (open-meteo، مجاني) */
     suspend fun search(q: String): List<City> = withContext(Dispatchers.IO) {
         runCatching {
-            val url = "https://geocoding-api.open-meteo.com/v1/search?count=10&language=ar&name=" + java.net.URLEncoder.encode(q.trim(), "UTF-8")
+            val url = "https://geocoding-api.open-meteo.com/v1/search?count=10&language=" + App.instance.lang() + "&name=" + java.net.URLEncoder.encode(q.trim(), "UTF-8")
             val arr = JsonParser.parseString(fetch(url)).asJsonObject.getAsJsonArray("results") ?: return@runCatching emptyList()
             arr.map { it.asJsonObject }.map { o ->
                 City(o.str("name") ?: "", o.str("admin1"), o.str("country"), o.get("latitude").asDouble, o.get("longitude").asDouble)

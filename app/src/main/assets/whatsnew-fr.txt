@@ -1,0 +1,17 @@
+• Tout suit la langue de l’application : sport, météo et « Nouveautés »
+• Le cadre blanc de sélection s’affiche entièrement autour des icônes
+• Favoris et groupes enregistrés sur votre compte, récupérés si vous changez d’appareil
+• Reprendre la lecture sur l’écran d’accueil
+• Audio et doublage depuis le bouton Options du lecteur
+• Replay (archives), guide TV complet et multi-écran
+• Rappels pour les matchs et les programmes
+• Alertes de nouveaux épisodes pour les séries suivies
+• Profils et profil enfant avec code PIN
+• Notifications instantanées de l’administration
+• Sans abonnement, l’application ouvre directement l’ajout de liste
+• L’appareil est activé automatiquement dans le panneau selon la durée de l’abonnement Xtream
+• Chaînes DRM depuis le panneau (Widevine, PlayReady et ClearKey) dans Direct
+• Nouveau logo DreamTV (icône, bannière TV et dans l’application)
+• Alerte 7 jours avant la fin de l’abonnement (une fois par jour)
+• Météo : choisissez votre ville exacte (Paramètres → Ville météo, ou touchez la météo sur l’accueil)
+• Direct : reconnexion automatique si une chaîne s’arrête
