@@ -60,78 +60,150 @@ def font_face():
     return "\n".join(css)
 
 
+BIG_CLUBS = {"Al Hilal", "Al Nassr", "Al Ittihad", "Al Ahli", "Al Ahli Saudi", "Real Madrid", "Barcelona", "Manchester City",
+             "Liverpool", "Arsenal", "Manchester United", "Chelsea", "Bayern Munich", "Paris Saint-Germain", "Juventus",
+             "Inter Milan", "Internazionale", "AC Milan", "Atlético Madrid", "Al Ahly", "Zamalek", "Tottenham Hotspur"}
+
+
+def pick_featured(groups):
+    """مباراة اليوم: الأندية الكبيرة أولاً ثم أهمية الدوري"""
+    best, score = None, -1
+    for gi, (_, ms) in enumerate(groups):
+        for m in ms:
+            sc = 10 * ((m["home"] in BIG_CLUBS) + (m["away"] in BIG_CLUBS)) + max(0, 8 - gi)
+            if sc > score:
+                best, score = m, sc
+    return best
+
+
+def color(c, fallback):
+    c = (c or "").strip().lstrip("#")
+    return "#" + c if len(c) == 6 else fallback
+
+
+def logo_src(url):
+    return url if os.environ.get("NO_EMBED") else data_uri(url)
+
+
 def build_html(day, groups):
     names = json.loads((HERE / "teams_ar.json").read_text(encoding="utf-8"))
     ar = lambda n: names.get(n, n)
     date_txt = f"{DAYS[day.weekday()]} {day.day} {MONTHS[day.month - 1]}"
+    feat = pick_featured(groups)
+
+    def mid_html(m, big=False):
+        if m.get("state") == "in":
+            return f'<div class="score live">{html.escape(str(m.get("home_score","")))} - {html.escape(str(m.get("away_score","")))}</div>'
+        hhmm, ampm = time12(m["start"])
+        return f'<div class="time{" big" if big else ""}"><b>{hhmm}</b><i>{ampm}</i></div>'
+
+    hero = ""
+    if feat:
+        hc, ac = color(feat.get("home_color"), "#1e3a8a"), color(feat.get("away_color"), "#7f1d1d")
+        ch = feat.get("channel") or ""
+        hero = f'''
+        <div class="hero" style="--hc:{hc};--ac:{ac}">
+          <div class="tag">⭐ مباراة اليوم • {html.escape(feat.get("league_name") or "")}</div>
+          <div class="hrow">
+            <div class="hteam"><div class="disc"><img src="{logo_src(feat.get("home_logo"))}"></div><span>{html.escape(ar(feat["home"]))}</span></div>
+            <div class="hmid"><div class="vs">VS</div>{mid_html(feat, True)}{f'<div class="ch">📺 {html.escape(ch)}</div>' if ch else ''}</div>
+            <div class="hteam"><div class="disc"><img src="{logo_src(feat.get("away_logo"))}"></div><span>{html.escape(ar(feat["away"]))}</span></div>
+          </div>
+        </div>'''
+
     blocks = []
     for league_name, matches in groups:
         rows = []
         for m in matches:
-            hhmm, ampm = time12(m["start"])
-            live = m.get("state") == "in"
-            mid = (f'<div class="score live">{html.escape(str(m.get("home_score","")))} - {html.escape(str(m.get("away_score","")))}</div>'
-                   if live else f'<div class="time"><b>{hhmm}</b><i>{ampm}</i></div>')
+            if m is feat:
+                continue
+            hc, ac = color(m.get("home_color"), "#334155"), color(m.get("away_color"), "#334155")
             ch = m.get("channel") or ""
             rows.append(f'''
-            <div class="match">
-              <div class="team home"><img src="{data_uri(m.get("home_logo"))}" onerror="this.style.visibility='hidden'"><span>{html.escape(ar(m["home"]))}</span></div>
-              <div class="mid">{mid}{f'<div class="ch">📺 {html.escape(ch)}</div>' if ch else ''}</div>
-              <div class="team away"><span>{html.escape(ar(m["away"]))}</span><img src="{data_uri(m.get("away_logo"))}" onerror="this.style.visibility='hidden'"></div>
+            <div class="match" style="--hc:{hc};--ac:{ac}">
+              <div class="team home"><img src="{logo_src(m.get("home_logo"))}"><span>{html.escape(ar(m["home"]))}</span></div>
+              <div class="mid">{mid_html(m)}{f'<div class="ch">{html.escape(ch)}</div>' if ch else ''}</div>
+              <div class="team away"><span>{html.escape(ar(m["away"]))}</span><img src="{logo_src(m.get("away_logo"))}"></div>
             </div>''')
-        blocks.append(f'<section><h2><span>{html.escape(league_name)}</span></h2>{"".join(rows)}</section>')
+        if rows:
+            blocks.append(f'<section><h2><span>{html.escape(league_name)}</span></h2>{"".join(rows)}</section>')
+
     return f'''<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
 {font_face()}
 *{{box-sizing:border-box;margin:0;padding:0}}
-body{{background:#05070f;font-family:'Cairo',sans-serif;width:1080px}}
-.poster{{width:1080px;padding:56px 54px 44px;color:#fff;position:relative;overflow:hidden;
-  background:radial-gradient(1200px 600px at 85% -10%,rgba(255,177,0,.28),transparent 60%),
-             radial-gradient(900px 700px at -10% 110%,rgba(124,58,237,.35),transparent 60%),
-             linear-gradient(160deg,#0b1024 0%,#070a17 55%,#04050c 100%);}}
-.poster:before{{content:"";position:absolute;inset:0;opacity:.06;
-  background-image:repeating-linear-gradient(135deg,#fff 0 2px,transparent 2px 22px);}}
-header{{text-align:center;position:relative;margin-bottom:34px}}
-.brand{{display:inline-flex;align-items:center;gap:14px;font-weight:900;font-size:40px;letter-spacing:1px;direction:ltr}}
-.logo{{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#ffb300,#ff6a00);display:flex;
-  align-items:center;justify-content:center;font-size:30px;color:#111;box-shadow:0 10px 30px rgba(255,140,0,.45)}}
+body{{background:#020617;font-family:'Cairo',sans-serif;width:1080px}}
+.poster{{width:1080px;padding:50px 50px 40px;color:#fff;position:relative;overflow:hidden;background:#030a14}}
+/* إضاءة الملعب */
+.poster:before{{content:"";position:absolute;inset:0;
+  background:
+   conic-gradient(from 200deg at 10% -5%,transparent 0 8deg,rgba(255,255,255,.10) 12deg,transparent 22deg),
+   conic-gradient(from 130deg at 90% -5%,transparent 0 8deg,rgba(255,255,255,.10) 12deg,transparent 22deg),
+   radial-gradient(900px 420px at 50% 0%,rgba(56,189,248,.20),transparent 70%);}}
+/* عشب الملعب أسفل */
+.poster:after{{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;opacity:.55;
+  background:
+   linear-gradient(180deg,#030a14 0%,transparent 35%),
+   repeating-linear-gradient(90deg,#0b3d22 0 90px,#0e4a29 90px 180px);
+  -webkit-mask:linear-gradient(180deg,transparent,#000 40%);}}
+.poster > *{{position:relative;z-index:1}}
+header{{text-align:center;margin-bottom:26px}}
+.brand{{display:inline-flex;align-items:center;gap:12px;font-weight:900;font-size:34px;direction:ltr}}
+.logo{{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#ffb300,#ff6a00);display:flex;
+  align-items:center;justify-content:center;font-size:26px;color:#111;box-shadow:0 0 34px rgba(255,140,0,.6)}}
 .brand em{{font-style:normal;color:#ffb300}}
-h1{{font-size:78px;font-weight:900;line-height:1.15;margin-top:14px;
-  background:linear-gradient(180deg,#fff 30%,#ffd27a);-webkit-background-clip:text;color:transparent}}
-h1 b{{color:#ffb300;-webkit-text-fill-color:#ffb300}}
-.date{{display:inline-block;margin-top:12px;padding:8px 30px;border-radius:40px;font-size:30px;font-weight:700;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}}
-section{{position:relative;margin-top:26px}}
-h2{{text-align:center;margin-bottom:14px}}
-h2 span{{display:inline-block;padding:6px 34px;border-radius:30px;font-size:28px;font-weight:900;color:#111;
-  background:linear-gradient(90deg,#ffb300,#ffd54f);box-shadow:0 6px 20px rgba(255,179,0,.35)}}
-.match{{display:grid;grid-template-columns:1fr 210px 1fr;align-items:center;gap:14px;margin:12px 0;padding:16px 22px;
-  border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
-  border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.35)}}
-.team{{display:flex;align-items:center;gap:16px;font-size:32px;font-weight:700;min-width:0}}
+h1{{font-size:70px;font-weight:900;line-height:1.15;margin-top:8px;text-shadow:0 6px 30px rgba(0,0,0,.6)}}
+h1 b{{color:#ffb300}}
+.date{{display:inline-block;margin-top:8px;padding:6px 28px;border-radius:40px;font-size:28px;font-weight:700;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}}
+.hero{{margin:6px 0 10px;border-radius:34px;padding:22px 26px 26px;position:relative;overflow:hidden;
+  background:linear-gradient(110deg,var(--hc) 0%,rgba(3,10,20,.9) 48%,rgba(3,10,20,.9) 52%,var(--ac) 100%);
+  border:2px solid rgba(255,255,255,.22);box-shadow:0 24px 60px rgba(0,0,0,.55)}}
+.hero:before{{content:"";position:absolute;inset:0;background:radial-gradient(400px 220px at 50% 50%,rgba(255,255,255,.12),transparent 70%)}}
+.tag{{position:relative;text-align:center;font-size:26px;font-weight:900;color:#ffd54f;margin-bottom:10px}}
+.hrow{{position:relative;display:grid;grid-template-columns:1fr 260px 1fr;align-items:center}}
+.hteam{{text-align:center}}
+.disc{{width:190px;height:190px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,255,255,.08) 60%);
+  border:3px solid rgba(255,255,255,.35);box-shadow:0 0 40px rgba(255,255,255,.15),inset 0 0 30px rgba(0,0,0,.25)}}
+.disc img{{width:140px;height:140px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}}
+.hteam span{{font-size:40px;font-weight:900;text-shadow:0 4px 16px rgba(0,0,0,.6)}}
+.hmid{{text-align:center}}
+.vs{{font-size:64px;font-weight:900;font-style:italic;color:#fff;opacity:.9;letter-spacing:2px;text-shadow:0 0 24px rgba(255,255,255,.35)}}
+section{{margin-top:22px}}
+h2{{text-align:center;margin-bottom:10px}}
+h2 span{{display:inline-block;padding:4px 30px;border-radius:30px;font-size:26px;font-weight:900;color:#111;
+  background:linear-gradient(90deg,#ffb300,#ffe082)}}
+.match{{display:grid;grid-template-columns:1fr 200px 1fr;align-items:center;gap:12px;margin:10px 0;padding:14px 20px;
+  border-radius:22px;border:1px solid rgba(255,255,255,.14);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 55%,transparent) 0%,rgba(10,18,32,.92) 30%,rgba(10,18,32,.92) 70%,color-mix(in srgb,var(--ac) 55%,transparent) 100%)}}
+.team{{display:flex;align-items:center;gap:14px;font-size:31px;font-weight:700;min-width:0}}
 .team span{{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .team.away{{justify-content:flex-end}}
-.team img{{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}}
+.team img{{width:62px;height:62px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}}
 .mid{{text-align:center}}
-.time{{display:inline-flex;align-items:baseline;gap:8px;padding:8px 26px;border-radius:18px;
-  background:linear-gradient(180deg,#1fbf75,#0f8f55);box-shadow:0 8px 22px rgba(31,191,117,.35);direction:ltr}}
-.time b{{font-size:44px;font-weight:900;line-height:1}}
-.time i{{font-style:normal;font-size:24px;font-weight:700;direction:rtl}}
-.score{{font-size:44px;font-weight:900}}
+.time{{display:inline-flex;align-items:baseline;gap:6px;padding:6px 22px;border-radius:16px;direction:ltr;
+  background:#fff;color:#0b1220;box-shadow:0 6px 18px rgba(0,0,0,.35)}}
+.time b{{font-size:40px;font-weight:900;line-height:1}}
+.time i{{font-style:normal;font-size:22px;font-weight:900;direction:rtl}}
+.time.big{{padding:8px 30px;background:linear-gradient(180deg,#ffd54f,#ffb300)}}
+.time.big b{{font-size:52px}}
+.score{{font-size:46px;font-weight:900}}
 .live{{color:#ff4d4d}}
-.ch{{margin-top:8px;font-size:21px;font-weight:700;color:#ffd27a}}
-footer{{position:relative;margin-top:40px;padding:24px 30px;border-radius:26px;display:flex;align-items:center;
-  justify-content:space-between;background:rgba(255,179,0,.10);border:1px solid rgba(255,179,0,.35)}}
+.ch{{margin-top:6px;font-size:21px;font-weight:700;color:#ffe082}}
+footer{{margin-top:34px;padding:22px 28px;border-radius:24px;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(90deg,rgba(255,179,0,.22),rgba(255,179,0,.06));border:1px solid rgba(255,179,0,.45)}}
 footer .t{{font-size:28px;font-weight:900}}
-footer .s{{font-size:22px;color:#cbd2e6;font-weight:700}}
+footer .s{{font-size:21px;color:#d6dbea;font-weight:700}}
 footer .dl{{text-align:left;direction:ltr}}
 footer .dl b{{display:block;font-size:30px;color:#ffb300}}
-.note{{position:relative;text-align:center;margin-top:16px;font-size:19px;color:#8f97b3}}
+.note{{text-align:center;margin-top:14px;font-size:19px;color:#9aa3bd}}
 </style></head><body><div class="poster" id="poster">
 <header>
   <div class="brand"><div class="logo">▶</div>Dream<em>TV</em></div>
   <h1>شاهد اليوم على <b>DreamTV</b></h1>
   <div class="date">{date_txt}</div>
 </header>
+{hero}
 {"".join(blocks)}
 <footer>
   <div><div class="t">كل المباريات مباشرة وبجودة عالية</div><div class="s">حمّل التطبيق واشترك الآن</div></div>
@@ -189,7 +261,11 @@ def main():
         groups.setdefault(m["league"], (m.get("league_name") or m["league"], []))[1].append(m)
     ordered = [groups[k] for k in sorted(groups, key=lambda k: LEAGUE_ORDER.index(k) if k in LEAGUE_ORDER else 99)]
     out = HERE / "poster.png"
-    render(build_html(day, ordered), out)
+    page = build_html(day, ordered)
+    if os.environ.get("HTML_ONLY"):
+        (HERE / "poster_preview.html").write_text(page, encoding="utf-8")
+        print("html written"); return
+    render(page, out)
     print("poster:", out, out.stat().st_size, "bytes,", len(todays), "matches")
     caption = f"⚽ مباريات اليوم — شاهدها مباشرة على DreamTV\n📲 حمّل التطبيق: {APP_LINK}\n🔢 كود Downloader: {APP_CODE}"
     send_telegram(out, caption)
