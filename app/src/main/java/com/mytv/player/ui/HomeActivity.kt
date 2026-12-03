@@ -73,6 +73,8 @@ class HomeActivity : BaseActivity() {
             !(PanelConfig.enabled && Panel.cached()?.device?.allowed == false)) {
             BrowseActivity.startAutoplay(this)
         }
+        // بدون لوحة: ما فيه اشتراك ⇒ نفتح إضافة قائمة مباشرة
+        if (savedInstanceState == null && !PanelConfig.enabled) askAddPlaylist()
         // في نظام 24 ساعة نخفي ص/م
         findViewById<View>(R.id.tvAmPm).visibility =
             if (android.text.format.DateFormat.is24HourFormat(this)) View.GONE else View.VISIBLE
@@ -92,7 +94,8 @@ class HomeActivity : BaseActivity() {
     private fun syncPanel() {
         if (!PanelConfig.enabled) return
         lifecycleScope.launch {
-            val st = Panel.sync(this@HomeActivity) ?: Panel.cached() ?: return@launch
+            val st = Panel.sync(this@HomeActivity) ?: Panel.cached()
+            if (st == null) { askAddPlaylist(); return@launch }
             warnExpiry(st.device?.expires_at)
             // اللوحة تقدر توقف ميزة التنزيل (قسم التنزيلات يبقى للي نزل قبل)
             com.mytv.player.data.Downloads.enabled = st.downloads != false
@@ -112,6 +115,8 @@ class HomeActivity : BaseActivity() {
             }?.let { p -> app.repo.fetchExpiry(p)?.let { app.prefs.saveProfile(p.copy(expiry = it)) } }
             panelDevice = device
             refreshInfo()
+            // ما فيه اشتراك (ولا من اللوحة) ⇒ نفتح إضافة قائمة مباشرة
+            askAddPlaylist()
             Updater.showWhatsNewOnce(this@HomeActivity)
             // تحديث جديد للتطبيق؟ نعرضه مرة وحدة لكل نسخة
             Updater.latest(this@HomeActivity, refresh = false)?.let { u ->
@@ -144,9 +149,18 @@ class HomeActivity : BaseActivity() {
 
     private var panelDevice: com.mytv.player.data.PanelDevice? = null
 
+    /** أول فتح بدون أي قائمة: نروح لخانة إضافة قائمة (مرة وحدة لكل تشغيل للتطبيق) */
+    private fun askAddPlaylist() {
+        if (askedAdd || isFinishing || app.prefs.profile != null || app.prefs.profiles().isNotEmpty()) return
+        askedAdd = true
+        LoginActivity.add(this)
+    }
+
     companion object {
         /** قوائم تم فحص تاريخ انتهائها في هذه الجلسة */
         private val expiryChecked = mutableSetOf<String>()
+        /** فتحنا شاشة إضافة القائمة تلقائياً في هذا التشغيل؟ */
+        private var askedAdd = false
     }
 
     private fun openSection(type: ContentType) {
