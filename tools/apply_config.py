@@ -44,6 +44,8 @@ api_url = (cfg.get('api_url') or '').strip()
 server = (cfg.get('server') or '').strip()
 server_name = (cfg.get('server_name') or '').strip()
 logo_url = (cfg.get('logo_url') or '').strip()
+banner_url = (cfg.get('banner_url') or '').strip()
+logo_size = (cfg.get('logo_size') or 'm').strip()
 
 if not name or len(name) > 40:
     die('bad app_name')
@@ -89,31 +91,63 @@ if server_name:
 write(pc_path, pc)
 
 # ---- الشعار (أيقونة + بانر التلفزيون) ----
-if logo_url:
+def fetch_image(url):
     from PIL import Image
-    req = urllib.request.Request(logo_url, headers={'User-Agent': 'apk-builder'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'apk-builder'})
     data = urllib.request.urlopen(req, timeout=60).read()
     if len(data) > 5 * 1024 * 1024:
-        die('logo too large')
-    img = Image.open(io.BytesIO(data)).convert('RGBA')
-    nodpi = os.path.join(RES, 'drawable-nodpi')
-    os.makedirs(nodpi, exist_ok=True)
+        die('image too large')
+    return Image.open(io.BytesIO(data)).convert('RGBA')
 
+
+nodpi = os.path.join(RES, 'drawable-nodpi')
+os.makedirs(nodpi, exist_ok=True)
+
+def drop_xml(name):
+    p = os.path.join(RES, 'drawable', name)
+    if os.path.exists(p):
+        os.remove(p)
+
+def cover(img, w, h):
+    from PIL import Image
+    k = max(w / img.width, h / img.height)
+    im = img.resize((max(w, round(img.width * k)), max(h, round(img.height * k))), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+logo_img = fetch_image(logo_url) if logo_url else None
+banner_img = fetch_image(banner_url) if banner_url else None
+
+if logo_img is not None:
+    from PIL import Image
+    img = logo_img
     # أيقونة مربعة 512
     side = max(img.size)
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     sq.paste(img, ((side - img.width) // 2, (side - img.height) // 2), img)
     sq.resize((512, 512), Image.LANCZOS).save(os.path.join(nodpi, 'ic_launcher.png'))
-    os.remove(os.path.join(RES, 'drawable/ic_launcher.xml'))
+    drop_xml('ic_launcher.xml')
 
-    # بانر 320x180 بلون الخلفية والشعار في المنتصف
-    bgc = bg if hexc.fullmatch(bg) else '#0E1525'
-    rgb = tuple(int(bgc[i:i + 2], 16) for i in (1, 3, 5))
-    banner = Image.new('RGBA', (640, 360), rgb + (255,))
-    lg = img.copy()
-    lg.thumbnail((520, 280), Image.LANCZOS)
-    banner.paste(lg, ((640 - lg.width) // 2, (360 - lg.height) // 2), lg)
-    banner.convert('RGB').save(os.path.join(nodpi, 'banner.png'))
-    os.remove(os.path.join(RES, 'drawable/banner.xml'))
+if banner_img is not None or logo_img is not None:
+    from PIL import Image
+    W, H = 640, 360
+    if banner_img is not None:
+        # بانر خاص: يغطي المساحة كاملة 16:9
+        banner = cover(banner_img, W, H).convert('RGB')
+    else:
+        bgc = bg if hexc.fullmatch(bg) else '#0E1525'
+        rgb = tuple(int(bgc[i:i + 2], 16) for i in (1, 3, 5))
+        banner = Image.new('RGBA', (W, H), rgb + (255,))
+        if logo_size == 'f':
+            lg = cover(logo_img, W, H)
+        else:
+            box = {'s': (300, 170), 'l': (620, 360)}.get(logo_size, (520, 280))
+            lg = logo_img.copy()
+            k = min(box[0] / lg.width, box[1] / lg.height)
+            lg = lg.resize((max(1, round(lg.width * k)), max(1, round(lg.height * k))), Image.LANCZOS)
+        banner.paste(lg, ((W - lg.width) // 2, (H - lg.height) // 2), lg)
+        banner = banner.convert('RGB')
+    banner.save(os.path.join(nodpi, 'banner.png'))
+    drop_xml('banner.xml')
 
 print('Applied OK')
