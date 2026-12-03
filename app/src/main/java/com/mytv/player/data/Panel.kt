@@ -105,7 +105,8 @@ object Panel {
             (if ('?' in PanelConfig.API_URL) "&" else "?") +
             "key=${e(PanelConfig.API_KEY)}&mac=${e(mac)}&dkey=${e(key)}" +
             "&model=${e("${Build.MANUFACTURER} ${Build.MODEL}")}&v=${e(version)}" +
-            (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "")
+            (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "") +
+            xtreamParams(::e)
         runCatching {
             App.http.newCall(Request.Builder().url(url).build()).execute().use { r ->
                 val body = r.body?.string() ?: return@use null
@@ -116,6 +117,18 @@ object Panel {
                 state
             }
         }.getOrNull()
+    }
+
+    /** بيانات اشتراك Xtream الحالي: اللوحة تتأكد منه وتفعّل الجهاز بنفس تاريخ الانتهاء */
+    private fun xtreamParams(e: (String) -> String): String {
+        val p = App.instance.prefs.profile ?: return ""
+        val (server, user, pass) = when {
+            p.kind == Profile.XTREAM && p.server.isNotBlank() -> Triple(p.server, p.username, p.password)
+            p.kind == Profile.M3U -> xtreamFromM3u(p.m3uUrl) ?: return ""
+            else -> return ""
+        }
+        if (user.isBlank() || pass.isBlank()) return ""
+        return "&xs=${e(server)}&xu=${e(user)}&xp=${e(pass)}"
     }
 
     /** آخر نتيجة محفوظة (للعمل بدون إنترنت). */

@@ -176,6 +176,11 @@ class LoginActivity : BaseActivity() {
                 val saved = App.instance.repo.login(profile)
                 App.instance.prefs.saveProfile(saved)
                 App.instance.prefs.setActive(saved.id)
+                // نبلّغ اللوحة بالاشتراك الجديد عشان يتفعّل الجهاز بنفس مدته
+                val appCtx = applicationContext
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                    runCatching { com.mytv.player.data.Panel.sync(appCtx) }
+                }
                 finish()   // نرجع للرئيسية
             } catch (e: CancellationException) {
                 throw e
