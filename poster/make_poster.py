@@ -81,6 +81,11 @@ def color(c, fallback):
     return "#" + c if len(c) == 6 else fallback
 
 
+def brand_logo():
+    import base64
+    return "data:image/jpeg;base64," + base64.b64encode((HERE / "dreamtv_logo.jpg").read_bytes()).decode()
+
+
 def logo_src(url):
     return url if os.environ.get("NO_EMBED") else data_uri(url)
 
@@ -148,6 +153,7 @@ body{{background:#020617;font-family:'Cairo',sans-serif;width:1080px}}
   -webkit-mask:linear-gradient(180deg,transparent,#000 40%);}}
 .poster > *{{position:relative;z-index:1}}
 header{{text-align:center;margin-bottom:26px}}
+.brandlogo{{width:190px;height:190px;border-radius:30px;box-shadow:0 0 50px rgba(40,140,255,.55);display:block;margin:0 auto 4px}}
 .brand{{display:inline-flex;align-items:center;gap:12px;font-weight:900;font-size:34px;direction:ltr}}
 .logo{{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#ffb300,#ff6a00);display:flex;
   align-items:center;justify-content:center;font-size:26px;color:#111;box-shadow:0 0 34px rgba(255,140,0,.6)}}
@@ -200,7 +206,7 @@ footer .dl b{{display:block;font-size:30px;color:#ffb300}}
 .note{{text-align:center;margin-top:14px;font-size:19px;color:#9aa3bd}}
 </style></head><body><div class="poster" id="poster">
 <header>
-  <div class="brand"><div class="logo">▶</div>Dream<em>TV</em></div>
+  <img class="brandlogo" src="{brand_logo()}">
   <h1>شاهد اليوم على <b>DreamTV</b></h1>
   <div class="date">{date_txt}</div>
 </header>
