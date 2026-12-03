@@ -36,18 +36,33 @@ object Players {
     @OptIn(UnstableApi::class)
     fun create(ctx: Context): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
-            .setUserAgent(App.USER_AGENT)
+            .setDefaultRequestProperties(mapOf("User-Agent" to App.USER_AGENT))
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(12_000)
-        val dataSource = DefaultDataSource.Factory(ctx, http)
+        // قنوات DRM: نضيف الـ Headers والـ User-Agent اللي حددتها اللوحة لنفس السيرفر
+        val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(DefaultDataSource.Factory(ctx, http)) { spec ->
+            val h = com.mytv.player.data.Drm.headersForHost(spec.uri.host)
+            if (h == null) spec else spec.withAdditionalHeaders(h)
+        }
+        val defaultDrm = androidx.media3.exoplayer.drm.DefaultDrmSessionManagerProvider().apply { setDrmHttpDataSourceFactory(http) }
+        val drmProvider = androidx.media3.exoplayer.drm.DrmSessionManagerProvider { item ->
+            val d = com.mytv.player.data.Drm.forUrl(item.localConfiguration?.uri?.toString())
+            val json = d?.takeIf { it.type == "clearkey" }?.let { com.mytv.player.data.Drm.clearKeyJson(it) }
+            if (json != null) {
+                // ClearKey بمفاتيح مكتوبة في اللوحة: ترخيص محلي بدون خادم
+                androidx.media3.exoplayer.drm.DefaultDrmSessionManager.Builder()
+                    .setUuidAndExoMediaDrmProvider(androidx.media3.common.C.CLEARKEY_UUID, androidx.media3.exoplayer.drm.FrameworkMediaDrm.DEFAULT_PROVIDER)
+                    .build(androidx.media3.exoplayer.drm.LocalMediaDrmCallback(json))
+            } else defaultDrm.get(item)
+        }
         // مخزن أكبر = تقطيع أقل في البث المباشر
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(40_000, 90_000, 2_500, 5_000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         val player = ExoPlayer.Builder(ctx)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource))
+            .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource).setDrmSessionManagerProvider(drmProvider))
             .setLoadControl(loadControl)
             .build()
         // يخلي الواي فاي والمعالج شغالين وقت التشغيل (ما ينقطع البث لما الجهاز يحاول ينام)
@@ -61,9 +76,29 @@ object Players {
         return player
     }
 
+    @OptIn(UnstableApi::class)
     fun mediaItem(url: String): MediaItem {
         val b = MediaItem.Builder().setUri(url)
         if (url.contains(".m3u8", ignoreCase = true)) b.setMimeType(MimeTypes.APPLICATION_M3U8)
+        else if (url.contains(".mpd", ignoreCase = true)) b.setMimeType(MimeTypes.APPLICATION_MPD)
+        val d = com.mytv.player.data.Drm.forUrl(url) ?: return b.build()
+        val uuid = when (d.type) {
+            "widevine" -> androidx.media3.common.C.WIDEVINE_UUID
+            "playready" -> androidx.media3.common.C.PLAYREADY_UUID
+            "clearkey" -> androidx.media3.common.C.CLEARKEY_UUID
+            else -> null
+        }
+        // ClearKey بمفاتيح محلية يتعامل معه مزوّد الجلسات مباشرة
+        val localKeys = d.type == "clearkey" && com.mytv.player.data.Drm.clearKeyJson(d) != null
+        if (uuid != null && !localKeys) {
+            val headers = HashMap(d.headers.orEmpty())
+            d.ua?.takeIf { it.isNotBlank() }?.let { headers["User-Agent"] = it }
+            val cfg = MediaItem.DrmConfiguration.Builder(uuid)
+                .setLicenseRequestHeaders(headers)
+                .setMultiSession(true)
+            d.license?.takeIf { it.isNotBlank() }?.let { cfg.setLicenseUri(it) }
+            b.setDrmConfiguration(cfg.build())
+        }
         return b.build()
     }
 }

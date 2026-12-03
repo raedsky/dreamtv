@@ -27,7 +27,14 @@ data class PanelState(
     val message: PanelMessage?,
     val theme: String? = null,
     val update: PanelUpdate? = null,
-    val downloads: Boolean? = null
+    val downloads: Boolean? = null,
+    val drm: List<PanelDrm>? = null
+)
+
+/** قناة محمية من صفحة «قنوات DRM» في اللوحة */
+data class PanelDrm(
+    val id: Long, val name: String?, val group: String?, val logo: String?, val url: String?,
+    val type: String?, val license: String?, val keys: List<String>?, val headers: Map<String, String>?, val ua: String?
 )
 
 /** آخر نسخة متاحة من التطبيق */
@@ -105,6 +112,7 @@ object Panel {
                 if (!r.isSuccessful) return@use null
                 val state = gson.fromJson(body, PanelState::class.java)
                 if (state?.device != null) App.instance.prefs.panelCache = body
+                state?.let { Drm.update(it.drm) }
                 state
             }
         }.getOrNull()

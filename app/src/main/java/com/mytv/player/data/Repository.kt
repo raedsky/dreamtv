@@ -100,22 +100,29 @@ class Repository(private val prefs: Prefs) {
     fun refreshInBackground(type: ContentType) {
         if (!refreshing.add(type)) return
         bgScope.launch {
-            try { load(type, force = true) } catch (_: Exception) {} finally { refreshing.remove(type) }
+            try { loadRaw(type, force = true) } catch (_: Exception) {} finally { refreshing.remove(type) }
         }
     }
 
     /** تحميل مسبق للأقسام عند فتح التطبيق، عشان تفتح بسرعة */
     fun prefetch() {
         bgScope.launch {
-            for (t in listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES)) runCatching { load(t) }
+            for (t in listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES)) runCatching { loadRaw(t) }
         }
     }
 
-    suspend fun load(type: ContentType, force: Boolean = false): Content = withContext(Dispatchers.IO) {
+    /** المحتوى + قنوات DRM من اللوحة (في المباشر فقط، وما تنحفظ على الجهاز) */
+    suspend fun load(type: ContentType, force: Boolean = false): Content {
+        val c = loadRaw(type, force)
+        return if (type == ContentType.LIVE) Drm.merge(c) else c
+    }
+
+    private suspend fun loadRaw(type: ContentType, force: Boolean = false): Content = withContext(Dispatchers.IO) {
         mutex.withLock {
             val stale = isStale(type)
             if (!force && !stale) cache[type]?.let { return@withLock it }
-            val p = prefs.profile ?: throw IOException("Not logged in")
+            val p = prefs.profile ?: if (type == ContentType.LIVE && Drm.hasChannels()) return@withLock Content(emptyList(), emptyList())
+                else throw IOException("Not logged in")
             // أول فتح: نعرض النسخة المحفوظة على الجهاز مباشرة، ونحدّث من السيرفر بالخلفية
             if (!force && cache[type] == null && p.kind == Profile.XTREAM) {
                 readDisk(p, type)?.let { (c, at) ->
