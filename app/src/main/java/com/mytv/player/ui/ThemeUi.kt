@@ -174,8 +174,9 @@ object ThemeUi {
         }
         if (v is ViewGroup) {
             // العنصر المحدد يتكبّر: ما نقص إطاره الأبيض عند حدود الحاوية
-            v.clipChildren = false
-            if (v !is android.widget.ScrollView && v !is android.widget.HorizontalScrollView &&
+            // الحاويات فقط (مو البطاقة نفسها): محتوى البطاقة يبقى داخلها
+            if (!v.isFocusable) v.clipChildren = false
+            if (!v.isFocusable && v !is android.widget.ScrollView && v !is android.widget.HorizontalScrollView &&
                 v !is androidx.recyclerview.widget.RecyclerView) v.clipToPadding = false
             for (i in 0 until v.childCount) apply(v.getChildAt(i))
         }

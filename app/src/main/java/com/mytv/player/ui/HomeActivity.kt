@@ -135,38 +135,46 @@ class HomeActivity : BaseActivity() {
         val list = if (app.prefs.profile != null) app.watch.continueList() else emptyList()
         box.removeAllViews()
         row.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        // لما يظهر الصف نصغّر الفراغات بدل ما نضغط البطاقات الكبيرة
+        val w = if (list.isEmpty()) 1f else 0.15f
+        for (id in intArrayOf(R.id.spacerTop, R.id.spacerBottom)) {
+            val v = findViewById<View>(id)
+            (v.layoutParams as android.widget.LinearLayout.LayoutParams).weight = w
+            v.requestLayout()
+        }
         for (c in list) box.addView(continueCard(c))
     }
 
+    /** بطاقة صغيرة: صورة + اسم + شريط التقدم (ارتفاع ثابت حتى ما تزاحم البطاقات الكبيرة) */
     private fun continueCard(c: com.mytv.player.data.WatchStore.Cont): View {
         val d = resources.displayMetrics.density
-        val w = (176 * d).toInt(); val h = (84 * d).toInt()
-        val card = android.widget.FrameLayout(this).apply {
+        fun px(v: Int) = (v * d).toInt()
+        val card = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
             isFocusable = true; isClickable = true; isLongClickable = true
             tag = "card_small"
             ThemeUi.apply(this)
-            setPadding((3 * d).toInt(), (3 * d).toInt(), (3 * d).toInt(), (3 * d).toInt())
-            layoutParams = android.widget.LinearLayout.LayoutParams(w, h).apply { marginEnd = (12 * d).toInt() }
-            setOnFocusChangeListener { v, has -> v.animate().scaleX(if (has) 1.08f else 1f).scaleY(if (has) 1.08f else 1f).setDuration(120).start() }
+            setPadding(px(5), px(4), px(10), px(4))
+            layoutParams = android.widget.LinearLayout.LayoutParams(px(230), px(58)).apply { marginEnd = px(10) }
+            setOnFocusChangeListener { v, has -> v.animate().scaleX(if (has) 1.05f else 1f).scaleY(if (has) 1.05f else 1f).setDuration(120).start() }
         }
-        val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; alpha = 0.55f }
-        card.addView(iv, android.widget.FrameLayout.LayoutParams(-1, -1))
+        val iv = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP }
+        card.addView(iv, android.widget.LinearLayout.LayoutParams(px(36), px(50)))
         Images.load(iv, c.icon ?: c.series?.icon)
         val col = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            gravity = android.view.Gravity.BOTTOM
-            setPadding((8 * d).toInt(), 0, (8 * d).toInt(), (6 * d).toInt())
+            setPadding(px(8), 0, 0, 0)
         }
         col.addView(TextView(this).apply {
-            text = c.title; setTextColor(android.graphics.Color.WHITE); textSize = 13f; maxLines = 2
+            text = c.title; setTextColor(android.graphics.Color.WHITE); textSize = 12f; maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
-            setShadowLayer(4f, 0f, 1f, android.graphics.Color.BLACK)
         })
         col.addView(android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; progress = c.percent
             progressTintList = android.content.res.ColorStateList.valueOf(ThemeUi.progressColor())
-        }, android.widget.LinearLayout.LayoutParams(-1, (4 * d).toInt()).apply { topMargin = (4 * d).toInt() })
-        card.addView(col, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }, android.widget.LinearLayout.LayoutParams(-1, px(3)).apply { topMargin = px(4) })
+        card.addView(col, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         card.setOnClickListener { playContinue(c) }
         card.setOnLongClickListener {
             AlertDialog.Builder(this).setTitle(c.title)
