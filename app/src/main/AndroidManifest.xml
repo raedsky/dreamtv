@@ -61,6 +61,7 @@
         <activity android:name=".ui.ActivationActivity" />
         <activity android:name=".ui.GuideActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.MultiViewActivity" android:screenOrientation="sensorLandscape" />
+        <activity android:name=".ui.SupportActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <receiver android:name=".ui.AlertReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

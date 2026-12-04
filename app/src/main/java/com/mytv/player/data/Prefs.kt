@@ -94,6 +94,25 @@ class Prefs(context: Context) {
         set(v) { sp.edit().putLong("seen_push", v).apply() }
 
     /** لغة الصوت المفضلة (للدبلجة): رمز اللغة مثل ar / en أو null = الافتراضي */
+    /** الترجمة التلقائية: app = بلغة التطبيق، off = مقفلة، أو كود لغة */
+    var subAuto: String
+        get() = sp.getString("sub_auto", "app") ?: "app"
+        set(v) { sp.edit().putString("sub_auto", v).apply() }
+    /** شكل الترجمة: الحجم 0-3، اللون 0-4، الخلفية 0-2 */
+    var subSize: Int
+        get() = sp.getInt("sub_size", 1)
+        set(v) { sp.edit().putInt("sub_size", v).apply() }
+    var subColor: Int
+        get() = sp.getInt("sub_color", 0)
+        set(v) { sp.edit().putInt("sub_color", v).apply() }
+    var subBg: Int
+        get() = sp.getInt("sub_bg", 1)
+        set(v) { sp.edit().putInt("sub_bg", v).apply() }
+    /** آخر رد من الدعم الفني تم التنبيه عنه */
+    var seenTicketMsg: Long
+        get() = sp.getLong("seen_ticket", 0L)
+        set(v) { sp.edit().putLong("seen_ticket", v).apply() }
+
     var audioLang: String?
         get() = sp.getString("audio_lang", null)
         set(v) { sp.edit().putString("audio_lang", v).apply() }

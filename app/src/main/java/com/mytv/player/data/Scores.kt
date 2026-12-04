@@ -1,0 +1,121 @@
+package com.mytv.player.data
+
+import android.content.Context
+import com.google.gson.Gson
+import com.mytv.player.App
+import com.mytv.player.PanelConfig
+import com.mytv.player.R
+import com.mytv.player.ui.SportsActivity.Match
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.Request
+
+/**
+ * نتائج المباريات المشتركة: شريط النتائج في المشغّل + تنبيه الأهداف + «فرقي».
+ * تتحدّث كل دقيقة ما دام التطبيق ظاهر (مع نبضة اللوحة).
+ */
+object Scores {
+    private data class Resp(val ok: Boolean = false, val matches: List<Match>? = null)
+
+    @Volatile var matches: List<Match> = emptyList()
+        private set
+    @Volatile private var fetchedAt = 0L
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    /** آخر نتيجة شفناها لكل مباراة (لاكتشاف الأهداف) */
+    private val lastScore = HashMap<String, Pair<Int, Int>>()
+    /** من يبي يعرف بالأهداف (شريط المشغّل) */
+    var goalListener: ((Match, String) -> Unit)? = null
+
+    private fun sp() = App.instance.getSharedPreferences("teams", Context.MODE_PRIVATE)
+
+    // ---------------- فرقي ----------------
+
+    fun myTeams(): Set<String> = sp().getStringSet("mine", emptySet()).orEmpty()
+
+    fun norm(s: String) = s.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
+
+    fun isMyTeam(name: String) = norm(name).let { n -> n.isNotEmpty() && myTeams().any { norm(it) == n } }
+
+    fun isMine(m: Match) = isMyTeam(m.home) || isMyTeam(m.away)
+
+    fun toggleTeam(name: String): Boolean {
+        val cur = myTeams().toMutableSet()
+        val had = cur.removeAll { norm(it) == norm(name) }
+        if (!had) cur += name
+        sp().edit().putStringSet("mine", cur).apply()
+        return !had
+    }
+
+    var goalAlerts: Boolean
+        get() = sp().getBoolean("goal_alerts", true)
+        set(v) = sp().edit().putBoolean("goal_alerts", v).apply()
+
+    /** شريط النتائج فوق البث */
+    var ticker: Boolean
+        get() = sp().getBoolean("ticker", true)
+        set(v) = sp().edit().putBoolean("ticker", v).apply()
+
+    // ---------------- الجلب ----------------
+
+    fun apiUrl() = PanelConfig.API_URL.substringBeforeLast('/') + "/sports_api.php?lang=" + App.instance.lang()
+
+    suspend fun fetch(force: Boolean = false): List<Match>? = withContext(Dispatchers.IO) {
+        if (!force && System.currentTimeMillis() - fetchedAt < 40_000 && matches.isNotEmpty()) return@withContext matches
+        if (!PanelConfig.enabled) return@withContext null
+        val r = runCatching {
+            App.http.newCall(Request.Builder().url(apiUrl() + "&t=" + System.currentTimeMillis() / 30000).build()).execute().use {
+                if (!it.isSuccessful) null else Gson().fromJson(it.body?.string(), Resp::class.java)
+            }
+        }.getOrNull()?.matches ?: return@withContext null
+        matches = r
+        fetchedAt = System.currentTimeMillis()
+        detectGoals(r)
+        r
+    }
+
+    /** المباريات الشغالة الحين (فرقي أولاً) */
+    fun live(): List<Match> = matches.filter { it.state == "in" }.sortedByDescending { isMine(it) }
+
+    /** كل دقيقة من نبضة التطبيق: ما نجلب إلا إذا فيه داعي (مباراة شغالة أو قريبة أو المشغّل يعرض الشريط) */
+    fun tick() {
+        val now = System.currentTimeMillis() / 1000
+        val needed = goalListener != null ||
+            (goalAlerts && myTeams().isNotEmpty() && (matches.isEmpty() || matches.any {
+                isMine(it) && (it.state == "in" || (it.state == "pre" && it.start - now < 15 * 60))
+            }))
+        if (!needed) {
+            // مرة كل 15 دقيقة نحدّث القائمة عشان نعرف إذا بدأت مباراة لفرقي
+            if (System.currentTimeMillis() - fetchedAt < 15 * 60_000L) return
+        }
+        scope.launch { fetch() }
+    }
+
+    private fun detectGoals(list: List<Match>) {
+        val ctx = App.instance
+        val first = lastScore.isEmpty()
+        for (m in list) {
+            if (m.state == "pre") continue
+            val h = m.home_score?.toIntOrNull() ?: continue
+            val a = m.away_score?.toIntOrNull() ?: continue
+            val prev = lastScore.put(m.id, h to a)
+            if (first || prev == null) continue
+            if (h <= prev.first && a <= prev.second) continue
+            val scorer = if (h > prev.first) m.home else m.away
+            val text = "${m.home} $h - $a ${m.away}"
+            val mine = isMine(m)
+            goalListener?.let { l ->
+                android.os.Handler(android.os.Looper.getMainLooper()).post { l(m, "⚽ $scorer  ·  $text") }
+            }
+            // تنبيه كامل لفرقي فقط (وإذا المشغّل ما عرضه في الشريط)
+            if (mine && goalAlerts && goalListener == null) {
+                val open = android.content.Intent(ctx, com.mytv.player.ui.SportsActivity::class.java)
+                    .putExtra(com.mytv.player.ui.SportsActivity.EXTRA_CHANNEL, m.channel?.trim().orEmpty())
+                com.mytv.player.ui.Notifier.show(ctx, "⚽ " + ctx.getString(R.string.goal_title, scorer), text,
+                    if (m.channel.isNullOrBlank()) null else open, ctx.getString(R.string.watch_channel))
+            }
+        }
+    }
+}

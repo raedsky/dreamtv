@@ -111,6 +111,14 @@ class SettingsActivity : BaseActivity() {
                 p.sdOnly = !p.sdOnly
                 refresh()
             },
+            Option(R.drawable.ic_translate, getString(R.string.sub_style), { SubStyle.autoLabel(this) }) {
+                SubStyle.menu(this) { refresh() }
+            },
+            Option(R.drawable.ic_play_circle, getString(R.string.my_teams), {
+                com.mytv.player.data.Scores.myTeams().size.takeIf { it > 0 }?.toString() ?: "" }) {
+                startActivity(android.content.Intent(this, SportsActivity::class.java).putExtra(SportsActivity.EXTRA_MINE, true))
+            },
+            Option(R.drawable.ic_list, getString(R.string.support)) { SupportActivity.open(this) },
             Option(R.drawable.ic_download, getString(R.string.update_app),
                 { getString(R.string.version_x, Updater.currentName(this)) }) { checkUpdate() },
             Option(R.drawable.ic_reload, getString(R.string.update_now)) {

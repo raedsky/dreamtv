@@ -51,7 +51,10 @@ class App : Application() {
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private val beat = object : Runnable {
         override fun run() {
-            if (started > 0) com.mytv.player.data.Panel.ping(this@App)
+            if (started > 0) {
+                com.mytv.player.data.Panel.ping(this@App)
+                com.mytv.player.data.Scores.tick()
+            }
             handler.postDelayed(this, 60_000)
         }
     }

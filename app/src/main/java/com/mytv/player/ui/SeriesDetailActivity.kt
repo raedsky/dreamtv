@@ -99,6 +99,12 @@ class SeriesDetailActivity : BaseActivity() {
                 val (info, eps) = App.instance.repo.seriesDetails(item)
                 allEpisodes = eps
                 info?.let { bindInfo(it) }
+                launch {
+                    val t = com.mytv.player.data.Tmdb.fetch(item.name, series = true) ?: return@launch
+                    if (isFinishing) return@launch
+                    com.mytv.player.data.Tmdb.merge(info, t)?.let { bindInfo(it) }
+                    com.mytv.player.data.Tmdb.castStrip(findViewById(R.id.tvCast), t.cast)
+                }
                 tvEmpty.setText(R.string.no_episodes)
                 tvEmpty.isVisible = allEpisodes.isEmpty()
                 buildSeasons()
@@ -254,6 +260,12 @@ class SeriesDetailActivity : BaseActivity() {
         findViewById<TextView>(R.id.tvCast).apply {
             isVisible = !info.cast.isNullOrBlank()
             text = getString(R.string.cast, info.cast)
+        }
+        val trailer = info.trailer?.trim()?.takeIf { it.isNotEmpty() }
+        findViewById<TextView>(R.id.btnTrailer).apply {
+            isVisible = trailer != null
+            text = "🎬  " + getString(R.string.trailer)
+            setOnClickListener { com.mytv.player.data.Tmdb.playTrailer(this@SeriesDetailActivity, trailer!!) }
         }
     }
 

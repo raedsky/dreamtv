@@ -98,11 +98,36 @@ object Panel {
     }
 
     data class PanelPush(val id: Long = 0, val title: String? = null, val body: String? = null)
-    private data class PushResp(val push: PanelPush? = null)
+    private data class PushResp(val push: PanelPush? = null, val tk: Long = 0)
+
+    /** رابط طلب للوحة باسم الجهاز (للدعم الفني وغيره) */
+    fun authUrl(ctx: Context, act: String, extra: String = ""): String {
+        val (mac, key) = deviceIds(ctx)
+        fun e(s: String) = URLEncoder.encode(s, "UTF-8")
+        return PanelConfig.API_URL + (if ('?' in PanelConfig.API_URL) "&" else "?") +
+            "act=${e(act)}&key=${e(PanelConfig.API_KEY)}&mac=${e(mac)}&dkey=${e(key)}" +
+            (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "") + extra
+    }
+
+    /** رد جديد من الدعم الفني */
+    private fun handleTicket(ctx: Context, tk: Long) {
+        val prefs = App.instance.prefs
+        if (tk <= 0 || tk <= prefs.seenTicketMsg) return
+        prefs.seenTicketMsg = tk
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val front = App.instance.resumed
+            if (front is com.mytv.player.ui.SupportActivity) { front.reload(); return@post }
+            com.mytv.player.ui.Notifier.show(ctx, ctx.getString(com.mytv.player.R.string.support_reply_title),
+                ctx.getString(com.mytv.player.R.string.support_reply_body),
+                android.content.Intent(ctx, com.mytv.player.ui.SupportActivity::class.java), ctx.getString(com.mytv.player.R.string.open))
+        }
+    }
 
     /** إشعار فوري من اللوحة (يوصل مع النبضة كل دقيقة، أو من الفحص بالخلفية) */
     private fun handlePush(ctx: Context, json: String) {
-        val p = runCatching { gson.fromJson(json, PushResp::class.java)?.push }.getOrNull() ?: return
+        val resp = runCatching { gson.fromJson(json, PushResp::class.java) }.getOrNull() ?: return
+        handleTicket(ctx, resp.tk)
+        val p = resp.push ?: return
         val prefs = App.instance.prefs
         if (p.id <= prefs.seenPushId || p.body.isNullOrBlank()) return
         prefs.seenPushId = p.id

@@ -29,6 +29,8 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.PlayerView
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.mytv.player.App
 import com.mytv.player.R
 
@@ -189,6 +191,13 @@ class PlayerActivity : BaseActivity() {
     private lateinit var btnSubs: View
     private lateinit var btnMenu: View
     private lateinit var subs: Subtitles
+    private lateinit var btnChannels: View
+    private lateinit var channels: ChannelPanel
+    private lateinit var ticker: ScoreTicker
+    /** الرابط الشغّال فعلياً (الأصلي أو احتياطي) + الروابط البديلة */
+    private var playingUrl: String? = null
+    private var altUrls: List<String> = emptyList()
+    private var altIndex = -1
     private lateinit var gestures: GestureDetector
     private var hasTouch = false
     private val hideTitle = Runnable { tvTitle.isVisible = false }
@@ -225,6 +234,15 @@ class PlayerActivity : BaseActivity() {
         btnSubs.setOnClickListener { player?.let { subs.show(it) } }
         btnMenu = findViewById(R.id.btnMenu)
         btnMenu.setOnClickListener { showOptions() }
+        btnChannels = findViewById(R.id.btnChannels)
+        channels = ChannelPanel(this, findViewById(R.id.channelPanel), findViewById(R.id.channelList),
+            findViewById(R.id.channelPanelTitle)) { pos ->
+            channels.hide()
+            if (pos != PlayQueue.index) { saveProgress(); PlayQueue.index = pos; playCurrent() }
+            ticker.setSuppressed(controllerVisible)
+        }
+        btnChannels.setOnClickListener { playerView.hideController(); openChannels() }
+        ticker = ScoreTicker(this, findViewById(R.id.tvScore))
         findViewById<View>(R.id.btnChUp).setOnClickListener { zap(-1) }
         findViewById<View>(R.id.btnChDown).setOnClickListener { zap(1) }
         if (!hasTouch) {
@@ -234,6 +252,7 @@ class PlayerActivity : BaseActivity() {
         playerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
             controllerVisible = visibility == View.VISIBLE
             setOverlayVisible(controllerVisible)
+            ticker.setSuppressed(controllerVisible || channels.isShown)
             tvTime.removeCallbacks(timeTick)
             if (controllerVisible && !PlayQueue.live) timeTick.run() else tvTime.isVisible = false
             // مسلسل/فيلم: العنوان ورقم الحلقة يظهر مع لوحة المعلومات
@@ -272,7 +291,7 @@ class PlayerActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (::playerView.isInitialized) initPlayer()
+        if (::playerView.isInitialized) { initPlayer(); ticker.start() }
     }
 
     override fun onPause() {
@@ -283,6 +302,7 @@ class PlayerActivity : BaseActivity() {
     override fun onStop() {
         super.onStop()
         com.mytv.player.data.Panel.NowPlaying.clear(this)
+        if (::ticker.isInitialized) ticker.stop()
         saveProgress()
         if (::tvTitle.isInitialized) tvTitle.removeCallbacks(saveTick)
         player?.release()
@@ -362,7 +382,15 @@ class PlayerActivity : BaseActivity() {
             if (reason == "behind") {
                 p.seekToDefaultPosition(); p.prepare()
             } else {
-                p.setMediaItem(Players.mediaItem(e.url)); p.prepare()
+                // بعد 3 محاولات فاشلة: نحوّل لرابط بديل لنفس القناة (إن وُجد)
+                if (retries >= 3 && altIndex + 1 < altUrls.size) {
+                    altIndex++
+                    playingUrl = altUrls[altIndex]
+                    retries = 0
+                    tvTitle.text = getString(R.string.backup_link_used, altIndex + 1)
+                    Toast.makeText(this, getString(R.string.backup_link_used, altIndex + 1), Toast.LENGTH_SHORT).show()
+                }
+                p.setMediaItem(Players.mediaItem(playingUrl ?: e.url)); p.prepare()
             }
             p.playWhenReady = true
         }, delay)
@@ -394,6 +422,11 @@ class PlayerActivity : BaseActivity() {
                     saveProgress()
                     if (PlayQueue.index < PlayQueue.entries.size - 1) zap(1)
                 }
+            }
+
+            override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                // ترجمة تلقائية للأفلام والمسلسلات اللي ما فيها ترجمة
+                if (!PlayQueue.live && !tracks.isEmpty) subs.autoLoad(p)
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -443,6 +476,7 @@ class PlayerActivity : BaseActivity() {
         zapButtons.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
         if (::btnSubs.isInitialized) btnSubs.isVisible = visible && !PlayQueue.live
         if (::btnMenu.isInitialized) btnMenu.isVisible = visible
+        if (::btnChannels.isInitialized) btnChannels.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -462,10 +496,17 @@ class PlayerActivity : BaseActivity() {
         retries = 0
         tvTitle.removeCallbacks(stallWatch)
         pendingSeek = -1
+        playingUrl = e.url
+        altUrls = emptyList()
+        altIndex = -1
         p.setMediaItem(Players.mediaItem(e.url))
         p.prepare()
         p.playWhenReady = true
         showTitle(e.title)
+        if (PlayQueue.live) lifecycleScope.launch {
+            val alts = com.mytv.player.data.Backup.alternates(e)
+            if (PlayQueue.current == e) altUrls = alts
+        }
         com.mytv.player.data.Panel.NowPlaying.set(e.title,
             if (PlayQueue.live) "live" else if (e.seriesKey != null) "series" else "movie", this)
         com.mytv.player.data.Panel.ping(this)
@@ -496,7 +537,28 @@ class PlayerActivity : BaseActivity() {
         playCurrent()
     }
 
+    private fun openChannels() {
+        if (PlayQueue.entries.size <= 1) return
+        channels.show()
+        ticker.setSuppressed(true)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // قائمة القنوات الجانبية مفتوحة: الأسهم تتحرك فيها، والرجوع يقفلها
+        if (::channels.isInitialized && channels.isShown) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                if (event.action == KeyEvent.ACTION_UP) { channels.hide(); ticker.setSuppressed(controllerVisible) }
+                return true
+            }
+            channels.touch()
+            if (event.keyCode == KeyEvent.KEYCODE_CHANNEL_UP || event.keyCode == KeyEvent.KEYCODE_CHANNEL_DOWN) return true
+            return super.dispatchKeyEvent(event)
+        }
+        // المباشر: زر OK يفتح قائمة القنوات الجانبية
+        if (PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible && PlayQueue.entries.size > 1 &&
+            event.keyCode in intArrayOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)) {
+            openChannels(); return true
+        }
         if (PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible) {
             when (event.keyCode) {
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP -> { zap(-1); return true }
@@ -544,9 +606,13 @@ class PlayerActivity : BaseActivity() {
             if (e.archive > 0 && e.key?.startsWith("L:") == true) {
                 labels += "⟲  " + getString(R.string.catchup); actions += { Catchup.show(this, e) }
             }
+            if (PlayQueue.entries.size > 1) { labels += "☰  " + getString(R.string.channels_list); actions += { openChannels() } }
             labels += "📅  " + getString(R.string.tv_guide); actions += { openGuide() }
             if (PlayQueue.entries.size > 1) { labels += "▦  " + getString(R.string.multiview); actions += { openMultiView() } }
         }
+        val S = com.mytv.player.data.Scores
+        labels += (if (S.ticker) "⚽  " + getString(R.string.ticker_hide) else "⚽  " + getString(R.string.ticker_show))
+        actions += { S.ticker = !S.ticker; ticker.setSuppressed(controllerVisible) }
         AlertDialog.Builder(this).setTitle(e.title)
             .setItems(labels.toTypedArray()) { _, w -> actions[w]() }
             .show()

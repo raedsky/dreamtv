@@ -10,6 +10,7 @@ import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -108,6 +109,37 @@ class LoginActivity : BaseActivity() {
 
         btnConnect.setOnClickListener { connect() }
         etUser.requestFocus()
+        setupQr()
+    }
+
+    private var qr: QrPair? = null
+    /** سيرفر وصل من الجوال (بدل اختيار القائمة) */
+    private var overrideServer: String? = null
+
+    /** مربع QR بجانب الخانات: العميل يضيف الاشتراك من جواله */
+    private fun setupQr() {
+        if (!com.mytv.player.PanelConfig.enabled || editingId != null) return
+        val card = xtreamFields.parent as? android.view.ViewGroup ?: return
+        val holder = card.parent as? android.widget.LinearLayout ?: return
+        val idx = holder.indexOfChild(card)
+        val lp = card.layoutParams as android.widget.LinearLayout.LayoutParams
+        holder.removeView(card)
+        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        row.addView(card, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val q = QrPair(this) { server, user, pass ->
+            Toast.makeText(this, R.string.qr_received, Toast.LENGTH_LONG).show()
+            overrideServer = server.takeIf { it.isNotBlank() }
+            etUser.setText(user)
+            etPass.setText(pass)
+            connect()
+        }
+        val box = q.view()
+        row.addView(box, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (20 * resources.displayMetrics.density).toInt() })
+        holder.addView(row, idx, android.widget.LinearLayout.LayoutParams(lp.width, lp.height).apply { topMargin = lp.topMargin })
+        ThemeUi.apply(box)
+        qr = q
+        q.start()
     }
 
     private fun showKeyboard(et: EditText) {
@@ -146,6 +178,7 @@ class LoginActivity : BaseActivity() {
     }
 
     private fun selectedServer(): String {
+        overrideServer?.let { return it }
         val pos = spDns.selectedItemPosition.coerceIn(0, dnsList.size - 1)
         return dnsList[pos].url.orEmpty()
     }
@@ -188,6 +221,8 @@ class LoginActivity : BaseActivity() {
                 tvError.text = getString(R.string.login_failed, e.message ?: e.javaClass.simpleName)
                 tvError.isVisible = true
                 setBusy(false)
+                // بيانات الجوال غلط: نرجع ننتظر كود جديد
+                if (overrideServer != null || qr != null) { overrideServer = null; qr?.start() }
             }
         }
     }

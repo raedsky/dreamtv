@@ -39,14 +39,57 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
     private fun api() = PanelConfig.API_URL.substringBeforeLast('/') + "/subs_api.php"
 
     /** شكل الترجمة: أبيض كبير بحد أسود وخلفية خفيفة (واضح على التلفزيون) */
-    fun applyStyle() {
-        playerView.subtitleView?.apply {
-            setStyle(CaptionStyleCompat(Color.WHITE, 0x66000000, Color.TRANSPARENT,
-                CaptionStyleCompat.EDGE_TYPE_OUTLINE, Color.BLACK, Typeface.DEFAULT_BOLD))
-            setFractionalTextSize(0.062f)
-            setBottomPaddingFraction(0.06f)
+    fun applyStyle() = SubStyle.apply(playerView.subtitleView)
+
+    /** الروابط اللي جرّبنا لها الترجمة التلقائية (مرة وحدة لكل فيديو) */
+    private val autoTried = HashSet<String>()
+
+    /**
+     * ترجمة تلقائية: إذا الفيديو ما فيه ترجمة باللغة المطلوبة نبحث وننزّل أول ترجمة مناسبة.
+     * تُستدعى لما تجهز مسارات الفيديو.
+     */
+    fun autoLoad(player: ExoPlayer) {
+        val e = PlayQueue.current ?: return
+        if (PlayQueue.live || e.url in chosen || !autoTried.add(e.url)) return
+        val want = SubStyle.autoLang() ?: return
+        // فيه ترجمة مدمجة بنفس اللغة؟ نشغّلها وخلاص
+        for (g in player.currentTracks.groups) {
+            if (g.type != C.TRACK_TYPE_TEXT) continue
+            for (i in 0 until g.length) {
+                val l = g.getTrackFormat(i).language?.lowercase() ?: continue
+                if (l == want || l.startsWith("$want-") || (want == "ar" && l == "ara") || (want == "en" && l == "eng")) {
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
+                        .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i)).build()
+                    return
+                }
+            }
+        }
+        val query = e.subQuery ?: e.title
+        act.lifecycleScope.launch {
+            val found = withContext(Dispatchers.IO) { search(query, e) }
+            if (act.isFinishing || PlayQueue.current?.url != e.url) return@launch
+            // الملفات المرفوعة من اللوحة أولاً، ثم الأكثر تنزيلاً
+            val best = found.filter { it.lang.equals(want, true) }
+                .sortedWith(compareBy<Item> { if (it.source == "local") 0 else 1 }.thenByDescending { it.downloads })
+                .firstOrNull() ?: return@launch
+            load(player, best, silent = true)
         }
     }
+
+    private fun search(query: String, e: PlayQueue.Entry): List<Item> = runCatching {
+        val url = api().toHttpUrlOrNull()!!.newBuilder()
+            .addQueryParameter("action", "search")
+            .addQueryParameter("q", query)
+            .apply {
+                if ((e.season ?: 0) > 0) {
+                    addQueryParameter("s", e.season.toString()); addQueryParameter("e", (e.episode ?: 0).toString())
+                }
+            }.build()
+        App.http.newCall(Request.Builder().url(url).build()).execute().use {
+            if (!it.isSuccessful) null else Gson().fromJson(it.body?.string(), Resp::class.java)?.items
+        }
+    }.getOrNull().orEmpty()
 
     private fun langName(code: String) = when (code.lowercase()) {
         "ar" -> act.getString(R.string.lang_ar_name)
@@ -63,21 +106,7 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
         val query = e.subQuery ?: e.title
         val wait = AlertDialog.Builder(act).setMessage(R.string.subs_searching).setCancelable(true).show()
         act.lifecycleScope.launch {
-            val found = withContext(Dispatchers.IO) {
-                runCatching {
-                    val url = api().toHttpUrlOrNull()!!.newBuilder()
-                        .addQueryParameter("action", "search")
-                        .addQueryParameter("q", query)
-                        .apply {
-                            if ((e.season ?: 0) > 0) {
-                                addQueryParameter("s", e.season.toString()); addQueryParameter("e", (e.episode ?: 0).toString())
-                            }
-                        }.build()
-                    App.http.newCall(Request.Builder().url(url).build()).execute().use {
-                        if (!it.isSuccessful) null else Gson().fromJson(it.body?.string(), Resp::class.java)?.items
-                    }
-                }.getOrNull().orEmpty()
-            }
+            val found = withContext(Dispatchers.IO) { search(query, e) }
             if (act.isFinishing) return@launch
             wait.dismiss()
             pick(player, found)
@@ -92,6 +121,8 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
         val actions = ArrayList<() -> Unit>()
         labels += "✖  " + act.getString(R.string.subs_off)
         actions += { disable(player) }
+        labels += "⚙  " + act.getString(R.string.sub_style)
+        actions += { SubStyle.menu(act) { applyStyle() } }
         for ((g, i) in embedded) {
             val f = g.getTrackFormat(i)
             labels += "🎬  " + (f.label ?: f.language?.let { langName(it) } ?: act.getString(R.string.subs_embedded))
@@ -120,12 +151,16 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
         PlayQueue.current?.let { chosen.remove(it.url) }
     }
 
-    private fun load(player: ExoPlayer, item: Item) {
+    private fun load(player: ExoPlayer, item: Item, silent: Boolean = false) {
         val e = PlayQueue.current ?: return
-        Toast.makeText(act, R.string.subs_loading, Toast.LENGTH_SHORT).show()
+        if (!silent) Toast.makeText(act, R.string.subs_loading, Toast.LENGTH_SHORT).show()
         act.lifecycleScope.launch {
             var quota = false
             val file = withContext(Dispatchers.IO) {
+                // نزّلناها قبل؟ نستخدم الملف المحفوظ (ما نستهلك من حد التنزيل)
+                val dir = File(act.cacheDir, "subs")
+                val base = item.id.replace(Regex("[^A-Za-z0-9_]"), "_")
+                listOf("$base.srt", "$base.vtt").map { File(dir, it) }.firstOrNull { it.length() > 0 }?.let { return@withContext it }
                 runCatching {
                     val url = api().toHttpUrlOrNull()!!.newBuilder()
                         .addQueryParameter("action", "get").addQueryParameter("id", item.id).build()
@@ -140,8 +175,11 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
                 }.getOrNull()
             }
             if (file == null) {
-                Toast.makeText(act, if (quota) R.string.subs_quota else R.string.subs_failed, Toast.LENGTH_LONG).show(); return@launch
+                if (!silent) Toast.makeText(act, if (quota) R.string.subs_quota else R.string.subs_failed, Toast.LENGTH_LONG).show()
+                return@launch
             }
+            if (act.isFinishing || PlayQueue.current?.url != e.url) return@launch
+            if (silent) Toast.makeText(act, act.getString(R.string.sub_auto_loaded, langName(item.lang)), Toast.LENGTH_SHORT).show()
             chosen[e.url] = file to item.lang
             attach(player, e.url, file, item.lang)
         }

@@ -38,6 +38,9 @@ class SportsActivity : BaseActivity() {
     companion object {
         /** فتح القناة الناقلة مباشرة (من التذكير) */
         const val EXTRA_CHANNEL = "play_channel"
+        /** فتح صفحة «فرقي» مباشرة */
+        const val EXTRA_MINE = "my_teams"
+        private const val MINE = "__mine__"
     }
 
     data class Match(
@@ -80,7 +83,16 @@ class SportsActivity : BaseActivity() {
         }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         status = TextView(this).apply { setTextColor(0xB3FFFFFF.toInt()); textSize = 13f }
         head.addView(status)
+        head.addView(TextView(this).apply {
+            text = "⚙  " + getString(R.string.my_teams)
+            setTextColor(Color.WHITE); textSize = 15f
+            setPadding(px(16), px(8), px(16), px(8))
+            isFocusable = true; isClickable = true
+            background = ThemeUi.tab(context)
+            setOnClickListener { manageTeams() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = px(14) })
         root.addView(head)
+        if (intent.getBooleanExtra(EXTRA_MINE, false)) filter = MINE
         // فلتر الدوريات
         chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         root.addView(HorizontalScrollView(this).apply {
@@ -123,13 +135,8 @@ class SportsActivity : BaseActivity() {
     private fun apiUrl() = PanelConfig.API_URL.substringBeforeLast('/') + "/sports_api.php?lang=" + App.instance.lang()
 
     private suspend fun load() {
-        val r = withContext(Dispatchers.IO) {
-            runCatching {
-                App.http.newCall(Request.Builder().url(apiUrl() + "&t=" + System.currentTimeMillis() / 30000).build()).execute().use {
-                    if (!it.isSuccessful) null else Gson().fromJson(it.body?.string(), Resp::class.java)
-                }
-            }.getOrNull()
-        }
+        val ms = com.mytv.player.data.Scores.fetch(force = true)
+        val r = ms?.let { Resp(true, it) }
         if (r?.matches == null) {
             if (all.isEmpty()) status.text = getString(R.string.sports_error)
             return
@@ -143,8 +150,8 @@ class SportsActivity : BaseActivity() {
 
     private fun buildChips() {
         val leagues = all.map { it.league to it.league_name }.distinct()
-        if (filter != null && leagues.none { it.first == filter }) filter = null
-        val wanted = listOf<Pair<String?, String>>(null to getString(R.string.sports_all)) + leagues
+        if (filter != null && filter != MINE && leagues.none { it.first == filter }) filter = null
+        val wanted = listOf<Pair<String?, String>>(null to getString(R.string.sports_all), MINE to "⭐ " + getString(R.string.my_teams)) + leagues
         if (chips.childCount == wanted.size) { refreshChipStates(); return }
         chips.removeAllViews()
         for ((code, name) in wanted) {
@@ -188,12 +195,13 @@ class SportsActivity : BaseActivity() {
         val focusedPos = list.focusedChild?.let { list.getChildAdapterPosition(it) } ?: -1
         rows.clear()
         var lastDay = ""
-        for (m in all.filter { filter == null || it.league == filter }) {
+        val mine = filter == MINE
+        for (m in all.filter { filter == null || it.league == filter || (mine && com.mytv.player.data.Scores.isMine(it)) }) {
             val d = dayLabel(m.start)
             if (d != lastDay) { rows.add(Row.Header(d)); lastDay = d }
             rows.add(Row.Item(m))
         }
-        if (rows.isEmpty()) rows.add(Row.Header(getString(R.string.sports_empty)))
+        if (rows.isEmpty()) rows.add(Row.Header(getString(if (mine) R.string.my_teams_empty else R.string.sports_empty)))
         list.adapter?.notifyDataSetChanged()
         if (keepFocus && focusedPos >= 0) {
             list.post { list.findViewHolderForAdapterPosition(focusedPos)?.itemView?.requestFocus() }
@@ -209,12 +217,23 @@ class SportsActivity : BaseActivity() {
     /** الضغط على مباراة: قبل البداية نعرض «ذكّرني»، وإلا نفتح القناة */
     private fun onMatchClick(m: Match) {
         val future = m.state == "pre" && m.start * 1000 > System.currentTimeMillis()
-        if (!future) { openChannel(m); return }
         val has = com.mytv.player.data.Reminders.has(m.id)
-        val opts = arrayOf("📺  " + getString(R.string.watch_channel),
-            if (has) "🔕  " + getString(R.string.reminder_cancel) else "🔔  " + getString(R.string.reminder_set))
+        val S = com.mytv.player.data.Scores
+        val opts = arrayListOf("📺  " + getString(R.string.watch_channel))
+        if (future) opts += if (has) "🔕  " + getString(R.string.reminder_cancel) else "🔔  " + getString(R.string.reminder_set)
+        val teams = listOf(m.home, m.away)
+        for (t in teams) opts += (if (S.isMyTeam(t)) "☆  " + getString(R.string.team_unfollow, t) else "⭐  " + getString(R.string.team_follow, t))
         android.app.AlertDialog.Builder(this).setTitle("${m.home} × ${m.away}")
-            .setItems(opts) { _, w ->
+            .setItems(opts.toTypedArray()) { _, which ->
+                val w = if (!future && which >= 1) which + 1 else which
+                if (w >= 2) {
+                    val t = teams[w - 2]
+                    val added = S.toggleTeam(t)
+                    Toast.makeText(this, getString(if (added) R.string.team_followed else R.string.team_unfollowed, t), Toast.LENGTH_SHORT).show()
+                    if (added) Notifier.askPermission(this)
+                    rebuild(keepFocus = true)
+                    return@setItems
+                }
                 if (w == 0) openChannel(m)
                 else if (has) {
                     com.mytv.player.data.Reminders.remove(this, m.id)
@@ -228,6 +247,43 @@ class SportsActivity : BaseActivity() {
                     rebuild(keepFocus = true)
                 }
             }.show()
+    }
+
+    /** إدارة «فرقي»: إضافة/حذف فرق + تشغيل/إيقاف تنبيه الأهداف */
+    private fun manageTeams() {
+        val S = com.mytv.player.data.Scores
+        val mine = S.myTeams().sorted()
+        val labels = arrayListOf<String>()
+        labels += (if (S.goalAlerts) "🔔  " else "🔕  ") + getString(if (S.goalAlerts) R.string.goal_alerts_on else R.string.goal_alerts_off)
+        labels += "➕  " + getString(R.string.team_add)
+        for (t in mine) labels += "⭐  $t   ✖"
+        android.app.AlertDialog.Builder(this).setTitle(R.string.my_teams)
+            .setItems(labels.toTypedArray()) { _, w ->
+                when (w) {
+                    0 -> { S.goalAlerts = !S.goalAlerts; if (S.goalAlerts) Notifier.askPermission(this); manageTeams() }
+                    1 -> addTeam()
+                    else -> { S.toggleTeam(mine[w - 2]); rebuild(keepFocus = false); manageTeams() }
+                }
+            }.setNegativeButton(R.string.close, null).show()
+    }
+
+    /** كل الفرق الموجودة في المباريات (مرتبة حسب الدوري) */
+    private fun addTeam() {
+        val S = com.mytv.player.data.Scores
+        val teams = LinkedHashMap<String, String>()
+        for (m in all.sortedBy { it.league_name }) for (t in listOf(m.home, m.away)) {
+            if (t.isNotBlank() && !S.isMyTeam(t)) teams.putIfAbsent(S.norm(t), "$t  ·  ${m.league_name}")
+        }
+        if (teams.isEmpty()) { Toast.makeText(this, R.string.sports_empty, Toast.LENGTH_SHORT).show(); return }
+        val names = teams.values.toList()
+        android.app.AlertDialog.Builder(this).setTitle(R.string.team_add)
+            .setItems(names.toTypedArray()) { _, w ->
+                val t = names[w].substringBefore("  ·  ")
+                S.toggleTeam(t)
+                Notifier.askPermission(this)
+                Toast.makeText(this, getString(R.string.team_followed, t), Toast.LENGTH_SHORT).show()
+                filter = MINE; buildChips(); refreshChipStates(); rebuild(keepFocus = false)
+            }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
     private fun openChannel(m: Match) = openChannelName(m.channel?.trim().orEmpty())
@@ -334,7 +390,7 @@ class SportsActivity : BaseActivity() {
                 else -> ""
             }
             val parts = listOfNotNull(
-                ((if (com.mytv.player.data.Reminders.has(m.id)) "🔔 " else "") + m.league_name).takeIf { it.isNotBlank() },
+                ((if (com.mytv.player.data.Scores.isMine(m)) "⭐ " else "") + (if (com.mytv.player.data.Reminders.has(m.id)) "🔔 " else "") + m.league_name).takeIf { it.isNotBlank() },
                 (m.channel_label ?: m.channel)?.takeIf { it.isNotBlank() }?.let { "📺 $it" },
                 stateTxt.takeIf { it.isNotBlank() }
             )

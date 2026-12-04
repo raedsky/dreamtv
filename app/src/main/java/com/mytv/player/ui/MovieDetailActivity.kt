@@ -79,8 +79,13 @@ class MovieDetailActivity : BaseActivity() {
         val progress = findViewById<ProgressBar>(R.id.progress)
         lifecycleScope.launch {
             val info = app.repo.vodInfo(item)
-            progress.isVisible = false
             if (info != null) bind(info)
+            // TMDB يكمّل الناقص (القصة بلغة التطبيق، الممثلين، الإعلان)
+            val t = com.mytv.player.data.Tmdb.fetch(item.name, series = false)
+            progress.isVisible = false
+            if (isFinishing) return@launch
+            com.mytv.player.data.Tmdb.merge(info, t)?.let { if (t != null) bind(it) }
+            com.mytv.player.data.Tmdb.castStrip(findViewById(R.id.tvCast), t?.cast)
         }
     }
 
@@ -105,10 +110,7 @@ class MovieDetailActivity : BaseActivity() {
         findViewById<TextView>(R.id.btnTrailer).apply {
             isVisible = trailer != null
             text = "🎬  " + getString(R.string.trailer)
-            setOnClickListener {
-                val url = if (trailer!!.startsWith("http")) trailer else "https://www.youtube.com/watch?v=$trailer"
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            }
+            setOnClickListener { com.mytv.player.data.Tmdb.playTrailer(this@MovieDetailActivity, trailer!!) }
         }
     }
 

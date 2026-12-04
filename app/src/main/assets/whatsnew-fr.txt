@@ -1,3 +1,11 @@
+• Liste des chaînes latérale pendant la lecture (bouton OK) avec le programme en cours
+• Lien de secours automatique si une chaîne se fige
+• Scores en direct sur l'image + alertes de buts de vos équipes
+• « Mes équipes » dans Sports : suivez vos équipes, leurs matchs et chaînes
+• Bande-annonce, note et photos des acteurs
+• Sous-titres automatiques + taille, couleur et fond
+• Ajoutez votre abonnement en scannant un QR code avec votre téléphone
+• Assistance : envoyez votre problème depuis l'app et lisez la réponse
 • Tout suit la langue de l’application : sport, météo et « Nouveautés »
 • Le cadre blanc de sélection s’affiche entièrement autour des icônes
 • Favoris et groupes enregistrés sur votre compte, récupérés si vous changez d’appareil
@@ -7,11 +15,3 @@
 • Rappels pour les matchs et les programmes
 • Alertes de nouveaux épisodes pour les séries suivies
 • Profils et profil enfant avec code PIN
-• Notifications instantanées de l’administration
-• Sans abonnement, l’application ouvre directement l’ajout de liste
-• L’appareil est activé automatiquement dans le panneau selon la durée de l’abonnement Xtream
-• Chaînes DRM depuis le panneau (Widevine, PlayReady et ClearKey) dans Direct
-• Nouveau logo DreamTV (icône, bannière TV et dans l’application)
-• Alerte 7 jours avant la fin de l’abonnement (une fois par jour)
-• Météo : choisissez votre ville exacte (Paramètres → Ville météo, ou touchez la météo sur l’accueil)
-• Direct : reconnexion automatique si une chaîne s’arrête
