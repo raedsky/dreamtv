@@ -37,7 +37,7 @@ import com.mytv.player.R
 /** إنشاء مشغّل موحّد للمعاينة وملء الشاشة. */
 object Players {
     @OptIn(UnstableApi::class)
-    fun create(ctx: Context): ExoPlayer {
+    fun create(ctx: Context, live: Boolean = true): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
             .setDefaultRequestProperties(mapOf("User-Agent" to App.USER_AGENT))
             .setAllowCrossProtocolRedirects(true)
@@ -67,7 +67,10 @@ object Players {
         // فك الترميز: الصوت عبر FFmpeg (يحل البطء والتقطيع في ملفات mkv بصوت Dolby/DTS)،
         // وإذا فشل مفكّك الفيديو في الجهاز نجرب مفكّك ثاني بدل ما يتعطل
         val renderers = androidx.media3.exoplayer.DefaultRenderersFactory(ctx)
-            .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+            // المباشر: مفكّك الجهاز أولاً و FFmpeg بس إذا الجهاز ما يدعم الصوت (بعض الأجهزة يعلق فيها البث مع FFmpeg).
+            // الأفلام والمسلسلات (mkv بصوت Dolby/DTS): FFmpeg أولاً عشان ما يصير بطء
+            .setExtensionRendererMode(if (live) androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
+                else androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
             .setEnableDecoderFallback(true)
         val player = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource).setDrmSessionManagerProvider(drmProvider))
@@ -402,7 +405,7 @@ class PlayerActivity : BaseActivity() {
     }
 
     private fun initPlayer() {
-        val p = Players.create(this)
+        val p = Players.create(this, PlayQueue.live)
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 if (PlayQueue.live) {

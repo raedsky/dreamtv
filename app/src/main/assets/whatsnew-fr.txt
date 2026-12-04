@@ -1,3 +1,4 @@
+• Correctif : certaines chaînes en direct restaient en chargement sur certains appareils
 • Masquez les scores depuis les Paramètres ou le menu du lecteur
 • Les onglets des ligues suivent l'ordre du panneau
 • Lecture mkv plus fluide (audio Dolby et DTS) sans ralenti
@@ -14,4 +15,3 @@
 • Assistance : envoyez votre problème depuis l'app et lisez la réponse
 • Tout suit la langue de l’application : sport, météo et « Nouveautés »
 • Le cadre blanc de sélection s’affiche entièrement autour des icônes
-• Favoris et groupes enregistrés sur votre compte, récupérés si vous changez d’appareil
