@@ -18,7 +18,12 @@ import okhttp3.Request
  * تتحدّث كل دقيقة ما دام التطبيق ظاهر (مع نبضة اللوحة).
  */
 object Scores {
-    private data class Resp(val ok: Boolean = false, val matches: List<Match>? = null)
+    data class League(val code: String = "", val name: String = "")
+    private data class Resp(val ok: Boolean = false, val matches: List<Match>? = null, val leagues: List<League>? = null)
+
+    /** الدوريات المفعّلة في اللوحة بترتيبها (التحكم من اللوحة فقط) */
+    @Volatile var leagues: List<League> = emptyList()
+        private set
 
     @Volatile var matches: List<Match> = emptyList()
         private set
@@ -65,11 +70,13 @@ object Scores {
     suspend fun fetch(force: Boolean = false): List<Match>? = withContext(Dispatchers.IO) {
         if (!force && System.currentTimeMillis() - fetchedAt < 40_000 && matches.isNotEmpty()) return@withContext matches
         if (!PanelConfig.enabled) return@withContext null
-        val r = runCatching {
+        val resp = runCatching {
             App.http.newCall(Request.Builder().url(apiUrl() + "&t=" + System.currentTimeMillis() / 30000).build()).execute().use {
                 if (!it.isSuccessful) null else Gson().fromJson(it.body?.string(), Resp::class.java)
             }
-        }.getOrNull()?.matches ?: return@withContext null
+        }.getOrNull() ?: return@withContext null
+        val r = resp.matches ?: return@withContext null
+        resp.leagues?.let { leagues = it }
         matches = r
         fetchedAt = System.currentTimeMillis()
         detectGoals(r)

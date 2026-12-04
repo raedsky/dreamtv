@@ -149,7 +149,10 @@ class SportsActivity : BaseActivity() {
     }
 
     private fun buildChips() {
-        val leagues = all.map { it.league to it.league_name }.distinct()
+        // الخانات من اللوحة وبترتيبها (العميل ما يغيّرها). لوحة قديمة: من المباريات نفسها
+        val panel = com.mytv.player.data.Scores.leagues
+        val leagues = if (panel.isNotEmpty()) panel.map { it.code to it.name }
+            else all.map { it.league to it.league_name }.distinct()
         if (filter != null && filter != MINE && leagues.none { it.first == filter }) filter = null
         val wanted = listOf<Pair<String?, String>>(null to getString(R.string.sports_all), MINE to "⭐ " + getString(R.string.my_teams)) + leagues
         if (chips.childCount == wanted.size) { refreshChipStates(); return }
