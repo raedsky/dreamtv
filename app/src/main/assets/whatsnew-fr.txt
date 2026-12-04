@@ -1,3 +1,4 @@
+• Correctif : les listes du direct disparaissaient à côté de l'aperçu
 • Liste des chaînes latérale pendant la lecture (bouton OK) avec le programme en cours
 • Lien de secours automatique si une chaîne se fige
 • Scores en direct sur l'image + alertes de buts de vos équipes
@@ -14,4 +15,3 @@
 • Replay (archives), guide TV complet et multi-écran
 • Rappels pour les matchs et les programmes
 • Alertes de nouveaux épisodes pour les séries suivies
-• Profils et profil enfant avec code PIN

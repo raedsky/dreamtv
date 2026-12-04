@@ -1,3 +1,4 @@
+• Düzeltme: Canlı TV listeleri önizlemenin yanında kayboluyordu
 • İzlerken yan kanal listesi (OK tuşu) ve şu anki program
 • Kanal donarsa otomatik yedek bağlantı
 • Yayın üzerinde canlı skorlar + takımlarınız için gol bildirimi
@@ -14,4 +15,3 @@
 • Tekrar izleme (arşiv), tam yayın rehberi ve çoklu ekran
 • Maçlar ve programlar için hatırlatma
 • Takip edilen diziler için yeni bölüm uyarısı
-• Profiller ve PIN kilitli çocuk profili

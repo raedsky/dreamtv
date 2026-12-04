@@ -172,6 +172,12 @@ object ThemeUi {
             }
             "progress" -> (v as? ProgressBar)?.progressDrawable = progressBar(ctx)
         }
+        // مشغّل الفيديو: نخليه على وضعه الطبيعي. إلغاء القص داخله يخلّي «ثقب» الفيديو
+        // (SurfaceView) يمسح كل اللي قبله في الشاشة (القوائم والشريط العلوي يختفون)
+        if (v is androidx.media3.ui.PlayerView || v is android.view.SurfaceView || v is android.view.TextureView) {
+            (v as? ViewGroup)?.let { it.clipChildren = true; it.clipToPadding = true }
+            return
+        }
         if (v is ViewGroup) {
             // العنصر المحدد يتكبّر: ما نقص إطاره الأبيض عند حدود الحاوية
             // الحاويات فقط (مو البطاقة نفسها): محتوى البطاقة يبقى داخلها
