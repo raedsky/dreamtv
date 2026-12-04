@@ -166,18 +166,38 @@ class Repository(private val prefs: Prefs) {
     }
 
     /** دليل البرامج للقناة (Xtream فقط) */
-    suspend fun epg(item: StreamItem): List<EpgEntry> = withContext(Dispatchers.IO) {
-        val p = prefs.profile?.takeIf { it.kind == Profile.XTREAM } ?: return@withContext emptyList()
-        if (!item.key.startsWith("L:")) return@withContext emptyList()
-        runCatching { xtream(p).shortEpg(item.id) }.getOrDefault(emptyList())
+    /**
+     * من وين نجيب دليل القناة: اشتراك Xtream مباشرة، أو رابط M3U من سيرفر Xtream
+     * (get.php?username=…&password=…) — نطلع رقم القناة من آخر رابطها.
+     */
+    private fun epgSource(item: StreamItem): Pair<XtreamClient, String>? {
+        val p = prefs.profile ?: return null
+        val numeric = item.id.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+        val fromUrl = item.url?.let { Regex("/(\\d+)(?:\\.[A-Za-z0-9]+)?(?:\\?.*)?$").find(it)?.groupValues?.get(1) }
+        return when (p.kind) {
+            Profile.XTREAM -> (numeric ?: fromUrl)?.let { xtream(p) to it }
+            Profile.M3U -> {
+                val (server, user, pass) = xtreamFromM3u(p.m3uUrl) ?: return null
+                val id = numeric ?: fromUrl ?: return null
+                XtreamClient(App.http, server, user, pass, prefs.liveFormat) to id
+            }
+            else -> null
+        }
     }
 
-    /** دليل برامج لعدة ساعات (للدليل الكامل): قصير لكن أطول من المعاينة */
-    suspend fun epgLong(item: StreamItem): List<EpgEntry> = withContext(Dispatchers.IO) {
-        val p = prefs.profile?.takeIf { it.kind == Profile.XTREAM } ?: return@withContext emptyList()
-        if (!item.key.startsWith("L:")) return@withContext emptyList()
-        runCatching { xtream(p).shortEpg(item.id, 24) }.getOrDefault(emptyList())
+    /** دليل قصير، وإذا السيرفر رجّعه فاضي نجرب الجدول الكامل (بعض السيرفرات ما تدعم الأول) */
+    private fun epgFor(item: StreamItem, limit: Int): List<EpgEntry> {
+        val (x, id) = epgSource(item) ?: return emptyList()
+        val short = runCatching { x.shortEpg(id, limit) }.getOrDefault(emptyList())
+        if (short.isNotEmpty()) return short
+        val now = System.currentTimeMillis() / 1000
+        return runCatching { x.fullEpg(id) }.getOrDefault(emptyList()).filter { it.end > now }.take(limit)
     }
+
+    suspend fun epg(item: StreamItem): List<EpgEntry> = withContext(Dispatchers.IO) { epgFor(item, 6) }
+
+    /** دليل برامج لعدة ساعات (للدليل الكامل): قصير لكن أطول من المعاينة */
+    suspend fun epgLong(item: StreamItem): List<EpgEntry> = withContext(Dispatchers.IO) { epgFor(item, 24) }
 
     /** برامج الأرشيف (الإعادة) للقناة */
     suspend fun archiveEpg(streamId: String): List<EpgEntry> = withContext(Dispatchers.IO) {

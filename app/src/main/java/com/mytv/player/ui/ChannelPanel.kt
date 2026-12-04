@@ -72,12 +72,12 @@ class ChannelPanel(
 
     private fun nowFor(e: PlayQueue.Entry, pos: Int): String? {
         val key = e.key ?: return null
-        if (!key.startsWith("L:")) return null
+        if (!key.startsWith("L:") && !key.startsWith("U:")) return null
         val now = System.currentTimeMillis() / 1000
         nowCache[key]?.let { (t, end) -> if (end > now) return t }
         if (loading.add(key)) {
             act.lifecycleScope.launch {
-                val id = key.removePrefix("L:")
+                val id = if (key.startsWith("L:")) key.removePrefix("L:") else ""
                 val epg = sem.withPermit {
                     runCatching { App.instance.repo.epg(StreamItem(key, id, e.title, null, "", ContentType.LIVE, e.url)) }.getOrNull()
                 }

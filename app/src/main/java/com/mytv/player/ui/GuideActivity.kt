@@ -126,7 +126,7 @@ class GuideActivity : BaseActivity() {
         val order = entries.indices.sortedBy { Math.abs(it - startIndex) }
         for (i in order) lifecycleScope.launch {
             val e = entries[i]
-            val id = e.key?.removePrefix("L:") ?: return@launch
+            val id = e.key?.takeIf { it.startsWith("L:") }?.removePrefix("L:") ?: ""
             val list = sem.withPermit {
                 App.instance.repo.epgLong(StreamItem("L:$id", id, e.title, null, "", ContentType.LIVE, e.url))
             }
