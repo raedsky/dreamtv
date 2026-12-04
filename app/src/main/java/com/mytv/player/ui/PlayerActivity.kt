@@ -64,7 +64,12 @@ object Players {
             .setBufferDurationsMs(40_000, 90_000, 2_500, 5_000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
-        val player = ExoPlayer.Builder(ctx)
+        // فك الترميز: الصوت عبر FFmpeg (يحل البطء والتقطيع في ملفات mkv بصوت Dolby/DTS)،
+        // وإذا فشل مفكّك الفيديو في الجهاز نجرب مفكّك ثاني بدل ما يتعطل
+        val renderers = androidx.media3.exoplayer.DefaultRenderersFactory(ctx)
+            .setExtensionRendererMode(androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+            .setEnableDecoderFallback(true)
+        val player = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource).setDrmSessionManagerProvider(drmProvider))
             .setLoadControl(loadControl)
             .build()

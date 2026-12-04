@@ -1,3 +1,4 @@
+• Lecture mkv plus fluide (audio Dolby et DTS) sans ralenti
 • Le direct lance votre dernière chaîne en aperçu et reste sur la liste
 • Les photos des acteurs s'affichent pour les séries
 • Correctif : les listes du direct disparaissaient à côté de l'aperçu
@@ -14,4 +15,3 @@
 • Favoris et groupes enregistrés sur votre compte, récupérés si vous changez d’appareil
 • Reprendre la lecture sur l’écran d’accueil
 • Audio et doublage depuis le bouton Options du lecteur
-• Replay (archives), guide TV complet et multi-écran

@@ -1,3 +1,4 @@
+• Smoother mkv playback (Dolby and DTS audio) without slow motion
 • Live TV plays your last channel in the preview and keeps you on the list
 • Cast photos now show for series
 • Fix: Live TV lists disappeared next to the preview
@@ -14,4 +15,3 @@
 • Favorites and groups are saved to your account and come back if you change device
 • Continue watching on the home screen
 • Audio and dubbing from the Options button in the player
-• Catch-up (archive), full TV guide and multi-view
