@@ -1,3 +1,4 @@
+• Live TV plays your last channel in the preview and keeps you on the list
 • Cast photos now show for series
 • Fix: Live TV lists disappeared next to the preview
 • Side channel list while watching (OK button) with the current show
@@ -14,4 +15,3 @@
 • Continue watching on the home screen
 • Audio and dubbing from the Options button in the player
 • Catch-up (archive), full TV guide and multi-view
-• Remind me for matches and programmes

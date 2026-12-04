@@ -126,7 +126,23 @@ object Tmdb {
         }
         val scroll = HorizontalScrollView(ctx).apply {
             tag = "cast_strip"; isHorizontalScrollBarEnabled = false; isFocusable = false
+            clipChildren = true; clipToPadding = true
             addView(row)
+            // ما نطلع برا العمود أبداً (العمود حوله ما يقص)، ونخلي بس الصور اللي تنعرض كاملة
+            addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
+                v.clipBounds = android.graphics.Rect(0, 0, r - l, b - t)
+                val avail = r - l
+                var used = 0
+                var keep = 0
+                for (i in 0 until row.childCount) {
+                    val c = row.getChildAt(i)
+                    val w = c.width + ((c.layoutParams as? ViewGroup.MarginLayoutParams)?.marginEnd ?: 0)
+                    if (w <= 0) { keep = row.childCount; break }
+                    if (used + w - px(6) > avail) break
+                    used += w; keep++
+                }
+                if (keep in 1 until row.childCount) v.post { while (row.childCount > keep) row.removeViewAt(row.childCount - 1) }
+            }
         }
         parent.addView(scroll, parent.indexOfChild(anchor) + 1,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(if (compact) 12 else 8) })

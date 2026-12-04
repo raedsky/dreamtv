@@ -165,7 +165,8 @@ class BrowseActivity : BaseActivity() {
                 rvCategories.post { rvCategories.getChildAt(0)?.requestFocus() }
                 if (type == ContentType.LIVE && intent.getBooleanExtra(EXTRA_AUTOPLAY, false)) {
                     intent.removeExtra(EXTRA_AUTOPLAY)
-                    autoplayLast()
+                    // آخر قناة تشتغل في المعاينة ونبقى على القائمة (بدون ملء الشاشة)
+                    previewLast()
                 } else if (type == ContentType.LIVE && previewItem == null) {
                     previewLast()
                 }
