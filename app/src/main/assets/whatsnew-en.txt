@@ -1,3 +1,4 @@
+• 4K channels on devices that can't play them now switch to the HD version instead of freezing
 • Fix: some live channels kept loading on certain devices
 • Hide live scores from Settings or the player menu
 • Sports league tabs now follow the panel order
@@ -14,4 +15,3 @@
 • Add your subscription by scanning a QR code with your phone
 • Support: send your problem from the app and see the reply
 • Everything follows the app language: sports, weather and "What's new"
-• The white focus frame now shows fully around icons

@@ -1,3 +1,4 @@
+• Canales 4K en dispositivos que no los soportan: cambio automático a HD en vez de congelarse
 • Corrección: algunos canales en vivo se quedaban cargando en ciertos dispositivos
 • Oculta los marcadores desde Ajustes o el menú del reproductor
 • Las pestañas de ligas siguen el orden del panel
@@ -14,4 +15,3 @@
 • Añade tu suscripción escaneando un código QR con el móvil
 • Soporte: envía tu problema desde la app y ve la respuesta
 • Todo sigue el idioma de la app: deportes, tiempo y «Novedades»
-• El marco blanco de selección se ve completo alrededor de los iconos

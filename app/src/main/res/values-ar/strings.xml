@@ -353,4 +353,6 @@
     <string name="support_cat_other">أخرى</string>
     <string name="ticker_setting">نتائج المباريات فوق البث</string>
     <string name="ticker_hint">☰ القائمة للإخفاء</string>
+    <string name="quality_unsupported">جودة هذي القناة (4K) ما يدعمها جهازك — جرّب نسخة HD</string>
+    <string name="quality_unsupported_switch">جهازك ما يدعم 4K — تم التحويل لنسخة ثانية من القناة</string>
 </resources>

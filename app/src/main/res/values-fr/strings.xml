@@ -350,4 +350,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="support_cat_other">Autre</string>
     <string name="ticker_setting">Scores en direct à l\'écran</string>
     <string name="ticker_hint">☰ Menu pour masquer</string>
+    <string name="quality_unsupported">La qualité de cette chaîne (4K) n\'est pas prise en charge par cet appareil — essayez la version HD</string>
+    <string name="quality_unsupported_switch">4K non pris en charge — passage à une autre version de la chaîne</string>
 </resources>

@@ -23,8 +23,11 @@ object Backup {
         val c = runCatching { App.instance.repo.load(ContentType.LIVE) }.getOrNull() ?: return emptyList()
         val n = norm(e.title)
         if (n.length < 2) return emptyList()
+        val uhd = Regex("4k|uhd|2160", RegexOption.IGNORE_CASE)
+        // النسخ العادية (HD/FHD) أولاً، و 4K آخر شي (كثير من البوكسات ما تشغّلها)
         return c.items.asSequence()
             .filter { it.url != null && it.url != e.url && norm(it.name) == n }
+            .sortedBy { if (uhd.containsMatchIn(it.name)) 1 else 0 }
             .map { it.url!! }.distinct().take(6).toList()
     }
 }

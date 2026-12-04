@@ -350,4 +350,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="support_cat_other">Otro</string>
     <string name="ticker_setting">Marcadores en pantalla</string>
     <string name="ticker_hint">☰ Menú para ocultar</string>
+    <string name="quality_unsupported">La calidad de este canal (4K) no es compatible con este dispositivo — prueba la versión HD</string>
+    <string name="quality_unsupported_switch">Este dispositivo no admite 4K — se cambió a otra versión del canal</string>
 </resources>

@@ -1,3 +1,4 @@
+• Desteklemeyen cihazlarda 4K kanallar donmak yerine HD sürüme geçer
 • Düzeltme: bazı canlı kanallar bazı cihazlarda yüklemede kalıyordu
 • Canlı skorları Ayarlar'dan veya oynatıcı menüsünden gizleyin
 • Spor lig sekmeleri panel sırasını izler
@@ -14,4 +15,3 @@
 • Aboneliğinizi telefonla QR kod tarayarak ekleyin
 • Destek: sorununuzu uygulamadan gönderin ve yanıtı görün
 • Her şey uygulama dilini izler: spor, hava durumu ve "Yenilikler"
-• Beyaz seçim çerçevesi simgelerin etrafında tam görünür

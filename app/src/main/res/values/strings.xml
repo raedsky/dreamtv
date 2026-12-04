@@ -353,4 +353,6 @@
     <string name="support_cat_other">Other</string>
     <string name="ticker_setting">Live scores on screen</string>
     <string name="ticker_hint">☰ Menu to hide</string>
+    <string name="quality_unsupported">This channel\'s quality (4K) isn\'t supported by this device — try the HD version</string>
+    <string name="quality_unsupported_switch">4K isn\'t supported on this device — switched to another version of the channel</string>
 </resources>

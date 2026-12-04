@@ -676,6 +676,16 @@ class BrowseActivity : BaseActivity() {
         val p = previewPlayer ?: Players.create(this).also {
             previewPlayer = it
             previewView.player = it
+            // قناة بجودة أعلى من قدرة الجهاز (4K): نوقف المعاينة ونوضح بدل ما يعلق
+            it.addListener(object : androidx.media3.common.Player.Listener {
+                override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                    if (!tracks.isEmpty && Players.videoUnsupported(tracks)) {
+                        it.stop()
+                        previewHint.setText(R.string.quality_unsupported)
+                        previewHint.isVisible = true
+                    }
+                }
+            })
             // أثناء المعاينة الشاشة ما تقفل
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
@@ -683,6 +693,7 @@ class BrowseActivity : BaseActivity() {
         p.prepare()
         p.playWhenReady = true
         previewHint.isVisible = false
+        previewHint.setText(R.string.preview_hint)
         previewTitle.text = item.name
         itemAdapter.selectedKey = item.key
         updatePreviewFav()

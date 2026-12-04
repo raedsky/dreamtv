@@ -350,4 +350,6 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="support_cat_other">Diğer</string>
     <string name="ticker_setting">Ekranda canlı skorlar</string>
     <string name="ticker_hint">Gizlemek için ☰ Menü</string>
+    <string name="quality_unsupported">Bu kanalın kalitesi (4K) bu cihazda desteklenmiyor — HD sürümünü deneyin</string>
+    <string name="quality_unsupported_switch">Bu cihaz 4K desteklemiyor — kanalın başka sürümüne geçildi</string>
 </resources>

@@ -37,6 +37,13 @@ import com.mytv.player.R
 /** إنشاء مشغّل موحّد للمعاينة وملء الشاشة. */
 object Players {
     @OptIn(UnstableApi::class)
+    /** الفيديو بجودة أعلى من قدرة الجهاز (مثلاً 4K على بوكس يدعم 1080 بس) */
+    fun videoUnsupported(tracks: androidx.media3.common.Tracks): Boolean {
+        val video = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
+        if (video.isEmpty()) return false
+        return video.none { g -> (0 until g.length).any { g.isTrackSupported(it, false) } }
+    }
+
     fun create(ctx: Context, live: Boolean = true): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
             .setDefaultRequestProperties(mapOf("User-Agent" to App.USER_AGENT))
@@ -206,6 +213,8 @@ class PlayerActivity : BaseActivity() {
     private var playingUrl: String? = null
     private var altUrls: List<String> = emptyList()
     private var altIndex = -1
+    /** آخر رابط اكتشفنا إن جودته ما يدعمها الجهاز (عشان ما نكرر) */
+    private var unsupportedUrl: String? = null
     private lateinit var gestures: GestureDetector
     private var hasTouch = false
     private val hideTitle = Runnable { tvTitle.isVisible = false }
@@ -433,6 +442,29 @@ class PlayerActivity : BaseActivity() {
             }
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                // قناة 4K على جهاز ما يدعمها: نحوّل لنسخة ثانية من نفس القناة (HD) بدل التعليق
+                if (PlayQueue.live && !tracks.isEmpty && Players.videoUnsupported(tracks)) {
+                    val e = PlayQueue.current
+                    if (e != null && unsupportedUrl != playingUrl) {
+                        unsupportedUrl = playingUrl
+                        p.stop()
+                        lifecycleScope.launch {
+                            // الروابط البديلة يمكن لسه ما انحسبت
+                            if (altUrls.isEmpty()) altUrls = com.mytv.player.data.Backup.alternates(e)
+                            if (PlayQueue.current != e) return@launch
+                            if (altIndex + 1 < altUrls.size) {
+                                altIndex++
+                                playingUrl = altUrls[altIndex]
+                                retries = 0
+                                Toast.makeText(this@PlayerActivity, R.string.quality_unsupported_switch, Toast.LENGTH_LONG).show()
+                                p.setMediaItem(Players.mediaItem(playingUrl!!)); p.prepare(); p.playWhenReady = true
+                            } else {
+                                tvTitle.text = getString(R.string.quality_unsupported)
+                                Toast.makeText(this@PlayerActivity, R.string.quality_unsupported, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
                 // ترجمة تلقائية للأفلام والمسلسلات اللي ما فيها ترجمة
                 if (!PlayQueue.live && !tracks.isEmpty) subs.autoLoad(p)
             }
