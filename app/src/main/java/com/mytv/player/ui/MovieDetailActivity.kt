@@ -108,7 +108,7 @@ class MovieDetailActivity : BaseActivity() {
         }
         val trailer = info.trailer?.trim()?.takeIf { it.isNotEmpty() }
         findViewById<TextView>(R.id.btnTrailer).apply {
-            isVisible = trailer != null
+            isVisible = false   // الإعلان مخفي حسب الطلب
             text = "🎬  " + getString(R.string.trailer)
             setOnClickListener { com.mytv.player.data.Tmdb.playTrailer(this@MovieDetailActivity, trailer!!) }
         }

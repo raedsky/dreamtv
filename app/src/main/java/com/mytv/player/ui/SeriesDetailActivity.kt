@@ -103,7 +103,11 @@ class SeriesDetailActivity : BaseActivity() {
                     val t = com.mytv.player.data.Tmdb.fetch(item.name, series = true) ?: return@launch
                     if (isFinishing) return@launch
                     com.mytv.player.data.Tmdb.merge(info, t)?.let { bindInfo(it) }
-                    com.mytv.player.data.Tmdb.castStrip(findViewById(R.id.tvCast), t.cast)
+                    com.mytv.player.data.Tmdb.castStrip(findViewById(R.id.tvCast), t.cast, compact = true)?.let {
+                        // مساحة العمود محدودة: نقصّر القصة ونخفي سطر الأسماء (الأسماء تحت الصور)
+                        findViewById<TextView>(R.id.tvPlot).maxLines = 3
+                        findViewById<TextView>(R.id.tvCast).isVisible = false
+                    }
                 }
                 tvEmpty.setText(R.string.no_episodes)
                 tvEmpty.isVisible = allEpisodes.isEmpty()
@@ -263,7 +267,7 @@ class SeriesDetailActivity : BaseActivity() {
         }
         val trailer = info.trailer?.trim()?.takeIf { it.isNotEmpty() }
         findViewById<TextView>(R.id.btnTrailer).apply {
-            isVisible = trailer != null
+            isVisible = false   // الإعلان مخفي حسب الطلب
             text = "🎬  " + getString(R.string.trailer)
             setOnClickListener { com.mytv.player.data.Tmdb.playTrailer(this@SeriesDetailActivity, trailer!!) }
         }

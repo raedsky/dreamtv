@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
@@ -93,11 +94,11 @@ object Tmdb {
     }
 
     /** صف الممثلين بالصور تحت سطر «بطولة» */
-    fun castStrip(anchor: TextView, cast: List<Person>?) {
-        val parent = anchor.parent as? ViewGroup ?: return
+    fun castStrip(anchor: TextView, cast: List<Person>?, compact: Boolean = false): View? {
+        val parent = anchor.parent as? ViewGroup ?: return null
         parent.findViewWithTag<android.view.View>("cast_strip")?.let { parent.removeView(it) }
         val list = cast?.filter { !it.photo.isNullOrBlank() }?.take(10).orEmpty()
-        if (list.size < 2) return
+        if (list.size < 2) return null
         val ctx = anchor.context
         val dp = ctx.resources.displayMetrics.density
         fun px(v: Int) = (v * dp).toInt()
@@ -114,9 +115,11 @@ object Tmdb {
                 }
             }
             Images.load(img, p.photo)
-            col.addView(img, LinearLayout.LayoutParams(px(58), px(58)))
+            val sz = if (compact) 50 else 58
+            col.addView(img, LinearLayout.LayoutParams(px(sz), px(sz)))
             col.addView(TextView(ctx).apply {
-                text = p.name; textSize = 11f; maxLines = 2; gravity = Gravity.CENTER
+                text = p.name; textSize = 11f; maxLines = if (compact) 1 else 2; gravity = Gravity.CENTER
+                ellipsize = android.text.TextUtils.TruncateAt.END
                 setTextColor(0xE6FFFFFF.toInt())
             }, LinearLayout.LayoutParams(px(78), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(4) })
             row.addView(col, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = px(6) })
@@ -126,6 +129,7 @@ object Tmdb {
             addView(row)
         }
         parent.addView(scroll, parent.indexOfChild(anchor) + 1,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) })
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(if (compact) 12 else 8) })
+        return scroll
     }
 }
