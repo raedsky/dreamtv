@@ -351,4 +351,6 @@
     <string name="support_cat_sub">الاشتراك أو التفعيل</string>
     <string name="support_cat_suggest">اقتراح</string>
     <string name="support_cat_other">أخرى</string>
+    <string name="ticker_setting">نتائج المباريات فوق البث</string>
+    <string name="ticker_hint">☰ القائمة للإخفاء</string>
 </resources>

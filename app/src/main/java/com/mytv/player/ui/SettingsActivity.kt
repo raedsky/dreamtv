@@ -114,6 +114,11 @@ class SettingsActivity : BaseActivity() {
             Option(R.drawable.ic_translate, getString(R.string.sub_style), { SubStyle.autoLabel(this) }) {
                 SubStyle.menu(this) { refresh() }
             },
+            Option(R.drawable.ic_play_circle, getString(R.string.ticker_setting), {
+                getString(if (com.mytv.player.data.Scores.ticker) R.string.on else R.string.off) }) {
+                com.mytv.player.data.Scores.ticker = !com.mytv.player.data.Scores.ticker
+                refresh()
+            },
             Option(R.drawable.ic_play_circle, getString(R.string.my_teams), {
                 com.mytv.player.data.Scores.myTeams().size.takeIf { it > 0 }?.toString() ?: "" }) {
                 startActivity(android.content.Intent(this, SportsActivity::class.java).putExtra(SportsActivity.EXTRA_MINE, true))

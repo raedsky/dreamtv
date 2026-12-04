@@ -4,6 +4,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
+import com.mytv.player.R
 import com.mytv.player.data.Scores
 import com.mytv.player.ui.SportsActivity.Match
 import kotlinx.coroutines.launch
@@ -14,6 +15,7 @@ class ScoreTicker(private val act: AppCompatActivity, private val tv: TextView) 
     private var suppressed = false
     private var goalUntil = 0L
     private var running = false
+    private companion object { var hintShown = false }
     private val rotate = object : Runnable {
         override fun run() {
             render()
@@ -54,7 +56,8 @@ class ScoreTicker(private val act: AppCompatActivity, private val tv: TextView) 
         tv.setTextColor(0xFFFFFFFF.toInt())
         val live = Scores.live()
         if (!Scores.ticker || suppressed || live.isEmpty()) { tv.isVisible = false; return }
-        tv.text = line(live[idx++ % live.size])
+        // أول مرة في كل جلسة: نوضح كيف يخفيه
+        tv.text = line(live[idx++ % live.size]) + if (!hintShown) { hintShown = true; "   ·   " + act.getString(R.string.ticker_hint) } else ""
         tv.isVisible = true
     }
 

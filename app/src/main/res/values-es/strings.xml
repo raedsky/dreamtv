@@ -348,4 +348,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="support_cat_sub">Suscripción / activación</string>
     <string name="support_cat_suggest">Sugerencia</string>
     <string name="support_cat_other">Otro</string>
+    <string name="ticker_setting">Marcadores en pantalla</string>
+    <string name="ticker_hint">☰ Menú para ocultar</string>
 </resources>

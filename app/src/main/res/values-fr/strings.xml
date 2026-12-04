@@ -348,4 +348,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="support_cat_sub">Abonnement / activation</string>
     <string name="support_cat_suggest">Suggestion</string>
     <string name="support_cat_other">Autre</string>
+    <string name="ticker_setting">Scores en direct à l\'écran</string>
+    <string name="ticker_hint">☰ Menu pour masquer</string>
 </resources>
