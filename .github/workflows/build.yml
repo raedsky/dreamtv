@@ -66,6 +66,26 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
+      # نسخة العرض «TV Player» (بدون شعار DreamTV): نفس الكود، اسم وشعار وحزمة مختلفة.
+      # تنرفع مع كل تحديث كـ TVPlayer.apk، والتطبيق نفسه يحدّث منها (رقمها = الرئيسي + 1000)
+      - name: Build demo (TV Player)
+        if: steps.src.outputs.ok == 'true'
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'mytvsign' }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'mytv' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" "$RUNNER_TEMP/DreamTV.apk"
+          pip install --quiet pillow
+          export CONFIG_B64=$(python3 -c 'import json,base64,os; print(base64.b64encode(json.dumps({"app_name":"TV Player","package":"com.demo.tvplayer","version_name":os.environ["APP_VNAME"],"version_code":int(os.environ["APP_VCODE"])+1000,"api_url":"https://skytv.online/panel/api.php","logo_url":"https://skytv.online/panel/demo_logo.png","logo_size":"m"}).encode()).decode())')
+          if python3 tools/apply_config.py && ./gradlew assembleRelease --no-daemon; then
+            cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" TVPlayer.apk
+          else
+            echo "::warning::demo build failed"
+          fi
+          git checkout -- . 2>/dev/null || true
+          cp "$RUNNER_TEMP/DreamTV.apk" app/build/outputs/apk/release/app-release.apk 2>/dev/null || true
+
       - uses: actions/upload-artifact@v4
         if: steps.src.outputs.ok == 'true'
         with:
@@ -79,11 +99,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp "$(ls app/build/outputs/apk/release/*.apk | head -1)" DreamTV.apk
+          cp "$RUNNER_TEMP/DreamTV.apk" DreamTV.apk
           cp DreamTV.apk MyTV.apk
           export REPO_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/DreamTV.apk"
           python3 -c 'import json,os,glob; A="app/src/main/assets/"; rd=lambda f: open(f,encoding="utf-8").read().strip(); n=rd(A+"whatsnew.txt") if os.path.exists(A+"whatsnew.txt") else ""; i18n={os.path.basename(f)[9:-4]:rd(f) for f in glob.glob(A+"whatsnew-*.txt")}; json.dump({"code":int(os.environ["APP_VCODE"]),"name":os.environ["APP_VNAME"],"url":os.environ["REPO_URL"],"notes":n,"notes_i18n":i18n},open("version.json","w",encoding="utf-8"),ensure_ascii=False)'
           cat version.json
           gh release delete app-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create app-latest DreamTV.apk MyTV.apk version.json --title "DreamTV (latest)" \
+          EXTRA=""; [ -f TVPlayer.apk ] && EXTRA="TVPlayer.apk"
+          gh release create app-latest DreamTV.apk MyTV.apk version.json $EXTRA --title "DreamTV (latest)" \
             --notes "Latest build from ${GITHUB_SHA::7}" --latest
