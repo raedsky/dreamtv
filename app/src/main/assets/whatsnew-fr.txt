@@ -1,3 +1,4 @@
+• Guide TV supplémentaire depuis le panneau pour les chaînes sans guide
 • Le guide TV fonctionne avec les liens M3U et essaie une autre source si le serveur ne renvoie rien
 • Chaînes 4K sur appareils incompatibles : passage auto à la version HD au lieu de bloquer
 • Correctif : certaines chaînes en direct restaient en chargement sur certains appareils
@@ -14,4 +15,3 @@
 • Bande-annonce, note et photos des acteurs
 • Sous-titres automatiques + taille, couleur et fond
 • Ajoutez votre abonnement en scannant un QR code avec votre téléphone
-• Assistance : envoyez votre problème depuis l'app et lisez la réponse

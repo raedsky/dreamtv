@@ -187,11 +187,17 @@ class Repository(private val prefs: Prefs) {
 
     /** دليل قصير، وإذا السيرفر رجّعه فاضي نجرب الجدول الكامل (بعض السيرفرات ما تدعم الأول) */
     private fun epgFor(item: StreamItem, limit: Int): List<EpgEntry> {
-        val (x, id) = epgSource(item) ?: return emptyList()
-        val short = runCatching { x.shortEpg(id, limit) }.getOrDefault(emptyList())
-        if (short.isNotEmpty()) return short
-        val now = System.currentTimeMillis() / 1000
-        return runCatching { x.fullEpg(id) }.getOrDefault(emptyList()).filter { it.end > now }.take(limit)
+        val src = epgSource(item)
+        if (src != null) {
+            val (x, id) = src
+            val short = runCatching { x.shortEpg(id, limit) }.getOrDefault(emptyList())
+            if (short.isNotEmpty()) return short
+            val now = System.currentTimeMillis() / 1000
+            val full = runCatching { x.fullEpg(id) }.getOrDefault(emptyList()).filter { it.end > now }.take(limit)
+            if (full.isNotEmpty()) return full
+        }
+        // آخر شي: دليل اللوحة (XMLTV) باسم القناة
+        return PanelEpg.fetch(item.name, item.epgId, limit)
     }
 
     suspend fun epg(item: StreamItem): List<EpgEntry> = withContext(Dispatchers.IO) { epgFor(item, 6) }

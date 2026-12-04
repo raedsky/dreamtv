@@ -1,3 +1,4 @@
+• Guía de TV extra desde el panel para canales sin guía en el servidor
 • La guía de TV funciona con enlaces M3U y prueba otra fuente si el servidor no devuelve nada
 • Canales 4K en dispositivos que no los soportan: cambio automático a HD en vez de congelarse
 • Corrección: algunos canales en vivo se quedaban cargando en ciertos dispositivos
@@ -14,4 +15,3 @@
 • Tráiler, valoración y fotos del reparto
 • Subtítulos automáticos + tamaño, color y fondo
 • Añade tu suscripción escaneando un código QR con el móvil
-• Soporte: envía tu problema desde la app y ve la respuesta

@@ -1,3 +1,4 @@
+• Sunucuda rehberi olmayan kanallar için panelden ek TV rehberi
 • TV rehberi M3U bağlantılarıyla çalışır, sunucu boş dönerse ikinci kaynağı dener
 • Desteklemeyen cihazlarda 4K kanallar donmak yerine HD sürüme geçer
 • Düzeltme: bazı canlı kanallar bazı cihazlarda yüklemede kalıyordu
@@ -14,4 +15,3 @@
 • Filmler ve diziler için fragman, puan ve oyuncu fotoğrafları
 • Otomatik altyazı + altyazı boyutu, rengi ve arka planı
 • Aboneliğinizi telefonla QR kod tarayarak ekleyin
-• Destek: sorununuzu uygulamadan gönderin ve yanıtı görün
