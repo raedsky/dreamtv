@@ -60,7 +60,7 @@ object Downloads {
         val file = File(dir(ctx), "dl_" + key.hashCode().toUInt().toString(16) + "." + ext)
         val req = DownloadManager.Request(Uri.parse(url))
             .setTitle(title)
-            .setDescription("DreamTV")
+            .setDescription(ctx.getString(com.mytv.player.R.string.app_name))
             .addRequestHeader("User-Agent", App.USER_AGENT)
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationUri(Uri.fromFile(file))
