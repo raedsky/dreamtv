@@ -57,8 +57,19 @@ object Updater {
             val p = st?.update
             if (p != null && (u == null || p.code > u.code)) u = p
         }
-        return u?.takeIf { !it.url.isNullOrBlank() }
+        u = u?.takeIf { !it.url.isNullOrBlank() } ?: return null
+        // نسخة العرض (TV Player): نفس التحديثات بس من ملفها الخاص (شعارها واسمها ما يتغيرون)
+        if (ctx.packageName == DEMO_PACKAGE) {
+            u = u.copy(code = u.code + DEMO_CODE_OFFSET, url = u.url!!.substringBeforeLast('/') + "/" + DEMO_APK)
+        }
+        return u
     }
+
+    /** نسخة العرض بدون شعار: تُبنى مع كل تحديث وتنرفع جنب DreamTV.apk */
+    const val DEMO_PACKAGE = "com.demo.tvplayer"
+    private const val DEMO_APK = "TVPlayer.apk"
+    /** رقم إصدار نسخة العرض = رقم النسخة الرئيسية + 1000 */
+    private const val DEMO_CODE_OFFSET = 1000
 
     fun isNewer(ctx: Context, u: PanelUpdate?) = u != null && u.code > currentCode(ctx)
 
