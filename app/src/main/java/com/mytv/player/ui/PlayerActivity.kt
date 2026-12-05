@@ -44,7 +44,7 @@ object Players {
         return video.none { g -> (0 until g.length).any { g.isTrackSupported(it, false) } }
     }
 
-    fun create(ctx: Context, live: Boolean = true): ExoPlayer {
+    fun create(ctx: Context, live: Boolean = true, multi: Boolean = false): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
             .setDefaultRequestProperties(mapOf("User-Agent" to App.USER_AGENT))
             .setAllowCrossProtocolRedirects(true)
@@ -67,8 +67,9 @@ object Players {
             } else defaultDrm.get(item)
         }
         // مخزن أكبر = تقطيع أقل في البث المباشر
+        // الشاشة المتعددة: مخزن أصغر لكل قناة (4 مشغلات مع بعض على أجهزة ذاكرتها قليلة)
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(40_000, 90_000, 2_500, 5_000)
+            .setBufferDurationsMs(if (multi) 8_000 else 40_000, if (multi) 20_000 else 90_000, 2_500, 5_000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         // فك الترميز: الصوت عبر FFmpeg (يحل البطء والتقطيع في ملفات mkv بصوت Dolby/DTS)،

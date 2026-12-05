@@ -352,4 +352,6 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="ticker_hint">Gizlemek için ☰ Menü</string>
     <string name="quality_unsupported">Bu kanalın kalitesi (4K) bu cihazda desteklenmiyor — HD sürümünü deneyin</string>
     <string name="quality_unsupported_switch">Bu cihaz 4K desteklemiyor — kanalın başka sürümüne geçildi</string>
+    <string name="multiview_parked">Cihaz akıcı kalsın diye duraklatıldı — oynatmak için OK\'a basın</string>
+    <string name="multiview_limit">Bu cihaz aynı anda yalnızca %1$d kanal oynatabilir — buna geçmek için OK\'a basın</string>
 </resources>

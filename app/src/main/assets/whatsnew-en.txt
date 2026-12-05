@@ -1,3 +1,5 @@
+• Tablets and phones: full screen, and the bottom buttons are no longer hidden
+• Multi-view: smoother on low-end devices (like Mi TV Stick) instead of frozen channels
 • App protection: obfuscated code, modified copies are rejected, and a smaller size
 • Extra TV guide from the panel for channels without a guide on the server
 • TV guide now works with M3U links and tries a second source when the server returns nothing

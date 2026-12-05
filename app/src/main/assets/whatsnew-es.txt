@@ -1,3 +1,5 @@
+• Tabletas y móviles: pantalla completa y los botones inferiores ya se ven
+• Multipantalla: más fluida en dispositivos modestos (como Mi TV Stick) sin canales congelados
 • Protección de la app: código ofuscado, copias modificadas rechazadas y tamaño menor
 • Guía de TV extra desde el panel para canales sin guía en el servidor
 • La guía de TV funciona con enlaces M3U y prueba otra fuente si el servidor no devuelve nada

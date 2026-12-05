@@ -1,3 +1,5 @@
+• Tablettes et téléphones : plein écran, les boutons du bas sont visibles
+• Multi-écran : plus fluide sur les petits appareils (comme le Mi TV Stick), sans chaînes figées
 • Protection de l'app : code obscurci, copies modifiées refusées et taille réduite
 • Guide TV supplémentaire depuis le panneau pour les chaînes sans guide
 • Le guide TV fonctionne avec les liens M3U et essaie une autre source si le serveur ne renvoie rien

@@ -352,4 +352,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="ticker_hint">☰ Menu pour masquer</string>
     <string name="quality_unsupported">La qualité de cette chaîne (4K) n\'est pas prise en charge par cet appareil — essayez la version HD</string>
     <string name="quality_unsupported_switch">4K non pris en charge — passage à une autre version de la chaîne</string>
+    <string name="multiview_parked">En pause pour garder l\'appareil fluide — appuyez sur OK pour lire</string>
+    <string name="multiview_limit">Cet appareil ne lit que %1$d chaînes à la fois — appuyez sur OK pour passer à celle-ci</string>
 </resources>

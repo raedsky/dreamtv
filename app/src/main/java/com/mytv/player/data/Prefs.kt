@@ -72,6 +72,11 @@ class Prefs(context: Context) {
         set(v) { sp.edit().putString("live_format", v).apply() }
 
     /** تقييد الجودة إلى SD عندما يوفر السيرفر أكثر من جودة (يقلل التقطيع) */
+    /** أقصى عدد قنوات يتحمّلها الجهاز في الشاشة المتعددة (0 = ما انعرف) */
+    var multiMax: Int
+        get() = sp.getInt("multi_max", 0)
+        set(v) { sp.edit().putInt("multi_max", v).apply() }
+
     var sdOnly: Boolean
         get() = sp.getBoolean("sd_only", false)
         set(v) { sp.edit().putBoolean("sd_only", v).apply() }

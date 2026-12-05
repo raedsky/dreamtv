@@ -65,4 +65,30 @@ open class BaseActivity : AppCompatActivity() {
         }
         super.onCreate(savedInstanceState)
     }
+
+    /**
+     * ملء الشاشة: نخفي شريط التنقل وشريط المهام (التابلت والجوال) عشان ما يغطي الأزرار اللي تحت.
+     * سحبة من طرف الشاشة تظهرهم مؤقتاً.
+     */
+    protected open val immersive: Boolean get() = true
+
+    private fun applyImmersive() {
+        if (!immersive) return
+        runCatching {
+            androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply {
+                hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+                systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyImmersive()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyImmersive()
+    }
 }
