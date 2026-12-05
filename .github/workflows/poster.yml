@@ -2,28 +2,46 @@ name: Daily Matches Poster
 
 on:
   schedule:
-    - cron: '7 7 * * *'      # كل يوم 10:07 صباحاً بتوقيت السعودية
-  workflow_dispatch:          # تشغيل يدوي من تبويب Actions
+    - cron: '27 8 * * *'     # احتياط: 11:27 صباحاً بتوقيت السعودية (اللوحة تشغّله 10:00)
+  workflow_dispatch:          # تشغيل يدوي أو من اللوحة
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
   poster:
     runs-on: ubuntu-latest
     steps:
+      - name: Skip if already sent today
+        id: chk
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(TZ=Asia/Riyadh date +%F)
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/poster.yml/runs?per_page=20" --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }}) | select(.conclusion == \"success\" or .status != \"completed\") | select(((.created_at | fromdateiso8601) + 10800 | strftime(\"%Y-%m-%d\")) == \"$today\")] | length")
+          echo "runs today: $n"
+          if [ "$n" != "0" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.chk.outputs.skip != 'true'
       - uses: actions/setup-python@v5
+        if: steps.chk.outputs.skip != 'true'
         with:
           python-version: '3.12'
       - name: Install renderer
+        if: steps.chk.outputs.skip != 'true'
         run: |
           pip install playwright==1.48.0
           python -m playwright install --with-deps chromium
       - name: Make poster and send to Telegram
+        if: steps.chk.outputs.skip != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
         run: python poster/make_poster.py
       - name: Keep poster image
-        if: always()
+        if: always() && steps.chk.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: poster
