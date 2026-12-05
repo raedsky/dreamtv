@@ -1,3 +1,4 @@
+• Protection de l'app : code obscurci, copies modifiées refusées et taille réduite
 • Guide TV supplémentaire depuis le panneau pour les chaînes sans guide
 • Le guide TV fonctionne avec les liens M3U et essaie une autre source si le serveur ne renvoie rien
 • Chaînes 4K sur appareils incompatibles : passage auto à la version HD au lieu de bloquer

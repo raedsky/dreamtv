@@ -1,3 +1,4 @@
+• Uygulama koruması: gizlenmiş kod, değiştirilmiş kopyalar reddedilir ve daha küçük boyut
 • Sunucuda rehberi olmayan kanallar için panelden ek TV rehberi
 • TV rehberi M3U bağlantılarıyla çalışır, sunucu boş dönerse ikinci kaynağı dener
 • Desteklemeyen cihazlarda 4K kanallar donmak yerine HD sürüme geçer

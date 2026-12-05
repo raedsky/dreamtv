@@ -1,3 +1,4 @@
+• App protection: obfuscated code, modified copies are rejected, and a smaller size
 • Extra TV guide from the panel for channels without a guide on the server
 • TV guide now works with M3U links and tries a second source when the server returns nothing
 • 4K channels on devices that can't play them now switch to the HD version instead of freezing

@@ -85,7 +85,7 @@ object Panel {
         fun e(s: String) = URLEncoder.encode(s, "UTF-8")
         val url = PanelConfig.API_URL +
             (if ('?' in PanelConfig.API_URL) "&" else "?") +
-            "act=ping&key=${e(PanelConfig.API_KEY)}&mac=${e(mac)}&dkey=${e(key)}" +
+            "act=ping&key=${e(PanelConfig.API_KEY)}&mac=${e(mac)}&dkey=${e(key)}&sg=${e(Integrity.sig(ctx))}" +
             "&w=${e(NowPlaying.title.orEmpty())}&k=${e(NowPlaying.kind.orEmpty())}" +
             (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "")
         App.http.newCall(Request.Builder().url(url).build()).enqueue(object : okhttp3.Callback {
@@ -161,7 +161,7 @@ object Panel {
         val url = PanelConfig.API_URL +
             (if ('?' in PanelConfig.API_URL) "&" else "?") +
             "key=${e(PanelConfig.API_KEY)}&mac=${e(mac)}&dkey=${e(key)}" +
-            "&model=${e("${Build.MANUFACTURER} ${Build.MODEL}")}&v=${e(version)}" +
+            "&model=${e("${Build.MANUFACTURER} ${Build.MODEL}")}&v=${e(version)}&sg=${e(Integrity.sig(ctx))}" +
             (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "") +
             xtreamParams(::e)
         runCatching {

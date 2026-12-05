@@ -8,6 +8,8 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
 class App : Application() {
+    @Volatile var tampered = false
+        private set
 
     lateinit var prefs: Prefs
         private set
@@ -21,6 +23,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        tampered = com.mytv.player.data.Integrity.tampered(this)
         prefs = Prefs(this)
         repo = Repository(prefs)
         reloadProfileStores()
@@ -72,7 +75,13 @@ class App : Application() {
                     handler.removeCallbacks(beat)
                 }
             }
-            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {
+                // نسخة معدّلة (توقيع غير أصلي) ⇒ ما تشتغل
+                if (tampered) {
+                    runCatching { android.widget.Toast.makeText(a, "نسخة غير أصلية من التطبيق", android.widget.Toast.LENGTH_LONG).show() }
+                    a.finishAffinity()
+                }
+            }
             override fun onActivityResumed(a: android.app.Activity) { resumed = a }
             override fun onActivityPaused(a: android.app.Activity) { if (resumed === a) resumed = null }
             override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
