@@ -620,6 +620,22 @@ class PlayerActivity : BaseActivity() {
             if (event.keyCode == KeyEvent.KEYCODE_GUIDE && PlayQueue.live) openGuide() else showOptions()
             return true
         }
+        // مسلسل/فيلم: التقديم والتأخير من الريموت دائماً (حتى لو شريط التحكم ظاهر)،
+        // عشان بعض الشاشات تحرك التحديد بين الأزرار بدل ما تقدّم. ضغطة مطوّلة = أسرع.
+        if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN) {
+            val top = currentFocus?.let { f -> (::btnBack.isInitialized && f === btnBack) || (::btnSubs.isInitialized && f === btnSubs) || (::btnMenu.isInitialized && f === btnMenu) } == true
+            val step = when {
+                event.repeatCount >= 15 -> 60_000L
+                event.repeatCount >= 5 -> 30_000L
+                else -> 10_000L
+            }
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT -> if (!top) { seekBy(-step); playerView.showController(); return true }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> if (!top) { seekBy(step); playerView.showController(); return true }
+                KeyEvent.KEYCODE_MEDIA_REWIND -> { seekBy(-30_000); playerView.showController(); return true }
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { seekBy(30_000); playerView.showController(); return true }
+            }
+        }
         // مسلسل/فيلم: أي زر في الريموت يُظهر شريط الوقت حتى لو اختفى
         if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible) {
             when (event.keyCode) {
@@ -699,8 +715,14 @@ class PlayerActivity : BaseActivity() {
         finish()
     }
 
+    private var seekWarned = false
     private fun seekBy(ms: Long) {
         val p = player ?: return
+        if (p.playbackState != Player.STATE_IDLE && !p.isCurrentMediaItemSeekable) {
+            // السيرفر ما يسمح بالتنقل داخل هذا الملف
+            if (!seekWarned) { seekWarned = true; android.widget.Toast.makeText(this, R.string.seek_unsupported, android.widget.Toast.LENGTH_SHORT).show() }
+            return
+        }
         val dur = p.duration
         var t = p.currentPosition + ms
         if (dur > 0 && dur != androidx.media3.common.C.TIME_UNSET) t = t.coerceAtMost(dur - 1000)

@@ -354,4 +354,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="quality_unsupported_switch">Este dispositivo no admite 4K — se cambió a otra versión del canal</string>
     <string name="multiview_parked">En pausa para que el dispositivo vaya fluido — pulsa OK para reproducir</string>
     <string name="multiview_limit">Este dispositivo solo reproduce %1$d canales a la vez — pulsa OK para cambiar a este</string>
+    <string name="seek_unsupported">Este vídeo no permite avanzar ni retroceder</string>
 </resources>

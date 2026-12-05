@@ -1,3 +1,4 @@
+• Film ve diziler: kumanda okları ile ileri/geri sarma her TV'de çalışır (basılı tutunca daha hızlı)
 • Tablet ve telefon: tam ekran, alttaki düğmeler artık görünüyor
 • Çoklu ekran: zayıf cihazlarda (Mi TV Stick gibi) kanallar donmadan daha akıcı
 • Uygulama koruması: gizlenmiş kod, değiştirilmiş kopyalar reddedilir ve daha küçük boyut

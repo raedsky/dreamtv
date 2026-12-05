@@ -357,4 +357,5 @@
     <string name="quality_unsupported_switch">جهازك ما يدعم 4K — تم التحويل لنسخة ثانية من القناة</string>
     <string name="multiview_parked">متوقفة عشان يبقى الجهاز سلس — اضغط OK للتشغيل</string>
     <string name="multiview_limit">جهازك يتحمّل %1$d قنوات بس مع بعض — اضغط OK لتشغيل هذي بدل غيرها</string>
+    <string name="seek_unsupported">هذا الفيديو ما يدعم التقديم والتأخير</string>
 </resources>

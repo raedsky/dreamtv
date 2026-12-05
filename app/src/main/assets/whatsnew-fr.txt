@@ -1,3 +1,4 @@
+• Films et séries : avance/retour avec les flèches de la télécommande sur tous les téléviseurs (maintenir = plus rapide)
 • Tablettes et téléphones : plein écran, les boutons du bas sont visibles
 • Multi-écran : plus fluide sur les petits appareils (comme le Mi TV Stick), sans chaînes figées
 • Protection de l'app : code obscurci, copies modifiées refusées et taille réduite
