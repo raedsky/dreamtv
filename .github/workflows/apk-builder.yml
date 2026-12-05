@@ -24,6 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unpack source if not unpacked yet
+        run: if [ -f source.tgz ]; then tar xzf source.tgz; fi
+
       - name: Check build id
         env:
           BUILD_ID: ${{ inputs.build_id }}
