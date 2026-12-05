@@ -1,3 +1,7 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.security.SecureRandom
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -16,12 +20,12 @@ run {
         if (ks.isNullOrBlank() || !file(ks).exists()) "" else {
             val pass = (System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "mytvsign").toCharArray()
             val alias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "mytv"
-            val store = java.security.KeyStore.getInstance(file(ks), pass)
+            val store = KeyStore.getInstance(file(ks), pass)
             val cert = store.getCertificate(alias) ?: store.getCertificate(store.aliases().nextElement())
-            java.security.MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) }
+            MessageDigest.getInstance("SHA-256").digest(cert.encoded).joinToString("") { "%02x".format(it) }
         }
     }.getOrDefault("")
-    val rnd = java.security.SecureRandom()
+    val rnd = SecureRandom()
     fun enc(v: String): String {
         val b = v.toByteArray(Charsets.UTF_8)
         val k = ByteArray(maxOf(8, b.size)).also { rnd.nextBytes(it) }
