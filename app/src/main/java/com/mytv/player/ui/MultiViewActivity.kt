@@ -70,6 +70,8 @@ class MultiViewActivity : BaseActivity() {
 
         init {
             frame.isFocusable = true; frame.isClickable = true; frame.isLongClickable = true
+            // اللمس (تابلت/جوال): أول لمسة تحدد الخانة (والصوت ينتقل لها)، ولمسة ثانية على نفس الخانة تفتح قائمة القنوات
+            frame.isFocusableInTouchMode = true
             frame.setBackgroundColor(Color.BLACK)
             frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             frame.addView(hint, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -148,7 +150,7 @@ class MultiViewActivity : BaseActivity() {
                 if (p.isPlaying && frames == c.lastFrames) c.stillFor++ else c.stillFor = 0
                 c.lastFrames = frames
             }
-            val stuck = cells.firstOrNull { it.active && it.stillFor >= 2 && !it.frame.hasFocus() }
+            val stuck = cells.firstOrNull { it.active && it.stillFor >= 3 && !it.frame.hasFocus() }
             val moving = cells.count { it.active && it.stillFor == 0 }
             if (stuck != null && moving >= 1) {
                 // نحفظ حد الجهاز عشان المرات الجاية نوقف القديمة بدل ما تتجمد

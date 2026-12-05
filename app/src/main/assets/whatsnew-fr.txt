@@ -1,3 +1,4 @@
+• Multi-écran sur tablettes et téléphones : un appui sélectionne la chaîne (le son suit), un second ouvre la liste
 • Films et séries : avance/retour avec les flèches de la télécommande sur tous les téléviseurs (maintenir = plus rapide)
 • Tablettes et téléphones : plein écran, les boutons du bas sont visibles
 • Multi-écran : plus fluide sur les petits appareils (comme le Mi TV Stick), sans chaînes figées
