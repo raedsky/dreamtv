@@ -328,7 +328,7 @@ class PlayerActivity : BaseActivity() {
         com.mytv.player.data.Panel.NowPlaying.clear(this)
         if (::ticker.isInitialized) ticker.stop()
         saveProgress()
-        if (::tvTitle.isInitialized) tvTitle.removeCallbacks(saveTick)
+        if (::tvTitle.isInitialized) { tvTitle.removeCallbacks(saveTick); tvTitle.removeCallbacks(noFrameWatch) }
         player?.release()
         player = null
     }
@@ -395,6 +395,25 @@ class PlayerActivity : BaseActivity() {
         // المباشر علّق على التحميل أكثر من 10 ثواني: نعيد الاتصال
         val p = player ?: return@Runnable
         if (PlayQueue.live && p.playbackState == Player.STATE_BUFFERING) reconnect("stall")
+    }
+
+    // ===== شاشة سوداء: الصوت/التحميل شغال بس ما ظهرت أي صورة (يصير في بعض شاشات Sony وغيرها
+    // لما مفكّك الفيديو ما تحرّر من المعاينة بسرعة). نعيد إنشاء المشغّل من جديد.
+    private var frameSeen = false
+    private var hardRestarts = 0
+    private val noFrameWatch = Runnable {
+        val p = player ?: return@Runnable
+        if (isFinishing || frameSeen || !PlayQueue.live) return@Runnable
+        val hasVideo = p.currentTracks.groups.any { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
+        val waiting = p.playbackState == Player.STATE_BUFFERING || p.playbackState == Player.STATE_IDLE
+        if ((hasVideo || waiting) && hardRestarts < 3) {
+            hardRestarts++
+            tvTitle.text = getString(R.string.reconnecting); tvTitle.isVisible = true
+            player?.release(); player = null
+            playerView.player = null
+            // مهلة قصيرة عشان الجهاز يحرّر مفكّك الفيديو قبل ما ننشئ مشغّل جديد
+            tvTitle.postDelayed({ if (!isFinishing && player == null) initPlayer() }, 700)
+        }
     }
 
     private fun reconnect(reason: String) {
@@ -481,6 +500,12 @@ class PlayerActivity : BaseActivity() {
                 if (!PlayQueue.live && !tracks.isEmpty) subs.autoLoad(p)
             }
 
+            override fun onRenderedFirstFrame() {
+                frameSeen = true
+                hardRestarts = 0
+                tvTitle.removeCallbacks(noFrameWatch)
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 // المباشر: ما نوقف، نعيد الاتصال تلقائياً
                 if (PlayQueue.live) {
@@ -548,6 +573,9 @@ class PlayerActivity : BaseActivity() {
         val p = player ?: return
         retries = 0
         tvTitle.removeCallbacks(stallWatch)
+        frameSeen = false
+        tvTitle.removeCallbacks(noFrameWatch)
+        if (PlayQueue.live) tvTitle.postDelayed(noFrameWatch, 12_000)
         pendingSeek = -1
         playingUrl = e.url
         altUrls = emptyList()
@@ -579,6 +607,7 @@ class PlayerActivity : BaseActivity() {
     private fun zap(delta: Int) {
         val size = PlayQueue.entries.size
         if (size <= 1) return
+        hardRestarts = 0
         saveProgress()
         if (PlayQueue.live) {
             PlayQueue.index = (PlayQueue.index + delta + size) % size   // القنوات تدور

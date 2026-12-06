@@ -582,7 +582,10 @@ class BrowseActivity : BaseActivity() {
                 return
             }
             stopPreview()
-            Playback.play(this, playable.map { entryOf(it) }, start, live = true)
+            // مهلة قصيرة بعد إيقاف المعاينة: بعض الشاشات (Sony وغيرها) ما تحرّر مفكّك الفيديو فوراً
+            // ولو فتحنا ملء الشاشة على طول تطلع الشاشة سوداء
+            val entries = playable.map { entryOf(it) }
+            rvItems.postDelayed({ if (!isFinishing) Playback.play(this, entries, start, live = true) }, 350)
         } else {
             MovieDetailActivity.open(this, item)
         }

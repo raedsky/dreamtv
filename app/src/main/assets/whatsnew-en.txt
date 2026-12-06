@@ -1,3 +1,4 @@
+• Live: fixed black screen when opening a channel full screen on some TVs
 • Phones: add subscription now shows the username and password fields (no QR)
 • Phones: the movie page now scrolls and the play buttons are fully visible
 • New: «📺 Cast» — send the channel or movie from your phone to the app on the TV (same Wi-Fi)
