@@ -1,3 +1,4 @@
+• Telefonlar: film sayfası artık kayıyor ve oynatma düğmeleri tam görünüyor
 • Yeni: «📺 TV'ye» — kanalı veya filmi telefondan TV'deki uygulamaya gönderin (aynı Wi-Fi)
 • Abonelik ekleme: artık adınız isteniyor
 • Tablet ve telefonda çoklu ekran: bir dokunuş kanalı seçer (ses ona geçer), ikinci dokunuş listeyi açar

@@ -1,3 +1,4 @@
+• Teléfonos: la página de la película ahora se desplaza y los botones se ven completos
 • Nuevo: «📺 Enviar» — envía el canal o la película del teléfono a la app en la TV (misma Wi-Fi)
 • Añadir suscripción: ahora se pide tu nombre
 • Multipantalla en tabletas y móviles: un toque selecciona el canal (el sonido le sigue) y otro abre la lista
