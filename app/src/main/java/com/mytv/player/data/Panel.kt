@@ -163,6 +163,7 @@ object Panel {
             "key=${e(PanelConfig.API_KEY)}&mac=${e(mac)}&dkey=${e(key)}" +
             "&model=${e("${Build.MANUFACTURER} ${Build.MODEL}")}&v=${e(version)}&sg=${e(Integrity.sig(ctx))}" +
             (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "") +
+            App.instance.prefs.custName.let { if (it.isNotBlank()) "&cn=${e(it)}" else "" } +
             xtreamParams(::e)
         runCatching {
             App.http.newCall(Request.Builder().url(url).build()).execute().use { r ->

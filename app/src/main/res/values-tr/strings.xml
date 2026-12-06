@@ -355,4 +355,7 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="multiview_parked">Cihaz akıcı kalsın diye duraklatıldı — oynatmak için OK\'a basın</string>
     <string name="multiview_limit">Bu cihaz aynı anda yalnızca %1$d kanal oynatabilir — buna geçmek için OK\'a basın</string>
     <string name="seek_unsupported">Bu video ileri veya geri sarmayı desteklemiyor</string>
+    <string name="customer_name">Adınız</string>
+    <string name="customer_name_hint">Adınızı yazın</string>
+    <string name="customer_name_required">Lütfen adınızı yazın</string>
 </resources>

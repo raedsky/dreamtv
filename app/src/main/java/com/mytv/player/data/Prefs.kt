@@ -89,6 +89,11 @@ class Prefs(context: Context) {
     // ---------------- لوحة التحكم ----------------
 
     /** آخر رد من اللوحة (JSON) للعمل بدون إنترنت */
+    /** اسم العميل اللي كتبه عند إضافة الاشتراك (يظهر في اللوحة) */
+    var custName: String
+        get() = sp.getString("cust_name", "") ?: ""
+        set(v) { sp.edit().putString("cust_name", v).apply() }
+
     var panelCache: String?
         get() = sp.getString("panel_cache", null)
         set(v) { sp.edit().putString("panel_cache", v).apply() }

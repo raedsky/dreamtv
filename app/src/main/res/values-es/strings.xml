@@ -355,4 +355,7 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="multiview_parked">En pausa para que el dispositivo vaya fluido — pulsa OK para reproducir</string>
     <string name="multiview_limit">Este dispositivo solo reproduce %1$d canales a la vez — pulsa OK para cambiar a este</string>
     <string name="seek_unsupported">Este vídeo no permite avanzar ni retroceder</string>
+    <string name="customer_name">Tu nombre</string>
+    <string name="customer_name_hint">Escribe tu nombre</string>
+    <string name="customer_name_required">Escribe tu nombre</string>
 </resources>

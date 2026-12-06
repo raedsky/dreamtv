@@ -84,7 +84,6 @@ class LoginActivity : BaseActivity() {
         }
         editingId?.let { id ->
             App.instance.prefs.profiles().firstOrNull { it.id == id }?.let { p ->
-                etName.setText(p.name)
                 rbXtream.isChecked = true
                 etServer.setText(p.server)
                 val i = dnsList.indexOfFirst { d -> d.url?.trimEnd('/') == p.server.trimEnd('/') }
@@ -95,6 +94,7 @@ class LoginActivity : BaseActivity() {
             }
         }
         updateMode()
+        etName.setText(App.instance.prefs.custName)
 
         // في أجهزة البوكس: الضغط على OK فوق الخانة يفتح الكيبورد
         for (et in listOf(etName, etServer, etUser, etPass, etM3u)) {
@@ -108,7 +108,7 @@ class LoginActivity : BaseActivity() {
         }
 
         btnConnect.setOnClickListener { connect() }
-        etUser.requestFocus()
+        if (etName.text.isBlank()) etName.requestFocus() else etUser.requestFocus()
         setupQr()
     }
 
@@ -126,7 +126,8 @@ class LoginActivity : BaseActivity() {
         holder.removeView(card)
         val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
         row.addView(card, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val q = QrPair(this) { server, user, pass ->
+        val q = QrPair(this) { server, user, pass, name ->
+            if (name.isNotBlank()) etName.setText(name)
             Toast.makeText(this, R.string.qr_received, Toast.LENGTH_LONG).show()
             overrideServer = server.takeIf { it.isNotBlank() }
             etUser.setText(user)
@@ -184,6 +185,15 @@ class LoginActivity : BaseActivity() {
     }
 
     private fun connect() {
+        // اسم العميل إجباري عشان يظهر في اللوحة بجانب الاشتراك
+        val custName = etName.text.toString().trim()
+        if (custName.isEmpty()) {
+            tvError.setText(R.string.customer_name_required); tvError.isVisible = true
+            etName.requestFocus()
+            if (overrideServer != null || qr != null) { overrideServer = null; qr?.start() }
+            return
+        }
+        App.instance.prefs.custName = custName
         val id = editingId ?: UUID.randomUUID().toString()
         var profile = if (true) {
             val server = selectedServer()
@@ -200,8 +210,8 @@ class LoginActivity : BaseActivity() {
             }
             Profile(Profile.M3U, id = id, m3uUrl = url)
         }
-        val name = etName.text.toString().trim()
-        profile = profile.copy(name = name.ifEmpty { Prefs.defaultName(profile) })
+        val old = editingId?.let { eid -> App.instance.prefs.profiles().firstOrNull { it.id == eid } }
+        profile = profile.copy(name = old?.name?.takeIf { it.isNotBlank() } ?: Prefs.defaultName(profile))
 
         setBusy(true)
         lifecycleScope.launch {

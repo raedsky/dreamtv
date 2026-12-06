@@ -29,9 +29,9 @@ import okhttp3.Request
  * إضافة الاشتراك بمسح QR: التلفزيون يعرض كود، العميل يفتحه بالجوال ويكتب البيانات،
  * والتطبيق يستلمها ويضيف الاشتراك تلقائياً.
  */
-class QrPair(private val act: BaseActivity, private val onData: (server: String, user: String, pass: String) -> Unit) {
+class QrPair(private val act: BaseActivity, private val onData: (server: String, user: String, pass: String, name: String) -> Unit) {
     private data class NewResp(val ok: Boolean = false, val code: String? = null, val expires: Int = 600)
-    private data class Data(val kind: String? = null, val server: String? = null, val user: String? = null, val pass: String? = null)
+    private data class Data(val kind: String? = null, val server: String? = null, val user: String? = null, val pass: String? = null, val name: String? = null)
     private data class PollResp(val ok: Boolean = false, val status: String? = null, val data: Data? = null)
 
     private val dp = act.resources.displayMetrics.density
@@ -110,7 +110,7 @@ class QrPair(private val act: BaseActivity, private val onData: (server: String,
                     if (r?.status == "expired") break
                     val d = r?.data
                     if (r?.status == "done" && d != null && !d.user.isNullOrBlank() && !d.pass.isNullOrBlank()) {
-                        onData(d.server.orEmpty(), d.user, d.pass)
+                        onData(d.server.orEmpty(), d.user, d.pass, d.name.orEmpty())
                         return@launch
                     }
                 }

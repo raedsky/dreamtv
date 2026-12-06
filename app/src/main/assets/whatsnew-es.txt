@@ -1,3 +1,4 @@
+• Añadir suscripción: ahora se pide tu nombre
 • Multipantalla en tabletas y móviles: un toque selecciona el canal (el sonido le sigue) y otro abre la lista
 • Películas y series: avanzar/retroceder con las flechas del mando funciona en todas las TV (mantén pulsado para ir más rápido)
 • Tabletas y móviles: pantalla completa y los botones inferiores ya se ven
