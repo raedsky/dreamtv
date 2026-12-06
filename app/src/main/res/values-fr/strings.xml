@@ -358,4 +358,17 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="customer_name">Votre nom</string>
     <string name="customer_name_hint">Écrivez votre nom</string>
     <string name="customer_name_required">Veuillez saisir votre nom</string>
+    <string name="cast_button">📺 Caster</string>
+    <string name="cast_title">Caster vers la TV</string>
+    <string name="cast_searching">Recherche des TV avec l\'application ouverte sur le même Wi-Fi…</string>
+    <string name="cast_none">Aucune TV trouvée.\n\nOuvrez l\'application sur la TV et vérifiez que le téléphone et la TV sont sur le même Wi-Fi.</string>
+    <string name="cast_choose">Choisissez la TV</string>
+    <string name="cast_sending">Envoi vers %1$s…</string>
+    <string name="cast_failed">Impossible de joindre la TV. Vérifiez que l\'application y est ouverte.</string>
+    <string name="cast_pending">Acceptez sur %1$s pour démarrer (première fois seulement)</string>
+    <string name="cast_done">Lecture sur %1$s</string>
+    <string name="cast_allow_title">Lire depuis le téléphone ?</string>
+    <string name="cast_allow_msg">%1$s veut lire «%2$s» sur cette TV.</string>
+    <string name="cast_allow">Autoriser</string>
+    <string name="cast_deny">Refuser</string>
 </resources>

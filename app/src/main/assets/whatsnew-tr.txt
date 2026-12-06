@@ -1,3 +1,4 @@
+• Yeni: «📺 TV'ye» — kanalı veya filmi telefondan TV'deki uygulamaya gönderin (aynı Wi-Fi)
 • Abonelik ekleme: artık adınız isteniyor
 • Tablet ve telefonda çoklu ekran: bir dokunuş kanalı seçer (ses ona geçer), ikinci dokunuş listeyi açar
 • Film ve diziler: kumanda okları ile ileri/geri sarma her TV'de çalışır (basılı tutunca daha hızlı)

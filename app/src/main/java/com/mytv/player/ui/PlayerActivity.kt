@@ -174,6 +174,9 @@ object PlayQueue {
     }
 
     val current: Entry? get() = entries.getOrNull(index)
+
+    /** مكان البدء لما يجي التشغيل من «إرسال للشاشة» */
+    @Volatile var castStart: Long = -1
 }
 
 @OptIn(UnstableApi::class)
@@ -206,6 +209,7 @@ class PlayerActivity : BaseActivity() {
     private lateinit var zapButtons: View
     private lateinit var btnSubs: View
     private lateinit var btnMenu: View
+    private lateinit var btnCast: View
     private lateinit var subs: Subtitles
     private lateinit var btnChannels: View
     private lateinit var channels: ChannelPanel
@@ -252,6 +256,8 @@ class PlayerActivity : BaseActivity() {
         btnSubs.setOnClickListener { player?.let { subs.show(it) } }
         btnMenu = findViewById(R.id.btnMenu)
         btnMenu.setOnClickListener { showOptions() }
+        btnCast = findViewById(R.id.btnCast)
+        btnCast.setOnClickListener { castToTv() }
         btnChannels = findViewById(R.id.btnChannels)
         channels = ChannelPanel(this, findViewById(R.id.channelPanel), findViewById(R.id.channelList),
             findViewById(R.id.channelPanelTitle)) { pos ->
@@ -353,6 +359,11 @@ class PlayerActivity : BaseActivity() {
 
     /** إذا فيه مكان محفوظ: نسأل "متابعة أو من البداية" */
     private fun askResume(e: PlayQueue.Entry, p: ExoPlayer) {
+        val cs = PlayQueue.castStart
+        if (cs >= 0) {
+            PlayQueue.castStart = -1
+            if (!PlayQueue.live && cs > 5_000) { seekWhenReady(p, cs); return }
+        }
         val key = e.key ?: return
         if (PlayQueue.live) return
         val pos = App.instance.watch.resumePosition(key) ?: return
@@ -517,6 +528,7 @@ class PlayerActivity : BaseActivity() {
         zapButtons.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
         if (::btnSubs.isInitialized) btnSubs.isVisible = visible && !PlayQueue.live
         if (::btnMenu.isInitialized) btnMenu.isVisible = visible
+        if (::btnCast.isInitialized) btnCast.isVisible = visible && hasTouch
         if (::btnChannels.isInitialized) btnChannels.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
     }
 
@@ -667,12 +679,25 @@ class PlayerActivity : BaseActivity() {
             labels += "📅  " + getString(R.string.tv_guide); actions += { openGuide() }
             if (PlayQueue.entries.size > 1) { labels += "▦  " + getString(R.string.multiview); actions += { openMultiView() } }
         }
+        labels += "📺  " + getString(R.string.cast_title); actions += { castToTv() }
         val S = com.mytv.player.data.Scores
         labels += (if (S.ticker) "⚽  " + getString(R.string.ticker_hide) else "⚽  " + getString(R.string.ticker_show))
         actions += { S.ticker = !S.ticker; ticker.setSuppressed(controllerVisible) }
         AlertDialog.Builder(this).setTitle(e.title)
             .setItems(labels.toTypedArray()) { _, w -> actions[w]() }
             .show()
+    }
+
+    /** إرسال القناة/الفيلم الحالي لتطبيقنا على الشاشة (نفس الواي فاي) */
+    private fun castToTv() {
+        val p = player ?: return
+        val pos = if (PlayQueue.live) 0L else p.currentPosition.coerceAtLeast(0)
+        Cast.pickAndSend(this, pos) {
+            // نوقف البث في الجوال عشان ما يحسب اتصالين على الاشتراك
+            p.playWhenReady = false
+            p.stop()
+            finish()
+        }
     }
 
     /** اختيار الصوت / الدبلجة، ونحفظ اللغة المختارة للمرات الجاية */

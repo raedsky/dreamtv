@@ -361,4 +361,17 @@
     <string name="customer_name">Your name</string>
     <string name="customer_name_hint">Write your name</string>
     <string name="customer_name_required">Please enter your name</string>
+    <string name="cast_button">📺 Cast</string>
+    <string name="cast_title">Cast to TV</string>
+    <string name="cast_searching">Looking for TVs with the app open on the same Wi-Fi…</string>
+    <string name="cast_none">No TV found.\n\nOpen the app on the TV and make sure the phone and TV are on the same Wi-Fi.</string>
+    <string name="cast_choose">Choose the TV</string>
+    <string name="cast_sending">Sending to %1$s…</string>
+    <string name="cast_failed">Couldn\'t reach the TV. Make sure the app is open on it.</string>
+    <string name="cast_pending">Accept on %1$s to start (first time only)</string>
+    <string name="cast_done">Playing on %1$s</string>
+    <string name="cast_allow_title">Play from phone?</string>
+    <string name="cast_allow_msg">%1$s wants to play «%2$s» on this TV.</string>
+    <string name="cast_allow">Allow</string>
+    <string name="cast_deny">Decline</string>
 </resources>

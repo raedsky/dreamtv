@@ -1,3 +1,4 @@
+• Nuevo: «📺 Enviar» — envía el canal o la película del teléfono a la app en la TV (misma Wi-Fi)
 • Añadir suscripción: ahora se pide tu nombre
 • Multipantalla en tabletas y móviles: un toque selecciona el canal (el sonido le sigue) y otro abre la lista
 • Películas y series: avanzar/retroceder con las flechas del mando funciona en todas las TV (mantén pulsado para ir más rápido)

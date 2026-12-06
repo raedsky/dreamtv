@@ -65,7 +65,7 @@ class App : Application() {
     private fun startHeartbeat() {
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: android.app.Activity) {
-                if (started++ == 0) { handler.removeCallbacks(beat); handler.post(beat) }
+                if (started++ == 0) { handler.removeCallbacks(beat); handler.post(beat); com.mytv.player.ui.Cast.startReceiver(this@App) }
             }
             override fun onActivityStopped(a: android.app.Activity) {
                 started = (started - 1).coerceAtLeast(0)
@@ -73,6 +73,7 @@ class App : Application() {
                     // التطبيق راح للخلفية: نبلغ اللوحة إنه توقف عن المشاهدة
                     com.mytv.player.data.Panel.NowPlaying.clear()
                     handler.removeCallbacks(beat)
+                    com.mytv.player.ui.Cast.stopReceiver(this@App)
                 }
             }
             override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {

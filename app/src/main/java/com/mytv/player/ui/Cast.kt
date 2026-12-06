@@ -1,0 +1,290 @@
+package com.mytv.player.ui
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.net.nsd.NsdManager
+import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import com.google.gson.Gson
+import com.mytv.player.App
+import com.mytv.player.R
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URL
+
+/**
+ * «إرسال للشاشة»: الجوال يرسل القناة/الفيلم اللي يشغّله لتطبيقنا على الشاشة (نفس شبكة الواي فاي).
+ * - الشاشة: سيرفر صغير + إعلان على الشبكة (NSD) ما دام التطبيق مفتوح.
+ * - الجوال: يبحث عن الشاشات، يختار وحدة، ويرسل الرابط + مكان المشاهدة.
+ * أول مرة من كل جوال: الشاشة تسأل «سماح؟» ويتذكّر.
+ */
+object Cast {
+    private const val TYPE = "_dreamtv._tcp."
+    private val main = Handler(Looper.getMainLooper())
+    private val gson = Gson()
+
+    data class Item(val title: String = "", val url: String = "", val key: String? = null, val icon: String? = null,
+                    val archive: Int = 0, val subQuery: String? = null, val season: Int? = null, val episode: Int? = null,
+                    val seriesKey: String? = null)
+    data class Payload(val v: Int = 1, val from: String = "", val fromName: String = "", val live: Boolean = false,
+                       val pos: Long = 0, val index: Int = 0, val list: List<Item> = emptyList())
+    data class Target(val name: String, val host: String, val port: Int, val id: String)
+
+    // ============ الشاشة (المستقبِل) ============
+    private var server: ServerSocket? = null
+    private var reg: NsdManager.RegistrationListener? = null
+
+    fun myId(ctx: Context): String = com.mytv.player.data.Panel.deviceIds(ctx).first
+
+    fun myName(): String {
+        val m = (Build.MODEL ?: "").trim()
+        val b = (Build.MANUFACTURER ?: "").trim().replaceFirstChar { it.uppercase() }
+        return (if (m.startsWith(b, true)) m else "$b $m").trim().ifEmpty { "TV" }
+    }
+
+    @Synchronized
+    fun startReceiver(ctx: Context) {
+        if (server != null) return
+        val app = ctx.applicationContext
+        try {
+            val ss = ServerSocket()
+            ss.reuseAddress = true
+            ss.bind(InetSocketAddress(0))
+            server = ss
+            Thread({ acceptLoop(app, ss) }, "cast-srv").apply { isDaemon = true }.start()
+            val info = NsdServiceInfo().apply {
+                serviceName = myName()
+                serviceType = TYPE
+                port = ss.localPort
+                try { setAttribute("id", myId(app)) } catch (_: Throwable) {}
+            }
+            val l = object : NsdManager.RegistrationListener {
+                override fun onServiceRegistered(i: NsdServiceInfo) {}
+                override fun onRegistrationFailed(i: NsdServiceInfo, e: Int) {}
+                override fun onServiceUnregistered(i: NsdServiceInfo) {}
+                override fun onUnregistrationFailed(i: NsdServiceInfo, e: Int) {}
+            }
+            (app.getSystemService(Context.NSD_SERVICE) as NsdManager)
+                .registerService(info, NsdManager.PROTOCOL_DNS_SD, l)
+            reg = l
+        } catch (_: Throwable) { stopReceiver(ctx) }
+    }
+
+    @Synchronized
+    fun stopReceiver(ctx: Context) {
+        try { reg?.let { (ctx.applicationContext.getSystemService(Context.NSD_SERVICE) as NsdManager).unregisterService(it) } } catch (_: Throwable) {}
+        reg = null
+        try { server?.close() } catch (_: Throwable) {}
+        server = null
+    }
+
+    private fun acceptLoop(app: Context, ss: ServerSocket) {
+        while (!ss.isClosed) {
+            val s = try { ss.accept() } catch (_: Throwable) { break }
+            Thread({ handle(app, s) }, "cast-req").apply { isDaemon = true }.start()
+        }
+    }
+
+    private fun handle(app: Context, s: Socket) {
+        s.use { sock ->
+            try {
+                sock.soTimeout = 8000
+                val inp = BufferedInputStream(sock.getInputStream())
+                val head = readLine(inp) ?: return
+                var len = 0
+                while (true) {
+                    val l = readLine(inp) ?: break
+                    if (l.isEmpty()) break
+                    if (l.startsWith("content-length:", true)) len = l.substringAfter(':').trim().toIntOrNull() ?: 0
+                }
+                val path = head.split(' ').getOrNull(1) ?: "/"
+                val reply: String = when {
+                    path.startsWith("/hello") -> gson.toJson(mapOf("ok" to true, "name" to myName(), "id" to myId(app)))
+                    path.startsWith("/play") && len in 1..2_000_000 -> {
+                        val buf = ByteArray(len); var off = 0
+                        while (off < len) { val n = inp.read(buf, off, len - off); if (n < 0) break; off += n }
+                        val p = gson.fromJson(String(buf, 0, off, Charsets.UTF_8), Payload::class.java)
+                        if (p == null || p.list.isEmpty()) gson.toJson(mapOf("ok" to false))
+                        else gson.toJson(mapOf("ok" to true, "pending" to receive(app, p)))
+                    }
+                    else -> gson.toJson(mapOf("ok" to false))
+                }
+                val body = reply.toByteArray(Charsets.UTF_8)
+                sock.getOutputStream().apply {
+                    write(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n").toByteArray())
+                    write(body); flush()
+                }
+            } catch (_: Throwable) {}
+        }
+    }
+
+    private fun readLine(i: BufferedInputStream): String? {
+        val b = ByteArrayOutputStream()
+        while (true) {
+            val c = i.read()
+            if (c < 0) return if (b.size() == 0) null else b.toString("UTF-8")
+            if (c == '\n'.code) return b.toString("UTF-8").trimEnd('\r')
+            b.write(c)
+            if (b.size() > 8192) return b.toString("UTF-8")
+        }
+    }
+
+    private fun allowed(app: Context): MutableSet<String> =
+        app.getSharedPreferences("cast", Context.MODE_PRIVATE).getStringSet("ok", emptySet())!!.toMutableSet()
+
+    /** يرجّع true إذا ينتظر موافقة صاحب الشاشة */
+    private fun receive(app: Context, p: Payload): Boolean {
+        val ok = allowed(app).contains(p.from)
+        main.post {
+            val act = App.instance.resumed
+            if (ok) { play(app, act, p); return@post }
+            if (act == null || act.isFinishing) return@post
+            val title = p.list.getOrNull(p.index)?.title ?: ""
+            AlertDialog.Builder(act)
+                .setTitle(R.string.cast_allow_title)
+                .setMessage(act.getString(R.string.cast_allow_msg, p.fromName.ifBlank { "📱" }, title))
+                .setPositiveButton(R.string.cast_allow) { _, _ ->
+                    val set = allowed(app); set += p.from
+                    app.getSharedPreferences("cast", Context.MODE_PRIVATE).edit().putStringSet("ok", set).apply()
+                    play(app, App.instance.resumed ?: act, p)
+                }
+                .setNegativeButton(R.string.cast_deny, null)
+                .show()
+        }
+        return !ok
+    }
+
+    private fun play(app: Context, act: Activity?, p: Payload) {
+        val entries = p.list.map {
+            PlayQueue.Entry(it.title, it.url, key = it.key, seriesKey = it.seriesKey, subQuery = it.subQuery,
+                season = it.season, episode = it.episode, icon = it.icon, archive = it.archive)
+        }
+        if (act is PlayerActivity) act.finish()
+        PlayQueue.set(entries, p.index, p.live)
+        PlayQueue.castStart = if (p.live) -1 else p.pos
+        val i = Intent(app, PlayerActivity::class.java)
+        if (act != null && !act.isFinishing && act !is PlayerActivity) act.startActivity(i)
+        else app.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    // ============ الجوال (المرسِل) ============
+
+    @SuppressLint("MissingPermission")
+    fun discover(ctx: Context, timeoutMs: Long, done: (List<Target>) -> Unit) {
+        val app = ctx.applicationContext
+        val nsd = app.getSystemService(Context.NSD_SERVICE) as NsdManager
+        val me = myId(app)
+        val found = LinkedHashMap<String, Target>()
+        val queue = ArrayDeque<NsdServiceInfo>()
+        var resolving = false
+        var finished = false
+        val lock = try {
+            (app.getSystemService(Context.WIFI_SERVICE) as WifiManager).createMulticastLock("dreamtv-cast").apply { setReferenceCounted(false); acquire() }
+        } catch (_: Throwable) { null }
+
+        fun next() {
+            if (resolving || finished) return
+            val s = queue.removeFirstOrNull() ?: return
+            resolving = true
+            @Suppress("DEPRECATION")
+            nsd.resolveService(s, object : NsdManager.ResolveListener {
+                override fun onResolveFailed(i: NsdServiceInfo, e: Int) { main.post { resolving = false; next() } }
+                override fun onServiceResolved(i: NsdServiceInfo) {
+                    main.post {
+                        resolving = false
+                        val id = try { i.attributes["id"]?.let { String(it) } } catch (_: Throwable) { null } ?: i.serviceName
+                        @Suppress("DEPRECATION") val host = i.host?.hostAddress
+                        if (host != null && id != me) found[id] = Target(i.serviceName, host, i.port, id)
+                        next()
+                    }
+                }
+            })
+        }
+
+        val l = object : NsdManager.DiscoveryListener {
+            override fun onStartDiscoveryFailed(t: String, e: Int) {}
+            override fun onStopDiscoveryFailed(t: String, e: Int) {}
+            override fun onDiscoveryStarted(t: String) {}
+            override fun onDiscoveryStopped(t: String) {}
+            override fun onServiceFound(s: NsdServiceInfo) { main.post { queue.addLast(s); next() } }
+            override fun onServiceLost(s: NsdServiceInfo) {}
+        }
+        try { nsd.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, l) } catch (_: Throwable) {}
+        main.postDelayed({
+            finished = true
+            try { nsd.stopServiceDiscovery(l) } catch (_: Throwable) {}
+            try { lock?.release() } catch (_: Throwable) {}
+            done(found.values.toList())
+        }, timeoutMs)
+    }
+
+    /** يرسل للشاشة في خيط جانبي؛ النتيجة: null = فشل، true = ينتظر الموافقة، false = بدأ التشغيل */
+    fun send(t: Target, p: Payload, done: (Boolean?) -> Unit) {
+        Thread {
+            val r: Boolean? = try {
+                val c = URL("http://${t.host}:${t.port}/play").openConnection() as HttpURLConnection
+                c.connectTimeout = 5000; c.readTimeout = 8000
+                c.requestMethod = "POST"; c.doOutput = true
+                c.setRequestProperty("Content-Type", "application/json")
+                c.outputStream.use { it.write(gson.toJson(p).toByteArray(Charsets.UTF_8)) }
+                val txt = c.inputStream.bufferedReader().use { it.readText() }
+                c.disconnect()
+                @Suppress("UNCHECKED_CAST")
+                val m = gson.fromJson(txt, Map::class.java) as Map<String, Any?>
+                if (m["ok"] == true) (m["pending"] == true) else null
+            } catch (_: Throwable) { null }
+            main.post { done(r) }
+        }.start()
+    }
+
+    /** زر «إرسال للشاشة» في المشغّل */
+    fun pickAndSend(act: PlayerActivity, positionMs: Long, onSent: () -> Unit) {
+        val wait = AlertDialog.Builder(act).setTitle(R.string.cast_title)
+            .setMessage(R.string.cast_searching).setNegativeButton(android.R.string.cancel, null).show()
+        discover(act, 4000) { list ->
+            if (!wait.isShowing || act.isFinishing) return@discover
+            wait.dismiss()
+            if (list.isEmpty()) {
+                AlertDialog.Builder(act).setTitle(R.string.cast_title).setMessage(R.string.cast_none)
+                    .setPositiveButton(android.R.string.ok, null).show()
+                return@discover
+            }
+            AlertDialog.Builder(act).setTitle(R.string.cast_choose)
+                .setItems(list.map { "📺  " + it.name }.toTypedArray()) { _, w -> doSend(act, list[w], positionMs, onSent) }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+    }
+
+    private fun doSend(act: PlayerActivity, t: Target, positionMs: Long, onSent: () -> Unit) {
+        val all = PlayQueue.entries
+        if (all.isEmpty()) return
+        // المباشر: نرسل القنوات حول الحالية عشان يقدر يقلّب بالريموت (بحد أقصى 400)
+        val from = (PlayQueue.index - 200).coerceAtLeast(0)
+        val to = (from + 400).coerceAtMost(all.size)
+        val slice = all.subList(from, to).map {
+            Item(it.title, it.url, it.key, it.icon, it.archive, it.subQuery, it.season, it.episode, it.seriesKey)
+        }
+        val p = Payload(from = myId(act), fromName = myName(), live = PlayQueue.live,
+            pos = positionMs, index = PlayQueue.index - from, list = slice)
+        Toast.makeText(act, act.getString(R.string.cast_sending, t.name), Toast.LENGTH_SHORT).show()
+        send(t, p) { r ->
+            if (act.isFinishing) return@send
+            when (r) {
+                null -> Toast.makeText(act, R.string.cast_failed, Toast.LENGTH_LONG).show()
+                true -> { Toast.makeText(act, act.getString(R.string.cast_pending, t.name), Toast.LENGTH_LONG).show(); onSent() }
+                false -> { Toast.makeText(act, act.getString(R.string.cast_done, t.name), Toast.LENGTH_LONG).show(); onSent() }
+            }
+        }
+    }
+}

@@ -1,3 +1,4 @@
+• New: «📺 Cast» — send the channel or movie from your phone to the app on the TV (same Wi-Fi)
 • Add subscription: your name is now required
 • Multi-view on tablets and phones: one tap selects a channel (sound follows), a second tap opens the list
 • Movies and series: skip forward/back with the remote arrows works on every TV (hold for faster)

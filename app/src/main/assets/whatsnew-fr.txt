@@ -1,3 +1,4 @@
+• Nouveau : «📺 Caster» — envoyez la chaîne ou le film du téléphone vers l'application sur la TV (même Wi-Fi)
 • Ajout d'abonnement : votre nom est maintenant demandé
 • Multi-écran sur tablettes et téléphones : un appui sélectionne la chaîne (le son suit), un second ouvre la liste
 • Films et séries : avance/retour avec les flèches de la télécommande sur tous les téléviseurs (maintenir = plus rapide)

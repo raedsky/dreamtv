@@ -358,4 +358,17 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="customer_name">Tu nombre</string>
     <string name="customer_name_hint">Escribe tu nombre</string>
     <string name="customer_name_required">Escribe tu nombre</string>
+    <string name="cast_button">📺 Enviar</string>
+    <string name="cast_title">Enviar a la TV</string>
+    <string name="cast_searching">Buscando TV con la app abierta en la misma Wi-Fi…</string>
+    <string name="cast_none">No se encontró ninguna TV.\n\nAbre la app en la TV y comprueba que el teléfono y la TV están en la misma Wi-Fi.</string>
+    <string name="cast_choose">Elige la TV</string>
+    <string name="cast_sending">Enviando a %1$s…</string>
+    <string name="cast_failed">No se pudo conectar con la TV. Comprueba que la app está abierta.</string>
+    <string name="cast_pending">Acepta en %1$s para empezar (solo la primera vez)</string>
+    <string name="cast_done">Reproduciendo en %1$s</string>
+    <string name="cast_allow_title">¿Reproducir desde el teléfono?</string>
+    <string name="cast_allow_msg">%1$s quiere reproducir «%2$s» en esta TV.</string>
+    <string name="cast_allow">Permitir</string>
+    <string name="cast_deny">Rechazar</string>
 </resources>

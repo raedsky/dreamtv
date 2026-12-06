@@ -358,4 +358,17 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="customer_name">Adınız</string>
     <string name="customer_name_hint">Adınızı yazın</string>
     <string name="customer_name_required">Lütfen adınızı yazın</string>
+    <string name="cast_button">📺 TV\'ye</string>
+    <string name="cast_title">TV\'ye gönder</string>
+    <string name="cast_searching">Aynı Wi-Fi\'da uygulaması açık TV\'ler aranıyor…</string>
+    <string name="cast_none">TV bulunamadı.\n\nTV\'de uygulamayı açın ve telefon ile TV\'nin aynı Wi-Fi\'da olduğundan emin olun.</string>
+    <string name="cast_choose">TV seçin</string>
+    <string name="cast_sending">%1$s cihazına gönderiliyor…</string>
+    <string name="cast_failed">TV\'ye ulaşılamadı. Uygulamanın açık olduğundan emin olun.</string>
+    <string name="cast_pending">Başlatmak için %1$s üzerinde onaylayın (yalnızca ilk sefer)</string>
+    <string name="cast_done">%1$s üzerinde oynatılıyor</string>
+    <string name="cast_allow_title">Telefondan oynatılsın mı?</string>
+    <string name="cast_allow_msg">%1$s bu TV\'de «%2$s» oynatmak istiyor.</string>
+    <string name="cast_allow">İzin ver</string>
+    <string name="cast_deny">Reddet</string>
 </resources>

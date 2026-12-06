@@ -361,4 +361,17 @@
     <string name="customer_name">الاسم</string>
     <string name="customer_name_hint">اكتب اسمك</string>
     <string name="customer_name_required">اكتب اسمك أولاً</string>
+    <string name="cast_button">📺 للشاشة</string>
+    <string name="cast_title">إرسال للشاشة</string>
+    <string name="cast_searching">جاري البحث عن الشاشات اللي فيها التطبيق مفتوح على نفس الواي فاي…</string>
+    <string name="cast_none">ما لقيت شاشة.\n\nافتح التطبيق على الشاشة، وتأكد إن الجوال والشاشة على نفس الواي فاي.</string>
+    <string name="cast_choose">اختر الشاشة</string>
+    <string name="cast_sending">جاري الإرسال إلى %1$s…</string>
+    <string name="cast_failed">ما قدرت أوصل للشاشة. تأكد إن التطبيق مفتوح عليها.</string>
+    <string name="cast_pending">وافق على %1$s عشان يبدأ التشغيل (أول مرة فقط)</string>
+    <string name="cast_done">يشتغل الحين على %1$s</string>
+    <string name="cast_allow_title">تشغيل من الجوال؟</string>
+    <string name="cast_allow_msg">%1$s يبي يشغّل «%2$s» على هذي الشاشة.</string>
+    <string name="cast_allow">سماح</string>
+    <string name="cast_deny">رفض</string>
 </resources>
