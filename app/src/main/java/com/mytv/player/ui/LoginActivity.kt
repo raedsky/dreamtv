@@ -119,13 +119,21 @@ class LoginActivity : BaseActivity() {
     /** مربع QR بجانب الخانات: العميل يضيف الاشتراك من جواله */
     private fun setupQr() {
         if (!com.mytv.player.PanelConfig.enabled || editingId != null) return
+        // الجوال: الباركود ما له فايدة (ما ينمسح من نفس الجهاز) وكان ياخذ المكان كله ويخفي الخانات
+        val cfg = resources.configuration
+        if (cfg.smallestScreenWidthDp in 1 until 600) return
+        val stacked = cfg.screenWidthDp in 1 until 900
         val card = xtreamFields.parent as? android.view.ViewGroup ?: return
         val holder = card.parent as? android.widget.LinearLayout ?: return
         val idx = holder.indexOfChild(card)
         val lp = card.layoutParams as android.widget.LinearLayout.LayoutParams
         holder.removeView(card)
-        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
-        row.addView(card, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val row = android.widget.LinearLayout(this).apply {
+            orientation = if (stacked) android.widget.LinearLayout.VERTICAL else android.widget.LinearLayout.HORIZONTAL
+        }
+        row.addView(card, if (stacked)
+            android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        else android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val q = QrPair(this) { server, user, pass, name ->
             if (name.isNotBlank()) etName.setText(name)
             Toast.makeText(this, R.string.qr_received, Toast.LENGTH_LONG).show()
@@ -136,7 +144,10 @@ class LoginActivity : BaseActivity() {
         }
         val box = q.view()
         row.addView(box, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-            android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = (20 * resources.displayMetrics.density).toInt() })
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                val m = (20 * resources.displayMetrics.density).toInt()
+                if (stacked) { topMargin = m; gravity = android.view.Gravity.CENTER_HORIZONTAL } else marginStart = m
+            })
         holder.addView(row, idx, android.widget.LinearLayout.LayoutParams(lp.width, lp.height).apply { topMargin = lp.topMargin })
         ThemeUi.apply(box)
         qr = q
