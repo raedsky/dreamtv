@@ -36,6 +36,28 @@ import com.mytv.player.R
 
 /** إنشاء مشغّل موحّد للمعاينة وملء الشاشة. */
 object Players {
+    // ===== تمرير نفس المشغّل من المعاينة لملء الشاشة =====
+    // بدل ما نقفل مشغّل المعاينة ونفتح واحد جديد (بعض الشاشات تعلق وقت تحرير مفكّك الفيديو
+    // وتصير الشاشة سوداء)، نكمل بنفس المشغّل ونغيّر بس مكان العرض.
+    private var handoff: ExoPlayer? = null
+    private var handoffUrl: String? = null
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val dropHandoff = Runnable { handoff?.release(); handoff = null; handoffUrl = null }
+    fun give(p: ExoPlayer, url: String?) {
+        main.removeCallbacks(dropHandoff)
+        handoff?.takeIf { it !== p }?.release()
+        handoff = p; handoffUrl = url
+        main.postDelayed(dropHandoff, 5000)
+    }
+    /** ياخذ المشغّل الممرَّر (إن وُجد) مع رابطه */
+    fun take(): Pair<ExoPlayer, String?>? {
+        main.removeCallbacks(dropHandoff)
+        val p = handoff ?: return null
+        val u = handoffUrl
+        handoff = null; handoffUrl = null
+        return p to u
+    }
+
     @OptIn(UnstableApi::class)
     /** الفيديو بجودة أعلى من قدرة الجهاز (مثلاً 4K على بوكس يدعم 1080 بس) */
     fun videoUnsupported(tracks: androidx.media3.common.Tracks): Boolean {
@@ -330,6 +352,14 @@ class PlayerActivity : BaseActivity() {
     override fun onPause() {
         super.onPause()
         saveProgress()
+        // راجعين للقائمة: نحرّر المشغّل الحين (قبل ما تبدأ المعاينة) عشان ما يشتغل مفكّكين مع بعض
+        if (isFinishing) {
+            com.mytv.player.data.PLog.add("player closed (back)")
+            com.mytv.player.data.PLog.send(this, "closed")
+            if (::tvTitle.isInitialized) { tvTitle.removeCallbacks(noFrameWatch); tvTitle.removeCallbacks(stallWatch) }
+            player?.release()
+            player = null
+        }
     }
 
     override fun onStop() {
@@ -459,11 +489,18 @@ class PlayerActivity : BaseActivity() {
     }
 
     private var useSw = false
+    /** المشغّل جا من المعاينة وهو شغّال على نفس القناة: ما نعيد التحميل */
+    private var reusedUrl: String? = null
 
     @OptIn(UnstableApi::class)
     private fun initPlayer() {
-        val p = Players.create(this, PlayQueue.live, preferSw = useSw)
-        com.mytv.player.data.PLog.add("player created" + if (useSw) " (software decoder first)" else "")
+        val handed = if (PlayQueue.live && !useSw) Players.take() else null
+        if (handed != null && handed.second != PlayQueue.current?.url) { handed.first.release() }
+        val reuse = handed?.takeIf { it.second == PlayQueue.current?.url }?.first
+        reusedUrl = if (reuse != null) PlayQueue.current?.url else null
+        val p = reuse ?: Players.create(this, PlayQueue.live, preferSw = useSw)
+        com.mytv.player.data.PLog.add(if (reuse != null) "reused preview player (no decoder restart)"
+            else "player created" + if (useSw) " (software decoder first)" else "")
         p.addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {
             val L = com.mytv.player.data.PLog
             override fun onVideoDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, name: String, initializedTimestampMs: Long, initializationDurationMs: Long) =
@@ -625,8 +662,12 @@ class PlayerActivity : BaseActivity() {
         playingUrl = e.url
         altUrls = emptyList()
         altIndex = -1
-        p.setMediaItem(Players.mediaItem(e.url))
-        p.prepare()
+        val same = reusedUrl != null && reusedUrl == e.url && p.playbackState != Player.STATE_IDLE
+        reusedUrl = null
+        if (!same) {
+            p.setMediaItem(Players.mediaItem(e.url))
+            p.prepare()
+        }
         p.playWhenReady = true
         showTitle(e.title)
         if (PlayQueue.live) lifecycleScope.launch {

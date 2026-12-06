@@ -582,13 +582,19 @@ class BrowseActivity : BaseActivity() {
                 return
             }
             com.mytv.player.data.PLog.reset()
-            com.mytv.player.data.PLog.add("preview -> full screen: stop preview")
+            // نمرّر نفس مشغّل المعاينة لملء الشاشة (بدون إغلاق وفتح مفكّك فيديو جديد)
+            val pp = previewPlayer
+            if (pp != null && App.instance.prefs.playerMode != com.mytv.player.data.Prefs.PLAYER_EXTERNAL) {
+                pp.removeListener(previewListener)
+                previewView.player = null
+                previewPlayer = null
+                Players.give(pp, item.url)
+                com.mytv.player.data.PLog.add("preview -> full screen: handing over the same player")
+            } else {
+                com.mytv.player.data.PLog.add("preview -> full screen: stop preview")
+            }
             stopPreview()
-            com.mytv.player.data.PLog.add("preview released")
-            // مهلة قصيرة بعد إيقاف المعاينة: بعض الشاشات (Sony وغيرها) ما تحرّر مفكّك الفيديو فوراً
-            // ولو فتحنا ملء الشاشة على طول تطلع الشاشة سوداء
-            val entries = playable.map { entryOf(it) }
-            rvItems.postDelayed({ if (!isFinishing) Playback.play(this, entries, start, live = true) }, 350)
+            Playback.play(this, playable.map { entryOf(it) }, start, live = true)
         } else {
             MovieDetailActivity.open(this, item)
         }
@@ -683,15 +689,7 @@ class BrowseActivity : BaseActivity() {
             previewPlayer = it
             previewView.player = it
             // قناة بجودة أعلى من قدرة الجهاز (4K): نوقف المعاينة ونوضح بدل ما يعلق
-            it.addListener(object : androidx.media3.common.Player.Listener {
-                override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
-                    if (!tracks.isEmpty && Players.videoUnsupported(tracks)) {
-                        it.stop()
-                        previewHint.setText(R.string.quality_unsupported)
-                        previewHint.isVisible = true
-                    }
-                }
-            })
+            it.addListener(previewListener)
             // أثناء المعاينة الشاشة ما تقفل
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
@@ -777,6 +775,16 @@ class BrowseActivity : BaseActivity() {
                 }
                 box.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = pad / 2 })
+            }
+        }
+    }
+
+    private val previewListener = object : androidx.media3.common.Player.Listener {
+        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+            if (!tracks.isEmpty && Players.videoUnsupported(tracks)) {
+                previewPlayer?.stop()
+                previewHint.setText(R.string.quality_unsupported)
+                previewHint.isVisible = true
             }
         }
     }
