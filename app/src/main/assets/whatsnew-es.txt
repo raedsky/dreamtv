@@ -1,3 +1,4 @@
+• En directo: corrección adicional de pantalla negra en algunas TV
 • En directo: corregida la pantalla negra al abrir un canal a pantalla completa en algunas TV
 • Teléfonos: al añadir suscripción se muestran usuario y contraseña (sin QR)
 • Teléfonos: la página de la película ahora se desplaza y los botones se ven completos

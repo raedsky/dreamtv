@@ -581,7 +581,10 @@ class BrowseActivity : BaseActivity() {
                 startPreview(item)
                 return
             }
+            com.mytv.player.data.PLog.reset()
+            com.mytv.player.data.PLog.add("preview -> full screen: stop preview")
             stopPreview()
+            com.mytv.player.data.PLog.add("preview released")
             // مهلة قصيرة بعد إيقاف المعاينة: بعض الشاشات (Sony وغيرها) ما تحرّر مفكّك الفيديو فوراً
             // ولو فتحنا ملء الشاشة على طول تطلع الشاشة سوداء
             val entries = playable.map { entryOf(it) }

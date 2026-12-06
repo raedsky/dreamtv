@@ -1,3 +1,4 @@
+• Canlı: bazı TV'lerde siyah ekran için ek düzeltme
 • Canlı: bazı TV'lerde kanal tam ekran açılırken siyah ekran sorunu düzeltildi
 • Telefonlar: abonelik eklerken kullanıcı adı ve şifre alanları görünüyor (QR yok)
 • Telefonlar: film sayfası artık kayıyor ve oynatma düğmeleri tam görünüyor

@@ -1,3 +1,4 @@
+• Live: extra fix for black screen on some TVs + diagnostic report for support
 • Live: fixed black screen when opening a channel full screen on some TVs
 • Phones: add subscription now shows the username and password fields (no QR)
 • Phones: the movie page now scrolls and the play buttons are fully visible

@@ -44,7 +44,7 @@ object Players {
         return video.none { g -> (0 until g.length).any { g.isTrackSupported(it, false) } }
     }
 
-    fun create(ctx: Context, live: Boolean = true, multi: Boolean = false): ExoPlayer {
+    fun create(ctx: Context, live: Boolean = true, multi: Boolean = false, preferSw: Boolean = false): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
             .setDefaultRequestProperties(mapOf("User-Agent" to App.USER_AGENT))
             .setAllowCrossProtocolRedirects(true)
@@ -80,6 +80,13 @@ object Players {
             .setExtensionRendererMode(if (live) androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
                 else androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
             .setEnableDecoderFallback(true)
+        if (preferSw) {
+            // آخر حل للشاشة السوداء: مفكّك الفيديو البرمجي أولاً بدل مفكّك الشاشة
+            renderers.setMediaCodecSelector { mime, secure, tunneling ->
+                androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT
+                    .getDecoderInfos(mime, secure, tunneling).sortedBy { if (it.softwareOnly) 0 else 1 }
+            }
+        }
         val player = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource).setDrmSessionManagerProvider(drmProvider))
             .setLoadControl(loadControl)
@@ -228,6 +235,8 @@ class PlayerActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.mytv.player.data.PLog.resetIfOlder(8_000)
+        com.mytv.player.data.PLog.add("player screen opened")
         // الشاشة تبقى شغالة طول ما المشغّل مفتوح (ما يقفل الجوال/التابلت أثناء المشاهدة)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (PlayQueue.current == null) { finish(); return }
@@ -325,6 +334,8 @@ class PlayerActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
+        com.mytv.player.data.PLog.add("player closed")
+        com.mytv.player.data.PLog.send(this, "closed")
         com.mytv.player.data.Panel.NowPlaying.clear(this)
         if (::ticker.isInitialized) ticker.stop()
         saveProgress()
@@ -406,8 +417,11 @@ class PlayerActivity : BaseActivity() {
         if (isFinishing || frameSeen || !PlayQueue.live) return@Runnable
         val hasVideo = p.currentTracks.groups.any { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
         val waiting = p.playbackState == Player.STATE_BUFFERING || p.playbackState == Player.STATE_IDLE
+        com.mytv.player.data.PLog.add("NO FRAME after wait (hasVideo=$hasVideo state=${p.playbackState}) restart#${hardRestarts + 1}")
+        com.mytv.player.data.PLog.send(this, "no picture")
         if ((hasVideo || waiting) && hardRestarts < 3) {
             hardRestarts++
+            if (hardRestarts >= 2) useSw = true
             tvTitle.text = getString(R.string.reconnecting); tvTitle.isVisible = true
             player?.release(); player = null
             playerView.player = null
@@ -444,8 +458,38 @@ class PlayerActivity : BaseActivity() {
         }, delay)
     }
 
+    private var useSw = false
+
+    @OptIn(UnstableApi::class)
     private fun initPlayer() {
-        val p = Players.create(this, PlayQueue.live)
+        val p = Players.create(this, PlayQueue.live, preferSw = useSw)
+        com.mytv.player.data.PLog.add("player created" + if (useSw) " (software decoder first)" else "")
+        p.addAnalyticsListener(object : androidx.media3.exoplayer.analytics.AnalyticsListener {
+            val L = com.mytv.player.data.PLog
+            override fun onVideoDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, name: String, initializedTimestampMs: Long, initializationDurationMs: Long) =
+                L.add("video decoder: $name (${initializationDurationMs}ms)")
+            override fun onAudioDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, name: String, initializedTimestampMs: Long, initializationDurationMs: Long) =
+                L.add("audio decoder: $name")
+            override fun onVideoInputFormatChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, f: androidx.media3.common.Format, r: androidx.media3.exoplayer.DecoderReuseEvaluation?) =
+                L.add("video format: ${f.sampleMimeType} ${f.codecs ?: ""} ${f.width}x${f.height} ${if (f.frameRate > 0) f.frameRate.toInt().toString() + "fps" else ""}")
+            override fun onRenderedFirstFrame(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) =
+                L.add("FIRST FRAME shown")
+            override fun onDroppedVideoFrames(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
+                if (droppedFrames >= 10) L.add("dropped $droppedFrames frames")
+            }
+            override fun onVideoCodecError(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, e: Exception) =
+                L.add("VIDEO CODEC ERROR: ${e.javaClass.simpleName}: ${e.message}")
+            override fun onPlaybackStateChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, state: Int) =
+                L.add("state " + when (state) { 1 -> "IDLE"; 2 -> "BUFFERING"; 3 -> "READY"; 4 -> "ENDED"; else -> "$state" })
+            override fun onPlayerError(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, error: PlaybackException) {
+                var c: Throwable? = error.cause; val sb = StringBuilder("ERROR ${error.errorCodeName}: ${error.message}")
+                var n = 0
+                while (c != null && n < 4) { sb.append(" <- ${c.javaClass.simpleName}: ${c.message}"); c = c.cause; n++ }
+                L.add(sb.toString())
+            }
+            override fun onVideoSizeChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, v: androidx.media3.common.VideoSize) =
+                L.add("video size ${v.width}x${v.height}")
+        })
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
                 if (PlayQueue.live) {
@@ -575,7 +619,8 @@ class PlayerActivity : BaseActivity() {
         tvTitle.removeCallbacks(stallWatch)
         frameSeen = false
         tvTitle.removeCallbacks(noFrameWatch)
-        if (PlayQueue.live) tvTitle.postDelayed(noFrameWatch, 12_000)
+        if (PlayQueue.live) tvTitle.postDelayed(noFrameWatch, 9_000)
+        com.mytv.player.data.PLog.add("play: ${e.title} · ${com.mytv.player.data.PLog.safeUrl(e.url)}")
         pendingSeek = -1
         playingUrl = e.url
         altUrls = emptyList()
@@ -608,6 +653,7 @@ class PlayerActivity : BaseActivity() {
         val size = PlayQueue.entries.size
         if (size <= 1) return
         hardRestarts = 0
+        useSw = false
         saveProgress()
         if (PlayQueue.live) {
             PlayQueue.index = (PlayQueue.index + delta + size) % size   // القنوات تدور
