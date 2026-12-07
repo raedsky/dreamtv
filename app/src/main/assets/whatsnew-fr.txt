@@ -1,3 +1,4 @@
+• Direct : le plein écran affiche l'image entière
 • Correction de « l'application ne répond pas » en direct sur les TV lentes
 • Diagnostic automatique des blocages
 • Direct : le plein écran continue le lecteur d'aperçu (plus rapide, corrige les blocages)

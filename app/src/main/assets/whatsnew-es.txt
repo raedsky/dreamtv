@@ -1,3 +1,4 @@
+• En directo: la pantalla completa muestra la imagen entera
 • Corregido «la app no responde» en directo en TV lentas con listas grandes
 • Diagnóstico automático de bloqueos
 • En directo: la pantalla completa continúa el reproductor de vista previa (más rápido, corrige bloqueos)

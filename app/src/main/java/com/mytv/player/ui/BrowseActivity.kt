@@ -581,19 +581,12 @@ class BrowseActivity : BaseActivity() {
                 startPreview(item)
                 return
             }
-            // نمرّر نفس مشغّل المعاينة لملء الشاشة (بدون إغلاق وفتح مفكّك فيديو جديد)
-            val pp = previewPlayer
-            if (pp != null && App.instance.prefs.playerMode != com.mytv.player.data.Prefs.PLAYER_EXTERNAL) {
-                pp.removeListener(previewListener)
-                previewView.player = null
-                previewPlayer = null
-                Players.give(pp, item.url)
-                com.mytv.player.data.PLog.add("preview -> full screen: handing over the same player")
-            } else {
-                com.mytv.player.data.PLog.add("preview -> full screen: stop preview")
-            }
+            // ملاحظة: جرّبنا نمرّر نفس مشغّل المعاينة لملء الشاشة، بس بعض الشاشات تعرض الفيديو صغير
+            // في الزاوية (ما تكبّر الصورة لما يتغير مكان العرض). فرجعنا: نقفل المعاينة ونفتح مشغّل جديد.
+            com.mytv.player.data.PLog.add("preview -> full screen: stop preview")
             stopPreview()
-            Playback.play(this, playable.map { entryOf(it) }, start, live = true)
+            val entries = playable.map { entryOf(it) }
+            rvItems.postDelayed({ if (!isFinishing) Playback.play(this, entries, start, live = true) }, 300)
         } else {
             MovieDetailActivity.open(this, item)
         }
