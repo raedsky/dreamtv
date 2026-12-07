@@ -114,7 +114,8 @@ class Repository(private val prefs: Prefs) {
     /** المحتوى + قنوات DRM من اللوحة (في المباشر فقط، وما تنحفظ على الجهاز) */
     suspend fun load(type: ContentType, force: Boolean = false): Content {
         val c = loadRaw(type, force)
-        return if (type == ContentType.LIVE) Drm.merge(c) else c
+        // دمج قنوات DRM ينسخ القائمة كاملة: نسويه خارج الخيط الرئيسي (كان يعلّق الشاشات الضعيفة)
+        return if (type == ContentType.LIVE) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Drm.merge(c) } else c
     }
 
     private suspend fun loadRaw(type: ContentType, force: Boolean = false): Content = withContext(Dispatchers.IO) {

@@ -671,6 +671,9 @@ class PlayerActivity : BaseActivity() {
         p.playWhenReady = true
         showTitle(e.title)
         if (PlayQueue.live) lifecycleScope.launch {
+            // نأجّلها شوي عشان ما تزاحم بداية تشغيل القناة على الأجهزة الضعيفة
+            kotlinx.coroutines.delay(4000)
+            if (PlayQueue.current != e) return@launch
             val alts = com.mytv.player.data.Backup.alternates(e)
             if (PlayQueue.current == e) altUrls = alts
         }

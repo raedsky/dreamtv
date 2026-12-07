@@ -1,3 +1,4 @@
+• Correction de « l'application ne répond pas » en direct sur les TV lentes
 • Diagnostic automatique des blocages
 • Direct : le plein écran continue le lecteur d'aperçu (plus rapide, corrige les blocages)
 • Direct : correctif supplémentaire pour l'écran noir sur certaines TV

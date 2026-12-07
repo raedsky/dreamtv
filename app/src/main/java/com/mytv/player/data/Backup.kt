@@ -10,24 +10,48 @@ import com.mytv.player.ui.PlayQueue
 object Backup {
     private val tags = Regex("\\b(4k|uhd|fhd|hd|sd|hq|lq|hevc|h265|h\\.265|h264|backup|bkp|bk|vip|multi|raw|50fps|60fps|1080p?|720p?|480p?|alt|\\d{1,2}fps)\\b")
 
+    private val reSymbols = Regex("[ᴴᴰᶠᵁˢ◉●★☆⭐|]+")
+    private val reBrackets = Regex("[\\(\\[\\{][^\\)\\]\\}]*[\\)\\]\\}]")
+    private val reNonWord = Regex("[^\\p{L}\\p{N}]")
+    private val reUhd = Regex("4k|uhd|2160", RegexOption.IGNORE_CASE)
+
     /** الاسم بدون الجودة والرموز. البادئة (AR: / FR:) تبقى عشان ما نخلط بين دولتين */
     fun norm(name: String): String {
         var s = name.lowercase()
-        s = s.replace(Regex("[ᴴᴰᶠᵁˢ◉●★☆⭐|]+"), " ")
-        s = s.replace(Regex("[\\(\\[\\{][^\\)\\]\\}]*[\\)\\]\\}]"), " ")
+        s = s.replace(reSymbols, " ")
+        s = s.replace(reBrackets, " ")
         s = s.replace(tags, " ")
-        return s.replace(Regex("[^\\p{L}\\p{N}]"), "")
+        return s.replace(reNonWord, "")
     }
 
-    suspend fun alternates(e: PlayQueue.Entry): List<String> {
-        val c = runCatching { App.instance.repo.load(ContentType.LIVE) }.getOrNull() ?: return emptyList()
+    // فهرس جاهز: الاسم المنظّف ← روابط القنوات (ينبني مرة وحدة لكل قائمة، بالخلفية)
+    @Volatile private var indexFor: Any? = null
+    @Volatile private var index: Map<String, List<Pair<String, String>>> = emptyMap()
+
+    /**
+     * كان يشتغل على الخيط الرئيسي ويمر على كل القنوات (عشرات الآلاف) مع كل فتح قناة،
+     * فيعلّق الشاشات الضعيفة ويطلع «التطبيق لا يستجيب». الحين بالخلفية ومع فهرس.
+     */
+    suspend fun alternates(e: PlayQueue.Entry): List<String> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+        val c = runCatching { App.instance.repo.load(ContentType.LIVE) }.getOrNull() ?: return@withContext emptyList()
         val n = norm(e.title)
-        if (n.length < 2) return emptyList()
-        val uhd = Regex("4k|uhd|2160", RegexOption.IGNORE_CASE)
+        if (n.length < 2) return@withContext emptyList()
+        val idx = synchronized(this@Backup) {
+            val key = "${c.items.size}|${c.items.firstOrNull()?.url}|${c.items.lastOrNull()?.url}"
+            if (indexFor != key) {
+                val m = HashMap<String, MutableList<Pair<String, String>>>()
+                for (it in c.items) {
+                    val u = it.url ?: continue
+                    m.getOrPut(norm(it.name)) { ArrayList(2) } += it.name to u
+                }
+                index = m; indexFor = key
+            }
+            index
+        }
         // النسخ العادية (HD/FHD) أولاً، و 4K آخر شي (كثير من البوكسات ما تشغّلها)
-        return c.items.asSequence()
-            .filter { it.url != null && it.url != e.url && norm(it.name) == n }
-            .sortedBy { if (uhd.containsMatchIn(it.name)) 1 else 0 }
-            .map { it.url!! }.distinct().take(6).toList()
+        (idx[n] ?: emptyList()).asSequence()
+            .filter { it.second != e.url }
+            .sortedBy { if (reUhd.containsMatchIn(it.first)) 1 else 0 }
+            .map { it.second }.distinct().take(6).toList()
     }
 }

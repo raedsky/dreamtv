@@ -1,3 +1,4 @@
+• Yavaş TV'lerde canlı yayında "uygulama yanıt vermiyor" sorunu düzeltildi
 • Donma için otomatik teşhis
 • Canlı: tam ekran önizleme oynatıcısıyla devam ediyor (daha hızlı, donma düzeltildi)
 • Canlı: bazı TV'lerde siyah ekran için ek düzeltme
