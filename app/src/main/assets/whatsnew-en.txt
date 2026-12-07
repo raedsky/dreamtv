@@ -1,3 +1,4 @@
+• Live: no more automatic link/quality switching — channels stay on their own link
 • Series: ⬇ button on every episode to download it on its own; season download skips downloaded episodes
 • Live: full screen shows the full picture on all TVs
 • Fixed "app not responding" / live freezing on slower TVs with big channel lists

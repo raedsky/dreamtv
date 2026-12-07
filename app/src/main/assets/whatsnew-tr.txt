@@ -1,3 +1,4 @@
+• Canlı: otomatik bağlantı/kalite değişimi kapatıldı
 • Diziler: her bölümde tek başına indirmek için ⬇ düğmesi
 • Canlı: tam ekran görüntüyü tam gösteriyor
 • Yavaş TV'lerde canlı yayında "uygulama yanıt vermiyor" sorunu düzeltildi

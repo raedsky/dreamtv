@@ -211,7 +211,10 @@ object PlayQueue {
 @OptIn(UnstableApi::class)
 class PlayerActivity : BaseActivity() {
 
+
     companion object {
+        /** موقوف بطلب صاحب التطبيق: لا تبديل روابط احتياطية ولا تبديل جودة ولا إعادة إنشاء المشغّل تلقائياً */
+        const val AUTO_SWITCH = false
         fun start(ctx: Context) = ctx.startActivity(Intent(ctx, PlayerActivity::class.java))
     }
 
@@ -449,7 +452,7 @@ class PlayerActivity : BaseActivity() {
         val waiting = p.playbackState == Player.STATE_BUFFERING || p.playbackState == Player.STATE_IDLE
         com.mytv.player.data.PLog.add("NO FRAME after wait (hasVideo=$hasVideo state=${p.playbackState}) restart#${hardRestarts + 1}")
         com.mytv.player.data.PLog.send(this, "no picture")
-        if ((hasVideo || waiting) && hardRestarts < 3) {
+        if (AUTO_SWITCH && (hasVideo || waiting) && hardRestarts < 3) {
             hardRestarts++
             if (hardRestarts >= 2) useSw = true
             tvTitle.text = getString(R.string.reconnecting); tvTitle.isVisible = true
@@ -475,7 +478,7 @@ class PlayerActivity : BaseActivity() {
                 p.seekToDefaultPosition(); p.prepare()
             } else {
                 // بعد 3 محاولات فاشلة: نحوّل لرابط بديل لنفس القناة (إن وُجد)
-                if (retries >= 3 && altIndex + 1 < altUrls.size) {
+                if (AUTO_SWITCH && retries >= 3 && altIndex + 1 < altUrls.size) {
                     altIndex++
                     playingUrl = altUrls[altIndex]
                     retries = 0
@@ -555,7 +558,7 @@ class PlayerActivity : BaseActivity() {
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
                 // قناة 4K على جهاز ما يدعمها: نحوّل لنسخة ثانية من نفس القناة (HD) بدل التعليق
-                if (PlayQueue.live && !tracks.isEmpty && Players.videoUnsupported(tracks)) {
+                if (AUTO_SWITCH && PlayQueue.live && !tracks.isEmpty && Players.videoUnsupported(tracks)) {
                     val e = PlayQueue.current
                     if (e != null && unsupportedUrl != playingUrl) {
                         unsupportedUrl = playingUrl
@@ -670,7 +673,7 @@ class PlayerActivity : BaseActivity() {
         }
         p.playWhenReady = true
         showTitle(e.title)
-        if (PlayQueue.live) lifecycleScope.launch {
+        if (AUTO_SWITCH && PlayQueue.live) lifecycleScope.launch {
             // نأجّلها شوي عشان ما تزاحم بداية تشغيل القناة على الأجهزة الضعيفة
             kotlinx.coroutines.delay(4000)
             if (PlayQueue.current != e) return@launch
