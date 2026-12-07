@@ -1,3 +1,4 @@
+• Partidos: nombres y estado en el idioma de la app; marcadores en vivo cada 30 s
 • En directo: sin cambio automático de enlace o calidad
 • Series: botón ⬇ en cada episodio para descargarlo por separado
 • En directo: la pantalla completa muestra la imagen entera

@@ -49,7 +49,9 @@ class SportsActivity : BaseActivity() {
         val home_logo: String? = null, val away_logo: String? = null,
         val home_score: String? = null, val away_score: String? = null,
         val state: String = "pre", val detail: String? = null, val channel: String? = null,
-        val channel_label: String? = null
+        val channel_label: String? = null,
+        /** الأسماء الأصلية (الإنجليزية) — «فرقي» المحفوظة قبل الترجمة تبقى تتعرّف */
+        val home_en: String? = null, val away_en: String? = null
     )
     private data class Resp(val ok: Boolean = false, val matches: List<Match>? = null)
 
@@ -119,7 +121,8 @@ class SportsActivity : BaseActivity() {
         lifecycleScope.launch {
             while (isActive) {
                 load()
-                delay(60_000)
+                // فيه مباراة شغالة؟ نحدّث النتيجة كل 30 ثانية، وإلا كل دقيقة
+                delay(if (com.mytv.player.data.Scores.matches.any { it.state == "in" }) 30_000 else 60_000)
             }
         }
     }

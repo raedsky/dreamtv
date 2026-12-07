@@ -44,7 +44,8 @@ object Scores {
 
     fun isMyTeam(name: String) = norm(name).let { n -> n.isNotEmpty() && myTeams().any { norm(it) == n } }
 
-    fun isMine(m: Match) = isMyTeam(m.home) || isMyTeam(m.away)
+    fun isMine(m: Match) = isMyTeam(m.home) || isMyTeam(m.away) ||
+        (m.home_en?.let { isMyTeam(it) } ?: false) || (m.away_en?.let { isMyTeam(it) } ?: false)
 
     fun toggleTeam(name: String): Boolean {
         val cur = myTeams().toMutableSet()
