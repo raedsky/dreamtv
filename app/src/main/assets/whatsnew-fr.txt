@@ -1,3 +1,4 @@
+• Matchs : le nom de l'équipe à côté de son logo
 • Matchs : noms et statut dans la langue de l'app ; scores en direct toutes les 30 s
 • Direct : plus de changement automatique de lien ou de qualité
 • Séries : bouton ⬇ sur chaque épisode pour le télécharger seul

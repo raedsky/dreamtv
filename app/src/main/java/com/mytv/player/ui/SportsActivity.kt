@@ -367,8 +367,10 @@ class SportsActivity : BaseActivity() {
             for (n in listOf(homeName, awayName)) n.apply {
                 setTextColor(Color.WHITE); textSize = 16f; maxLines = 1; ellipsize = TextUtils.TruncateAt.END
             }
-            homeName.gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            awayName.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            // اسم الفريق لاصق في شعاره (يمين/يسار ثابت، حتى لو الاسم عربي)
+            homeName.gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+            awayName.gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+            for (n in listOf(homeName, awayName)) { n.textAlignment = View.TEXT_ALIGNMENT_GRAVITY; n.textDirection = View.TEXT_DIRECTION_LOCALE }
             score.apply { setTextColor(Color.WHITE); textSize = 18f; setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER; minWidth = px(84) }
             info.apply { textSize = 13f; maxLines = 2; gravity = Gravity.END or Gravity.CENTER_VERTICAL; textDirection = View.TEXT_DIRECTION_RTL }
             val logo = px(30)
