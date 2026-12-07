@@ -23,6 +23,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        runCatching { com.mytv.player.data.PLog.init(this) }
         tampered = com.mytv.player.data.Integrity.tampered(this)
         prefs = Prefs(this)
         repo = Repository(prefs)

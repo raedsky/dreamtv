@@ -581,7 +581,6 @@ class BrowseActivity : BaseActivity() {
                 startPreview(item)
                 return
             }
-            com.mytv.player.data.PLog.reset()
             // نمرّر نفس مشغّل المعاينة لملء الشاشة (بدون إغلاق وفتح مفكّك فيديو جديد)
             val pp = previewPlayer
             if (pp != null && App.instance.prefs.playerMode != com.mytv.player.data.Prefs.PLAYER_EXTERNAL) {
@@ -684,6 +683,8 @@ class BrowseActivity : BaseActivity() {
         com.mytv.player.data.Panel.NowPlaying.set(item.name, "live", this)
         com.mytv.player.data.Panel.ping(this)
         val url = item.url ?: return
+        com.mytv.player.data.PLog.resetIfOlder(10 * 60_000)
+        com.mytv.player.data.PLog.add("preview: ${item.name}")
         previewItem = item
         val p = previewPlayer ?: Players.create(this).also {
             previewPlayer = it

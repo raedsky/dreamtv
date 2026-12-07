@@ -1,3 +1,4 @@
+• Diagnóstico automático de bloqueos
 • En directo: la pantalla completa continúa el reproductor de vista previa (más rápido, corrige bloqueos)
 • En directo: corrección adicional de pantalla negra en algunas TV
 • En directo: corregida la pantalla negra al abrir un canal a pantalla completa en algunas TV

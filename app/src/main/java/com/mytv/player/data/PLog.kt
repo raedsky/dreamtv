@@ -21,7 +21,74 @@ object PLog {
     @Volatile private var dirty = false
 
     @Synchronized
-    fun reset() { lines.clear(); t0 = SystemClock.elapsedRealtime(); dirty = false }
+    fun reset() { lines.clear(); t0 = SystemClock.elapsedRealtime(); dirty = false; persist() }
+
+    // ===== حفظ السجل في ملف: لو التطبيق علّق أو انقفل غصب، نرسله أول ما يفتح المرة الجاية =====
+    private var file: java.io.File? = null
+    @Volatile private var hdr: String? = null
+    @Volatile private var lastPersist = 0L
+
+    fun init(ctx: Context) {
+        val f = java.io.File(ctx.filesDir, "plog.txt"); file = f
+        val pending = java.io.File(ctx.filesDir, "plog.pending")
+        val old = if (pending.exists() && f.exists()) runCatching { f.readText() }.getOrDefault("") else ""
+        pending.delete()
+        runCatching { f.delete() }
+        val app = ctx.applicationContext
+        Thread {
+            hdr = runCatching { header(app) }.getOrNull()
+            if (old.isNotBlank() && PanelConfig.enabled) {
+                try { Thread.sleep(8000) } catch (_: InterruptedException) {}
+                sendRaw(app, "previous session ended unexpectedly (freeze/crash/killed)\n" + (hdr ?: "") + "\n" + old)
+            }
+        }.start()
+        installWatchdog(ctx)
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching {
+                add("CRASH in ${t.name}: ${android.util.Log.getStackTraceString(e).take(3000)}")
+                persist(force = true)
+            }
+            prev?.uncaughtException(t, e)
+        }
+    }
+
+    /** نكتب السجل للملف (مو أكثر من مرة كل ثانية إلا لو force) */
+    @Synchronized
+    private fun persist(force: Boolean = false) {
+        val f = file ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (!force && now - lastPersist < 1000) return
+        lastPersist = now
+        runCatching {
+            f.writeText(lines.joinToString("\n"))
+            java.io.File(f.parentFile, "plog.pending").apply { if (lines.isEmpty()) delete() else if (!exists()) createNewFile() }
+        }
+    }
+
+    /** مراقب تعليق الواجهة: لو الخيط الرئيسي ما رد 5 ثواني نسجّل وين واقف بالضبط ونرسله */
+    private fun installWatchdog(ctx: Context) {
+        val app = ctx.applicationContext
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        Thread({
+            var reported = false
+            while (true) {
+                val tick = java.util.concurrent.atomic.AtomicBoolean(false)
+                main.post { tick.set(true) }
+                try { Thread.sleep(5000) } catch (_: InterruptedException) { return@Thread }
+                if (!tick.get()) {
+                    if (!reported) {
+                        reported = true
+                        val st = android.os.Looper.getMainLooper().thread.stackTrace
+                            .take(25).joinToString("\n      at ") { it.toString() }
+                        add("UI FROZEN >5s. main thread at:\n      at $st")
+                        persist(force = true)
+                        send(app, "ui frozen")
+                    }
+                } else reported = false
+            }
+        }, "ui-watchdog").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+    }
 
     /** يبدأ سجل جديد إلا إذا بدأ واحد قبل لحظات (من شاشة المباشر قبل ملء الشاشة) */
     @Synchronized
@@ -31,8 +98,9 @@ object PLog {
     fun add(s: String) {
         val t = (SystemClock.elapsedRealtime() - t0) / 100 / 10.0
         lines.addLast(String.format(java.util.Locale.US, "%7.1fs  %s", t, s.take(400)))
-        while (lines.size > 120) lines.removeFirst()
+        while (lines.size > 150) lines.removeFirst()
         dirty = true
+        persist()
     }
 
     private fun header(ctx: Context): String {
@@ -50,7 +118,12 @@ object PLog {
     /** يرسل السجل للوحة (بالخلفية) */
     fun send(ctx: Context, reason: String) {
         if (!PanelConfig.enabled || !dirty) return
-        val text = synchronized(this) { dirty = false; "reason: $reason\n" + header(ctx) + "\n" + lines.joinToString("\n") }
+        val text = synchronized(this) { dirty = false; "reason: $reason\n" + (hdr ?: "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}") + "\n" + lines.joinToString("\n") }
+        sendRaw(ctx, text)
+    }
+
+    private fun sendRaw(ctx: Context, text0: String) {
+        val text = if (text0.startsWith("reason:")) text0 else "reason: $text0"
         val url = Panel.authUrl(ctx, "plog")
         val body = Gson().toJson(mapOf("log" to text)).toRequestBody("application/json".toMediaType())
         runCatching {

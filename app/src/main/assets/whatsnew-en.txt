@@ -1,3 +1,4 @@
+• Automatic freeze diagnostics sent to support
 • Live: full screen now continues the preview player (faster, fixes freezing/black screen on some TVs)
 • Live: extra fix for black screen on some TVs + diagnostic report for support
 • Live: fixed black screen when opening a channel full screen on some TVs
