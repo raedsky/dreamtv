@@ -1,3 +1,4 @@
+• Series: botón ⬇ en cada episodio para descargarlo por separado
 • En directo: la pantalla completa muestra la imagen entera
 • Corregido «la app no responde» en directo en TV lentas con listas grandes
 • Diagnóstico automático de bloqueos

@@ -236,6 +236,8 @@ class ItemAdapter(
 class EpisodeAdapter(
     private val fallbackImage: () -> String? = { null },
     private val onLongClick: ((Int) -> Unit)? = null,
+    /** زر ⬇ في كل حلقة: تنزيل الحلقة لوحدها مباشرة */
+    private val onDownload: ((Int) -> Unit)? = null,
     private val onClick: (Int) -> Unit
 ) : RecyclerView.Adapter<EpisodeAdapter.VH>() {
 
@@ -251,6 +253,7 @@ class EpisodeAdapter(
         val watch: android.widget.ProgressBar = v.findViewById(R.id.pbWatch)
         val done: TextView = v.findViewById(R.id.tvWatched)
         val resume: TextView = v.findViewById(R.id.tvResume)
+        val dl: TextView = v.findViewById(R.id.btnDl)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
@@ -290,9 +293,15 @@ class EpisodeAdapter(
             h.itemView.setOnLongClickListener { val p = h.bindingAdapterPosition; if (p != RecyclerView.NO_POSITION) cb(p); true }
             h.itemView.onMenuKey { val p = h.bindingAdapterPosition; if (p != RecyclerView.NO_POSITION) cb(p) }
         }
-        // علامة الحلقة المنزّلة
-        if (com.mytv.player.data.Downloads.find(ctx, com.mytv.player.data.WatchStore.episodeKey(e)) != null) {
-            h.sub.text = "⬇ " + h.sub.text
+        // علامة الحلقة المنزّلة + زر التنزيل المباشر
+        val downloaded = com.mytv.player.data.Downloads.find(ctx, com.mytv.player.data.WatchStore.episodeKey(e)) != null
+        if (downloaded) h.sub.text = "⬇ " + h.sub.text
+        h.dl.isVisible = onDownload != null && com.mytv.player.data.Downloads.enabled
+        h.dl.text = if (downloaded) "✓" else "⬇"
+        h.dl.contentDescription = ctx.getString(if (downloaded) R.string.downloads else R.string.dl_episode)
+        h.dl.setOnClickListener {
+            val p = h.bindingAdapterPosition
+            if (p != RecyclerView.NO_POSITION) onDownload?.invoke(p)
         }
     }
 

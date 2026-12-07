@@ -61,4 +61,14 @@
             android:maxLines="2" android:ellipsize="end"
             android:textColor="@color/text_secondary" android:textSize="12sp" />
     </LinearLayout>
+    <!-- زر تنزيل الحلقة مباشرة -->
+    <TextView
+        android:id="@+id/btnDl"
+        android:layout_width="52dp" android:layout_height="52dp"
+        android:layout_marginStart="10dp"
+        android:background="@drawable/bg_round_btn"
+        android:focusable="true" android:clickable="true"
+        android:gravity="center" android:text="⬇"
+        android:textColor="@android:color/white" android:textSize="22sp"
+        android:visibility="gone" />
 </LinearLayout>

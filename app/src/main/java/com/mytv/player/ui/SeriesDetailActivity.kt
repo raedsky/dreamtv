@@ -82,7 +82,14 @@ class SeriesDetailActivity : BaseActivity() {
         val tvEmpty = findViewById<TextView>(R.id.tvEmpty)
         seasonBar = findViewById(R.id.seasonBar)
         rv = findViewById(R.id.rvEpisodes)
-        adapter = EpisodeAdapter({ item.icon }, { index -> episodeMenu(adapter.episodes[index], index) }) { index ->
+        adapter = EpisodeAdapter({ item.icon }, { index -> episodeMenu(adapter.episodes[index], index) },
+            onDownload = { index ->
+                val ep = adapter.episodes[index]
+                // منزّلة؟ نفتح التنزيلات. غير كذا تبدأ تنزيل الحلقة لوحدها على طول
+                if (com.mytv.player.data.Downloads.find(this, com.mytv.player.data.WatchStore.episodeKey(ep)) != null)
+                    startActivity(android.content.Intent(this, DownloadsActivity::class.java))
+                else downloadEpisode(ep)
+            }) { index ->
             // نشغّل ضمن حلقات الموسم الحالي (⏮ ⏭ تنقل بين الحلقات)
             playEpisodes(adapter.episodes, index)
         }
@@ -156,8 +163,11 @@ class SeriesDetailActivity : BaseActivity() {
     }
 
     private fun downloadSeason() {
-        val eps = adapter.episodes
-        if (eps.isEmpty()) return
+        // الحلقات المنزّلة من قبل ما نعيد تنزيلها
+        val eps = adapter.episodes.filter {
+            com.mytv.player.data.Downloads.find(this, com.mytv.player.data.WatchStore.episodeKey(it)) == null
+        }
+        if (eps.isEmpty()) { android.widget.Toast.makeText(this, R.string.downloads, android.widget.Toast.LENGTH_SHORT).show(); return }
         android.app.AlertDialog.Builder(this)
             .setMessage(getString(R.string.dl_season_confirm, eps.size))
             .setPositiveButton(R.string.dl_season) { _, _ -> eps.forEach { downloadEpisode(it) } }

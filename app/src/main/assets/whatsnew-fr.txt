@@ -1,3 +1,4 @@
+• Séries : bouton ⬇ sur chaque épisode pour le télécharger seul
 • Direct : le plein écran affiche l'image entière
 • Correction de « l'application ne répond pas » en direct sur les TV lentes
 • Diagnostic automatique des blocages
