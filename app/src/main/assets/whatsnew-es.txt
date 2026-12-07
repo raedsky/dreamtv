@@ -1,3 +1,4 @@
+• Los controles se ocultan antes (3 s); elige el tiempo en Ajustes
 • Partidos: el nombre del equipo junto a su escudo
 • Partidos: nombres y estado en el idioma de la app; marcadores en vivo cada 30 s
 • En directo: sin cambio automático de enlace o calidad

@@ -371,4 +371,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="cast_allow_msg">%1$s quiere reproducir «%2$s» en esta TV.</string>
     <string name="cast_allow">Permitir</string>
     <string name="cast_deny">Rechazar</string>
+    <string name="controls_time">Ocultar controles tras</string>
+    <string name="n_seconds">%1$d segundos</string>
 </resources>

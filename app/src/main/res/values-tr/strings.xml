@@ -371,4 +371,6 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="cast_allow_msg">%1$s bu TV\'de «%2$s» oynatmak istiyor.</string>
     <string name="cast_allow">İzin ver</string>
     <string name="cast_deny">Reddet</string>
+    <string name="controls_time">Kontroller gizlenme süresi</string>
+    <string name="n_seconds">%1$d saniye</string>
 </resources>

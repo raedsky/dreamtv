@@ -107,6 +107,13 @@ class SettingsActivity : BaseActivity() {
                 p.autoplayLast = !p.autoplayLast
                 refresh()
             },
+            Option(R.drawable.ic_clock, getString(R.string.controls_time), { getString(R.string.n_seconds, p.controlsSec) }) {
+                val opts = intArrayOf(2, 3, 5, 8)
+                android.app.AlertDialog.Builder(this).setTitle(R.string.controls_time)
+                    .setSingleChoiceItems(opts.map { getString(R.string.n_seconds, it) }.toTypedArray(), opts.indexOf(p.controlsSec)) { d, w ->
+                        p.controlsSec = opts[w]; d.dismiss(); refresh()
+                    }.show()
+            },
             Option(R.drawable.ic_hd, getString(R.string.sd_only_title), { getString(if (p.sdOnly) R.string.on else R.string.off) }) {
                 p.sdOnly = !p.sdOnly
                 refresh()

@@ -267,6 +267,7 @@ class PlayerActivity : BaseActivity() {
         if (PlayQueue.current == null) { finish(); return }
         setContentView(R.layout.activity_player)
         playerView = findViewById(R.id.playerView)
+        playerView.controllerShowTimeoutMs = App.instance.prefs.controlsSec * 1000
         tvTitle = findViewById(R.id.tvTitle)
         tvTime = findViewById(R.id.tvTime)
         // شريط التقدم في المشغّل بلون مختلف عن الثيم
@@ -802,6 +803,14 @@ class PlayerActivity : BaseActivity() {
             if (PlayQueue.entries.size > 1) { labels += "▦  " + getString(R.string.multiview); actions += { openMultiView() } }
         }
         labels += "📺  " + getString(R.string.cast_title); actions += { castToTv() }
+        val pr = App.instance.prefs
+        labels += "⏱  " + getString(R.string.controls_time) + ": " + getString(R.string.n_seconds, pr.controlsSec)
+        actions += {
+            val opts = intArrayOf(2, 3, 5, 8)
+            pr.controlsSec = opts[(opts.indexOf(pr.controlsSec) + 1).mod(opts.size)]
+            playerView.controllerShowTimeoutMs = pr.controlsSec * 1000
+            Toast.makeText(this, getString(R.string.controls_time) + ": " + getString(R.string.n_seconds, pr.controlsSec), Toast.LENGTH_SHORT).show()
+        }
         val S = com.mytv.player.data.Scores
         labels += (if (S.ticker) "⚽  " + getString(R.string.ticker_hide) else "⚽  " + getString(R.string.ticker_show))
         actions += { S.ticker = !S.ticker; ticker.setSuppressed(controllerVisible) }

@@ -371,4 +371,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="cast_allow_msg">%1$s veut lire «%2$s» sur cette TV.</string>
     <string name="cast_allow">Autoriser</string>
     <string name="cast_deny">Refuser</string>
+    <string name="controls_time">Masquer les commandes après</string>
+    <string name="n_seconds">%1$d secondes</string>
 </resources>

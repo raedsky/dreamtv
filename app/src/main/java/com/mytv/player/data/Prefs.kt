@@ -77,6 +77,11 @@ class Prefs(context: Context) {
         get() = sp.getInt("multi_max", 0)
         set(v) { sp.edit().putInt("multi_max", v).apply() }
 
+    /** كم ثانية يبقى شريط التحكم (الوقت) ظاهر قبل ما يختفي */
+    var controlsSec: Int
+        get() = sp.getInt("controls_sec", 3)
+        set(v) { sp.edit().putInt("controls_sec", v).apply() }
+
     var sdOnly: Boolean
         get() = sp.getBoolean("sd_only", false)
         set(v) { sp.edit().putBoolean("sd_only", v).apply() }

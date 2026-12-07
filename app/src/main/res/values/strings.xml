@@ -374,4 +374,6 @@
     <string name="cast_allow_msg">%1$s wants to play «%2$s» on this TV.</string>
     <string name="cast_allow">Allow</string>
     <string name="cast_deny">Decline</string>
+    <string name="controls_time">Controls hide after</string>
+    <string name="n_seconds">%1$d seconds</string>
 </resources>
