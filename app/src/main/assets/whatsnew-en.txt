@@ -1,3 +1,4 @@
+• Panel messages now report when they are opened
 • Player controls hide faster (3 s); choose the time in Settings or the player options
 • Matches: team name now sits next to its logo
 • Matches: team names and status in the app language; live scores refresh every 30 seconds

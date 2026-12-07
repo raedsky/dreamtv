@@ -18,7 +18,10 @@ import com.mytv.player.R
 object Notifier {
     private const val CH = "alerts"
 
-    fun show(ctx: Context, title: String, body: String, open: Intent? = null, action: String? = null) {
+    const val EXTRA_MSG = "panel_msg_id"
+
+    /** msgId: رسالة من اللوحة ⇒ نبلّغ اللوحة إنها انفتحت (أو وصلت كإشعار بس) */
+    fun show(ctx: Context, title: String, body: String, open: Intent? = null, action: String? = null, msgId: Long = 0) {
         Handler(Looper.getMainLooper()).post {
             val act = App.instance.resumed
             if (act != null && !act.isFinishing && !act.isDestroyed) {
@@ -31,18 +34,20 @@ object Notifier {
                         b.setNegativeButton(R.string.close, null)
                     } else b.setPositiveButton(android.R.string.ok, null)
                     b.show()
-                }.onFailure { post(ctx, title, body, open) }
-            } else post(ctx, title, body, open)
+                    if (msgId > 0) com.mytv.player.data.Panel.reportMsg(ctx, msgId, seen = true)
+                }.onFailure { post(ctx, title, body, open, msgId) }
+            } else post(ctx, title, body, open, msgId)
         }
     }
 
-    private fun post(ctx: Context, title: String, body: String, open: Intent?) {
+    private fun post(ctx: Context, title: String, body: String, open: Intent?, msgId: Long = 0) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
             nm.createNotificationChannel(NotificationChannel(CH, ctx.getString(R.string.alerts_channel), NotificationManager.IMPORTANCE_HIGH))
         }
         val intent = (open ?: ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (msgId > 0) { intent.putExtra(EXTRA_MSG, msgId); com.mytv.player.data.Panel.reportMsg(ctx, msgId, seen = false) }
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
         val id = (title + body).hashCode()
         val n = NotificationCompat.Builder(ctx, CH)

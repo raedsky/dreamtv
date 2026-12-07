@@ -1,3 +1,4 @@
+• Panel mesajları açıldığında bildiriliyor
 • Kontroller daha hızlı gizleniyor (3 sn); süre ayarlanabilir
 • Maçlar: takım adı logosunun yanında
 • Maçlar: takım adları ve durum uygulama dilinde; canlı skorlar 30 sn'de bir yenilenir

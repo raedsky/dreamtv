@@ -100,6 +100,18 @@ object Panel {
     data class PanelPush(val id: Long = 0, val title: String? = null, val body: String? = null)
     private data class PushResp(val push: PanelPush? = null, val tk: Long = 0)
 
+    /** نبلّغ اللوحة: الرسالة انفتحت على الشاشة (seen) أو وصلت كإشعار بس */
+    fun reportMsg(ctx: Context, id: Long, seen: Boolean) {
+        if (!PanelConfig.enabled || id <= 0) return
+        val url = authUrl(ctx, "msg_seen", "&id=$id&st=" + if (seen) "seen" else "delivered")
+        runCatching {
+            App.http.newCall(okhttp3.Request.Builder().url(url).build()).enqueue(object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
+                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) { response.close() }
+            })
+        }
+    }
+
     /** رابط طلب للوحة باسم الجهاز (للدعم الفني وغيره) */
     fun authUrl(ctx: Context, act: String, extra: String = ""): String {
         val (mac, key) = deviceIds(ctx)
@@ -132,7 +144,7 @@ object Panel {
         if (p.id <= prefs.seenPushId || p.body.isNullOrBlank()) return
         prefs.seenPushId = p.id
         com.mytv.player.ui.Notifier.show(ctx,
-            p.title?.takeIf { it.isNotBlank() } ?: ctx.getString(com.mytv.player.R.string.message), p.body)
+            p.title?.takeIf { it.isNotBlank() } ?: ctx.getString(com.mytv.player.R.string.message), p.body, msgId = p.id)
     }
 
     /** فحص الإشعارات من الخلفية (بدون تحديث حالة "متصل") */

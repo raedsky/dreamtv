@@ -246,6 +246,7 @@ class HomeActivity : BaseActivity() {
                         .setMessage(m.body)
                         .setPositiveButton(android.R.string.ok, null)
                         .show()
+                    com.mytv.player.data.Panel.reportMsg(this@HomeActivity, m.id, seen = true)
                 }
             }
         }

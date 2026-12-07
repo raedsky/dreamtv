@@ -78,6 +78,11 @@ class App : Application() {
                 }
             }
             override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {
+                // انفتح التطبيق من إشعار رسالة اللوحة ⇒ الرسالة انقرت
+                a.intent?.getLongExtra(com.mytv.player.ui.Notifier.EXTRA_MSG, 0L)?.takeIf { it > 0 }?.let {
+                    a.intent.removeExtra(com.mytv.player.ui.Notifier.EXTRA_MSG)
+                    com.mytv.player.data.Panel.reportMsg(a, it, seen = true)
+                }
                 // نسخة معدّلة (توقيع غير أصلي) ⇒ ما تشتغل
                 if (tampered) {
                     runCatching { android.widget.Toast.makeText(a, "نسخة غير أصلية من التطبيق", android.widget.Toast.LENGTH_LONG).show() }
