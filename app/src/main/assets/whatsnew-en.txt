@@ -1,3 +1,4 @@
+• Faster and lighter on low-RAM devices and 4K screens
 • QR subscription setup is back on TVs and boxes
 • Movies & series: search by actor or director
 • Trial version: enter your own server host

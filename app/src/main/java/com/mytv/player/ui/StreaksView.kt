@@ -39,29 +39,48 @@ class StreaksView @JvmOverloads constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     init {
-        setLayerType(LAYER_TYPE_SOFTWARE, null)   // مطلوب لتأثير التوهج (Blur)
         setBackgroundColor(com.mytv.player.data.Themes.current.bg)
     }
 
+    // نرسم الخطوط مرة وحدة في صورة صغيرة (ربع الحجم) ونكبّرها — بدل رسم توهج بالمعالج
+    // على كامل الشاشة في كل مرة (كان ثقيل جداً على الأجهزة الضعيفة وشاشات 4K)
+    private val drawPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val dst = android.graphics.Rect()
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (width <= 0 || height <= 0) return
+        val bmp = cached(width, height) ?: return
+        dst.set(0, 0, width, height)
+        canvas.drawBitmap(bmp, null, dst, drawPaint)
+    }
+
+    private fun cached(w: Int, h: Int): android.graphics.Bitmap? {
         val t = com.mytv.player.data.Themes.current
-        canvas.drawPaint(Paint().apply {
-            shader = LinearGradient(0f, 0f, 0f, height.toFloat(), t.bg, t.bgEnd, Shader.TileMode.CLAMP)
-        })
-        val d = resources.displayMetrics.density
-        paint.maskFilter = BlurMaskFilter(14f * d, BlurMaskFilter.Blur.NORMAL)
-        for (s in streaks) {
-            val x = s.x * width
-            val top = s.top * height
-            val bottom = s.bottom * height
-            paint.shader = LinearGradient(
-                0f, top, 0f, bottom,
-                intArrayOf(Color.TRANSPARENT, s.color, Color.TRANSPARENT),
-                floatArrayOf(0f, 0.55f, 1f),
-                Shader.TileMode.CLAMP
-            )
-            canvas.drawRect(x, top, x + s.w * d, bottom, paint)
+        val key = "$w|$h|${t.bg}|${t.bgEnd}|${t.streaks.joinToString()}"
+        cache?.let { (k, b) -> if (k == key && !b.isRecycled) return b }
+        val scale = 4
+        val bw = (w / scale).coerceAtLeast(1)
+        val bh = (h / scale).coerceAtLeast(1)
+        val b = runCatching { android.graphics.Bitmap.createBitmap(bw, bh, android.graphics.Bitmap.Config.ARGB_8888) }.getOrNull() ?: return null
+        val c = Canvas(b)
+        c.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 0f, bh.toFloat(), t.bg, t.bgEnd, Shader.TileMode.CLAMP) })
+        val d = resources.displayMetrics.density / scale
+        paint.maskFilter = BlurMaskFilter((14f * d).coerceAtLeast(1f), BlurMaskFilter.Blur.NORMAL)
+        for (st in streaks) {
+            val x = st.x * bw
+            val top = st.top * bh
+            val bottom = st.bottom * bh
+            paint.shader = LinearGradient(0f, top, 0f, bottom,
+                intArrayOf(Color.TRANSPARENT, st.color, Color.TRANSPARENT), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            c.drawRect(x, top, x + (st.w * d).coerceAtLeast(1f), bottom, paint)
         }
+        cache = key to b
+        return b
+    }
+
+    companion object {
+        /** صورة وحدة مشتركة لكل الشاشات (نفس الحجم والثيم) */
+        @Volatile private var cache: Pair<String, android.graphics.Bitmap>? = null
     }
 }

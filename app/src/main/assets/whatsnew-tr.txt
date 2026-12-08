@@ -1,3 +1,4 @@
+• Düşük RAM’li cihazlarda ve 4K ekranlarda daha hızlı
 • TV ve kutularda QR ile ekleme geri geldi
 • Film ve diziler: oyuncu veya yönetmene göre ara
 • Deneme sürümü: kendi sunucu adresini gir

@@ -91,7 +91,7 @@ object Players {
         // مخزن أكبر = تقطيع أقل في البث المباشر
         // الشاشة المتعددة: مخزن أصغر لكل قناة (4 مشغلات مع بعض على أجهزة ذاكرتها قليلة)
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(if (multi) 8_000 else 40_000, if (multi) 20_000 else 90_000, 2_500, 5_000)
+            .setBufferDurationsMs(if (multi) 8_000 else if (App.lowEnd) 15_000 else 40_000, if (multi) 20_000 else if (App.lowEnd) 30_000 else 90_000, 2_500, 5_000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         // فك الترميز: الصوت عبر FFmpeg (يحل البطء والتقطيع في ملفات mkv بصوت Dolby/DTS)،

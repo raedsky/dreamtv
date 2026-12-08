@@ -1,3 +1,4 @@
+• Plus rapide sur les appareils à faible RAM et écrans 4K
 • Ajout par QR rétabli sur TV et box
 • Films et séries : recherche par acteur ou réalisateur
 • Version d'essai : saisissez votre propre hôte

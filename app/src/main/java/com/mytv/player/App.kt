@@ -102,6 +102,15 @@ class App : Application() {
         lateinit var instance: App
             private set
 
+        /** جهاز ضعيف (رام 2 جيجا أو أقل): نخفف الذاكرة والرسم */
+        val lowEnd: Boolean by lazy {
+            runCatching {
+                val am = instance.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+                am.isLowRamDevice || am.memoryClass <= 192 || mi.totalMem < 2_600L * 1024 * 1024
+            }.getOrDefault(false)
+        }
+
         val http: OkHttpClient by lazy {
             OkHttpClient.Builder()
                 .connectTimeout(20, TimeUnit.SECONDS)

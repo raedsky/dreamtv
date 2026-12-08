@@ -75,7 +75,12 @@ object PLog {
             while (true) {
                 val tick = java.util.concurrent.atomic.AtomicBoolean(false)
                 main.post { tick.set(true) }
-                try { Thread.sleep(5000) } catch (_: InterruptedException) { return@Thread }
+                try { Thread.sleep(2500) } catch (_: InterruptedException) { return@Thread }
+                if (!tick.get()) {
+                    // تعليقة قصيرة (2.5 ثانية): نسجل وين كان التطبيق عشان نعرف سبب البطء
+                    if (!reported) add("UI slow >2.5s at: " + android.os.Looper.getMainLooper().thread.stackTrace.take(6).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" })
+                    try { Thread.sleep(2500) } catch (_: InterruptedException) { return@Thread }
+                }
                 if (!tick.get()) {
                     if (!reported) {
                         reported = true
@@ -111,7 +116,13 @@ object PLog {
                 .filter { c -> c.supportedTypes.any { it == "video/avc" || it == "video/hevc" } }
                 .joinToString(", ") { it.name }
         }.getOrDefault("?")
-        return "${Build.MANUFACTURER} ${Build.MODEL} (${Build.HARDWARE})$soc · Android ${Build.VERSION.RELEASE} · app $ver\n" +
+        val hw = runCatching {
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+            val dm = ctx.resources.displayMetrics
+            " · RAM ${mi.totalMem / 1048576}MB (heap ${am.memoryClass}MB${if (com.mytv.player.App.lowEnd) ", lite" else ""}) · screen ${dm.widthPixels}x${dm.heightPixels}@${dm.densityDpi}"
+        }.getOrDefault("")
+        return "${Build.MANUFACTURER} ${Build.MODEL} (${Build.HARDWARE})$soc · Android ${Build.VERSION.RELEASE} · app $ver$hw\n" +
             "video decoders: $dec\n" + "-".repeat(40)
     }
 
