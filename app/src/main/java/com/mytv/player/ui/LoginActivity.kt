@@ -1,6 +1,7 @@
 package com.mytv.player.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -121,7 +122,17 @@ class LoginActivity : BaseActivity() {
         if (!com.mytv.player.PanelConfig.enabled || editingId != null) return
         // الجوال: الباركود ما له فايدة (ما ينمسح من نفس الجهاز) وكان ياخذ المكان كله ويخفي الخانات
         val cfg = resources.configuration
-        if (cfg.smallestScreenWidthDp in 1 until 600) return
+        // نخفيه بس على الجوال الحقيقي. (وضع «شاشة» يخلي العرض 540dp فكان ينخفي غلط على الشاشات والبوكسات)
+        val pm = packageManager
+        val isTv = (getSystemService(Context.UI_MODE_SERVICE) as? android.app.UiModeManager)?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+            || pm.hasSystemFeature("android.software.leanback") || !pm.hasSystemFeature("android.hardware.touchscreen")
+        val mode = DeviceMode.get(this)
+        val phone = when (mode) {
+            DeviceMode.PHONE -> true
+            DeviceMode.TV, DeviceMode.TABLET -> false
+            else -> !isTv && cfg.smallestScreenWidthDp in 1 until 600
+        }
+        if (phone) return
         val stacked = cfg.screenWidthDp in 1 until 900
         val card = xtreamFields.parent as? android.view.ViewGroup ?: return
         val holder = card.parent as? android.widget.LinearLayout ?: return

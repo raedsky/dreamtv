@@ -1,3 +1,4 @@
+• QR subscription setup is back on TVs and boxes
 • Movies & series: search by actor or director
 • Trial version: enter your own server host
 • Panel messages now report when they are opened
