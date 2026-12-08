@@ -376,4 +376,6 @@
     <string name="cast_deny">رفض</string>
     <string name="controls_time">مدة ظهور شريط التحكم</string>
     <string name="n_seconds">%1$d ثواني</string>
+    <string name="search_name_actor">ابحث بالاسم أو الممثل…</string>
+    <string name="actor_works">🎭 أعمال %s</string>
 </resources>

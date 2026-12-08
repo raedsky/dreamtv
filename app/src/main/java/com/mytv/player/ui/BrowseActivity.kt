@@ -31,6 +31,10 @@ import com.mytv.player.data.UserGroup
 import com.mytv.player.ui.CategoryRow.Kind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * شاشة القسم (مباشر / أفلام / مسلسلات): التصنيفات على الجانب والعناصر في الوسط.
@@ -98,6 +102,11 @@ class BrowseActivity : BaseActivity() {
     private var favSet: Set<String> = emptySet()
     private var current: CategoryRow? = null
     private var currentItems: List<StreamItem> = emptyList()
+    // البحث باسم الممثل (أفلام ومسلسلات)
+    private var actorJob: Job? = null
+    private var actorFor = ""
+    private var actorName: String? = null
+    private var actorItems: List<StreamItem> = emptyList()
 
     // معاينة البث المباشر
     private var previewPlayer: ExoPlayer? = null
@@ -135,6 +144,7 @@ class BrowseActivity : BaseActivity() {
         rvItems.adapter = itemAdapter
 
         etSearch.doAfterTextChanged { applyFilter() }
+        if (type != ContentType.LIVE) etSearch.setHint(R.string.search_name_actor)
 
         if (type == ContentType.LIVE) setupPreview()
         setupTopBar()
@@ -245,6 +255,9 @@ class BrowseActivity : BaseActivity() {
         val q = etSearch.text.toString().trim()
         var list = if (q.isEmpty()) currentItems
                    else currentItems.filter { it.name.contains(q, ignoreCase = true) }
+        // أعمال الممثل/المخرج (من كل الأقسام) بعد نتائج الاسم
+        val useActor = q.isNotEmpty() && q == actorFor && actorItems.isNotEmpty()
+        if (useActor) { val have = list.toHashSet(); list = list + actorItems.filter { it !in have } }
         // القروبات والمفضلة تبقى بترتيب المستخدم
         if (current?.kind != Kind.GROUP && current?.kind != Kind.FAVORITES && current?.kind != Kind.RECENT && current?.kind != Kind.LATEST) {
             list = when (app.prefs.sortMode(type)) {
@@ -254,7 +267,8 @@ class BrowseActivity : BaseActivity() {
             }
         }
         itemAdapter.submit(list)
-        tvHeader.text = "${current?.name.orEmpty()} (${list.size})"
+        tvHeader.text = "${current?.name.orEmpty()} (${list.size})" +
+            (if (useActor) "  ·  " + getString(R.string.actor_works, actorName.orEmpty()) else "")
         rvItems.scrollToPosition(0)
         val emptyMsg = when {
             list.isNotEmpty() -> null
@@ -264,6 +278,25 @@ class BrowseActivity : BaseActivity() {
         }
         tvEmpty.text = emptyMsg
         tvEmpty.isVisible = emptyMsg != null
+        lookupActor(q)
+    }
+
+    /** بعد ما يوقف المستخدم عن الكتابة: نبحث عن الاسم كممثل/مخرج في TMDB ونضيف أعماله */
+    private fun lookupActor(q: String) {
+        if (type == ContentType.LIVE || q.length < 3) { actorJob?.cancel(); actorFor = ""; actorItems = emptyList(); return }
+        if (q == actorFor) return
+        actorJob?.cancel()
+        actorJob = lifecycleScope.launch {
+            delay(700)
+            val p = com.mytv.player.data.Tmdb.person(q)
+            val all = content?.items ?: emptyList()
+            val hits = withContext(Dispatchers.Default) { com.mytv.player.data.Tmdb.matchWorks(p, all, type == ContentType.SERIES) }
+            if (etSearch.text.toString().trim() != q) return@launch
+            actorFor = q
+            actorName = p?.name
+            actorItems = hits
+            if (hits.isNotEmpty()) applyFilter()
+        }
     }
 
     // ---------------- الشريط العلوي ----------------

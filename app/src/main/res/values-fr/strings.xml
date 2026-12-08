@@ -373,4 +373,6 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="cast_deny">Refuser</string>
     <string name="controls_time">Masquer les commandes après</string>
     <string name="n_seconds">%1$d secondes</string>
+    <string name="search_name_actor">Rechercher par titre ou acteur…</string>
+    <string name="actor_works">🎭 Œuvres de %s</string>
 </resources>

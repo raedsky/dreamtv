@@ -373,4 +373,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="cast_deny">Rechazar</string>
     <string name="controls_time">Ocultar controles tras</string>
     <string name="n_seconds">%1$d segundos</string>
+    <string name="search_name_actor">Buscar por título o actor…</string>
+    <string name="actor_works">🎭 Obras de %s</string>
 </resources>

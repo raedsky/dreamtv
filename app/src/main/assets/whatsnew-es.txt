@@ -1,3 +1,4 @@
+• Películas y series: busca por actor o director
 • Versión de prueba: escribe tu propio host
 • Los mensajes del panel informan cuándo se abren
 • Los controles se ocultan antes (3 s); elige el tiempo en Ajustes

@@ -373,4 +373,6 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="cast_deny">Reddet</string>
     <string name="controls_time">Kontroller gizlenme süresi</string>
     <string name="n_seconds">%1$d saniye</string>
+    <string name="search_name_actor">Ada veya oyuncuya göre ara…</string>
+    <string name="actor_works">🎭 %s yapımları</string>
 </resources>

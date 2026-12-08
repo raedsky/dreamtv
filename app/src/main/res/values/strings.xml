@@ -376,4 +376,6 @@
     <string name="cast_deny">Decline</string>
     <string name="controls_time">Controls hide after</string>
     <string name="n_seconds">%1$d seconds</string>
+    <string name="search_name_actor">Search by title or actor…</string>
+    <string name="actor_works">🎭 Works of %s</string>
 </resources>

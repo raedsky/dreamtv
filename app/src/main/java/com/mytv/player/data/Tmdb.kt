@@ -148,4 +148,65 @@ object Tmdb {
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(if (compact) 12 else 8) })
         return scroll
     }
+
+    // ===== البحث باسم الممثل أو المخرج =====
+    data class Work(val m: String = "", val y: Int = 0, val t: List<String>? = null)
+    data class PersonWorks(val ok: Boolean = false, val name: String? = null, val photo: String? = null, val works: List<Work>? = null)
+
+    private val personCache = HashMap<String, PersonWorks?>()
+
+    /** أعمال الشخص من TMDB (عبر اللوحة) — null إذا ما لقيناه */
+    suspend fun person(q: String): PersonWorks? = withContext(Dispatchers.IO) {
+        if (!PanelConfig.enabled || q.length < 3) return@withContext null
+        val lang = App.instance.lang()
+        val k = "$lang|${q.lowercase()}"
+        synchronized(personCache) { if (personCache.containsKey(k)) return@withContext personCache[k] }
+        val r = runCatching {
+            val url = api().toHttpUrlOrNull()!!.newBuilder()
+                .addQueryParameter("act", "person").addQueryParameter("q", q)
+                .addQueryParameter("lang", lang).build()
+            App.http.newCall(Request.Builder().url(url).build()).execute().use {
+                if (!it.isSuccessful) null else Gson().fromJson(it.body?.string(), PersonWorks::class.java)
+            }
+        }.getOrNull()?.takeIf { it.ok && !it.works.isNullOrEmpty() }
+        synchronized(personCache) { personCache[k] = r }
+        r
+    }
+
+    private val reTag = Regex("^\\s*(\\[[^\\]]{1,12}\\]|\\|[^|]{1,12}\\||[A-Z]{2,4}\\s*[:\\-|]\\s)\\s*")
+    private val reYear = Regex("[\\(\\[]?\\b(19[2-9]\\d|20[0-4]\\d)\\b[\\)\\]]?")
+    private val reQuality = Regex("\\b(4k|uhd|fhd|hd|sd|hevc|x265|x264|1080p?|720p?|2160p?|multi\\s*sub|dubbed|مدبلج|مترجم)\\b", RegexOption.IGNORE_CASE)
+    private val reTashkeel = Regex("[\\u064B-\\u0652\\u0640]")
+    private val reNonWord = Regex("[^\\p{L}\\p{N}]+")
+
+    /** يوحّد الاسم للمقارنة: بدون بادئة اللغة والسنة والجودة والرموز */
+    fun norm(name: String): String {
+        var s = name
+        repeat(2) { s = s.replace(reTag, "") }
+        s = s.replace(reYear, " ").replace(reQuality, " ").lowercase()
+            .replace(reTashkeel, "")
+            .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ة', 'ه').replace('ى', 'ي')
+            .replace("&", " and ")
+        return s.replace(reNonWord, " ").trim().removePrefix("the ").trim()
+    }
+
+    private fun yearOf(name: String): Int = reYear.find(name)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+
+    /** يطابق أعمال الشخص مع قائمة الأفلام/المسلسلات اللي عند المشترك */
+    fun matchWorks(p: PersonWorks?, items: List<StreamItem>, series: Boolean): List<StreamItem> {
+        val works = p?.works?.filter { (it.m == "tv") == series } ?: return emptyList()
+        if (works.isEmpty() || items.isEmpty()) return emptyList()
+        val index = HashMap<String, MutableList<StreamItem>>()
+        for (it in items) { val n = norm(it.name); if (n.length >= 2) index.getOrPut(n) { mutableListOf() }.add(it) }
+        val out = LinkedHashSet<StreamItem>()
+        for (w in works) for (t in w.t.orEmpty()) {
+            val hits = index[norm(t)] ?: continue
+            for (h in hits) {
+                val y = yearOf(h.name)
+                if (y != 0 && w.y != 0 && kotlin.math.abs(y - w.y) > 1) continue   // نفس الاسم بس فيلم ثاني
+                out.add(h)
+            }
+        }
+        return out.toList()
+    }
 }
