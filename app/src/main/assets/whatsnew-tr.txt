@@ -1,3 +1,4 @@
+• Deneme sürümü: kendi sunucu adresini gir
 • Panel mesajları açıldığında bildiriliyor
 • Kontroller daha hızlı gizleniyor (3 sn); süre ayarlanabilir
 • Maçlar: takım adı logosunun yanında

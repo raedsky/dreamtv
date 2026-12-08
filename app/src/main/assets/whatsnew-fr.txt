@@ -1,3 +1,4 @@
+• Version d'essai : saisissez votre propre hôte
 • Les messages du panneau signalent leur ouverture
 • Les commandes se masquent plus vite (3 s) ; durée réglable
 • Matchs : le nom de l'équipe à côté de son logo

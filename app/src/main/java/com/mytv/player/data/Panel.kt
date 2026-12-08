@@ -28,7 +28,9 @@ data class PanelState(
     val theme: String? = null,
     val update: PanelUpdate? = null,
     val downloads: Boolean? = null,
-    val drm: List<PanelDrm>? = null
+    val drm: List<PanelDrm>? = null,
+    /** نسخة التجربة: الزبون يكتب الهوست بنفسه */
+    @com.google.gson.annotations.SerializedName("free_host") val freeHost: Boolean? = null
 )
 
 /** قناة محمية من صفحة «قنوات DRM» في اللوحة */

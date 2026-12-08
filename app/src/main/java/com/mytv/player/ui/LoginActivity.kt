@@ -175,6 +175,16 @@ class LoginActivity : BaseActivity() {
         findViewById<View>(R.id.rgType).isVisible = false
         rbXtream.isChecked = true
         etServer.isVisible = false
+        val st = com.mytv.player.data.Panel.cached()
+        // نسخة التجربة لأصحاب السيرفرات: يكتب الهوست بنفسه
+        freeHost = st?.freeHost == true || (com.mytv.player.PanelConfig.DEFAULT_SERVER.isBlank() &&
+            st?.dns.orEmpty().none { !it.url.isNullOrBlank() && (it.type.isNullOrBlank() || it.type == "xtream") })
+        if (freeHost) {
+            dnsList = emptyList()
+            spDns.isVisible = false
+            etServer.isVisible = true
+            return
+        }
         dnsList = com.mytv.player.data.Panel.cached()?.dns.orEmpty()
             .filter { !it.url.isNullOrBlank() && (it.type.isNullOrBlank() || it.type == "xtream") }
             .ifEmpty {
@@ -189,8 +199,16 @@ class LoginActivity : BaseActivity() {
         spDns.isVisible = true
     }
 
+    private var freeHost = false
+
     private fun selectedServer(): String {
         overrideServer?.let { return it }
+        if (freeHost) {
+            var s = etServer.text.toString().trim().trimEnd('/')
+            if (s.isNotEmpty() && !s.startsWith("http://", true) && !s.startsWith("https://", true)) s = "http://$s"
+            return s
+        }
+        if (dnsList.isEmpty()) return ""
         val pos = spDns.selectedItemPosition.coerceIn(0, dnsList.size - 1)
         return dnsList[pos].url.orEmpty()
     }
