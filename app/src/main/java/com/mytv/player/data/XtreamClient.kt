@@ -27,9 +27,10 @@ class XtreamClient(
         }
         http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
-            val body = resp.body?.string() ?: throw IOException("Empty response")
+            val body = resp.body ?: throw IOException("Empty response")
+            // نقرأ الرد مباشرة من الشبكة بدل ما ننسخه كنص كامل في الذاكرة (أسرع وأخف مع القوائم الكبيرة)
             return try {
-                JsonParser.parseString(body)
+                body.charStream().use { JsonParser.parseReader(it) }
             } catch (e: Exception) {
                 throw IOException("Invalid server response")
             }

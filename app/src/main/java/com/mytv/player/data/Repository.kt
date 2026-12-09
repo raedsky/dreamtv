@@ -6,6 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import okhttp3.Request
 import java.io.IOException
 
@@ -33,9 +34,9 @@ class Repository(private val prefs: Prefs) {
 
     data class Content(val categories: List<Category>, val items: List<StreamItem>)
 
-    private val cache = HashMap<ContentType, Content>()
+    private val cache = java.util.concurrent.ConcurrentHashMap<ContentType, Content>()
     /** وقت آخر تحميل لكل قسم — البيانات تتجدد تلقائياً بعد CACHE_TTL */
-    private val loadedAt = HashMap<ContentType, Long>()
+    private val loadedAt = java.util.concurrent.ConcurrentHashMap<ContentType, Long>()
 
     /** هل بيانات القسم أقدم من مدة التحديث التلقائي؟ */
     fun isStale(type: ContentType): Boolean =
@@ -44,6 +45,8 @@ class Repository(private val prefs: Prefs) {
     /** حلقات مسلسلات M3U بعد تجميعها: مفتاح المسلسل ← الحلقات */
     private val m3uEpisodes = HashMap<String, List<Episode>>()
     private val mutex = Mutex()
+    /** قفل لكل قسم: فتح المسلسلات ما ينتظر تحميل المباشر والأفلام */
+    private val typeLocks = ContentType.values().associateWith { Mutex() }
 
     private fun asXtream(p: Profile): Profile? {
         val (server, user, pass) = xtreamFromM3u(p.m3uUrl) ?: return null
@@ -106,9 +109,9 @@ class Repository(private val prefs: Prefs) {
 
     /** تحميل مسبق للأقسام عند فتح التطبيق، عشان تفتح بسرعة */
     fun prefetch() {
-        bgScope.launch {
-            for (t in listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES)) runCatching { loadRaw(t) }
-        }
+        // الأقسام الثلاثة مع بعض (كانت وحدة ورا الثانية، فالمسلسلات تنتظر المباشر والأفلام)
+        for (t in listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES))
+            bgScope.launch { runCatching { loadRaw(t) } }
     }
 
     /** المحتوى + قنوات DRM من اللوحة (في المباشر فقط، وما تنحفظ على الجهاز) */
@@ -119,29 +122,43 @@ class Repository(private val prefs: Prefs) {
     }
 
     private suspend fun loadRaw(type: ContentType, force: Boolean = false): Content = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            val stale = isStale(type)
-            if (!force && !stale) cache[type]?.let { return@withLock it }
+        // مسار سريع بدون قفل: عندنا نسخة؟ نعرضها فوراً، ولو قديمة نحدّثها بالخلفية
+        if (!force) cache[type]?.let { c ->
+            if (isStale(type)) refreshInBackground(type)
+            return@withContext c
+        }
+        val p0 = prefs.profile
+        val lock = if (p0 != null && p0.kind != Profile.XTREAM) mutex else typeLocks.getValue(type)
+        lock.withLock {
+            if (!force) cache[type]?.let { return@withLock it }
             val p = prefs.profile ?: if (type == ContentType.LIVE && Drm.hasChannels()) return@withLock Content(emptyList(), emptyList())
                 else throw IOException("Not logged in")
             // أول فتح: نعرض النسخة المحفوظة على الجهاز مباشرة، ونحدّث من السيرفر بالخلفية
-            if (!force && cache[type] == null && p.kind == Profile.XTREAM) {
+            if (!force && p.kind == Profile.XTREAM) {
                 readDisk(p, type)?.let { (c, at) ->
                     cache[type] = c
                     loadedAt[type] = System.currentTimeMillis()
-                    if (System.currentTimeMillis() - at > 10 * 60_000L) refreshInBackground(type)
+                    if (System.currentTimeMillis() - at > 10 * 60_000L) {
+                        loadedAt[type] = 0L  // يعتبر قديم ⇒ أول طلب جاي يحدّثه بالخلفية
+                        refreshInBackground(type)
+                    }
                     return@withLock c
                 }
             }
             val content = if (p.kind == Profile.XTREAM) {
                 val x = xtream(p)
-                Content(x.categories(type), x.streams(type))
+                // الأقسام والقنوات بطلبين متوازيين بدل ورا بعض
+                kotlinx.coroutines.coroutineScope {
+                    val cats = async { x.categories(type) }
+                    val items = async { x.streams(type) }
+                    Content(cats.await(), items.await())
+                }
             } else {
-                loadM3u(p, type, force || stale)
+                loadM3u(p, type, force || isStale(type))
             }
             cache[type] = content
             loadedAt[type] = System.currentTimeMillis()
-            if (p.kind == Profile.XTREAM && content.items.isNotEmpty()) writeDisk(p, type, content)
+            if (p.kind == Profile.XTREAM && content.items.isNotEmpty()) bgScope.launch { writeDisk(p, type, content) }
             content
         }
     }

@@ -1,3 +1,4 @@
+• Canlı, filmler ve diziler daha hızlı açılıyor: paralel yükleme, anında gösterim ve arka planda güncelleme
 • Çoklu ekran: görüntü kutuyu doldurur, 4 ekran daha hafif
 • Düşük RAM’li cihazlarda ve 4K ekranlarda daha hızlı
 • TV ve kutularda QR ile ekleme geri geldi

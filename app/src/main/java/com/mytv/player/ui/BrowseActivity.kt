@@ -94,6 +94,7 @@ class BrowseActivity : BaseActivity() {
 
     /** بعد إخفاء شيء: نعيد الفلترة ونحدّث القوائم */
     private fun reapplyHidden() {
+        latestCache = null
         val c = visibleContent()
         content = c
         index = c.items.associateBy { it.key }
@@ -168,9 +169,15 @@ class BrowseActivity : BaseActivity() {
         lifecycleScope.launch {
             try {
                 rawContent = app.repo.load(type, force)
-                val c = visibleContent()
+                // الفلترة والفهرسة والترتيب على خيط خلفي (القوائم الكبيرة كانت تعلّق الشاشة)
+                val (c, idx, lat) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    val vc = visibleContent()
+                    Triple(vc, vc.items.associateBy { it.key },
+                        vc.items.filter { it.added > 0 }.sortedByDescending { it.added }.take(LATEST_COUNT))
+                }
                 content = c
-                index = c.items.associateBy { it.key }
+                index = idx
+                latestCache = lat
                 refresh(reloadItems = true)
                 rvCategories.post { rvCategories.getChildAt(0)?.requestFocus() }
                 if (type == ContentType.LIVE && intent.getBooleanExtra(EXTRA_AUTOPLAY, false)) {
@@ -234,8 +241,9 @@ class BrowseActivity : BaseActivity() {
     }
 
     /** آخر ما أضيف للسيرفر (أحدث 100) */
-    private fun latest(c: Repository.Content): List<StreamItem> =
-        c.items.filter { it.added > 0 }.sortedByDescending { it.added }.take(LATEST_COUNT)
+    private var latestCache: List<StreamItem>? = null
+    private fun latest(c: Repository.Content): List<StreamItem> = latestCache ?:
+        c.items.filter { it.added > 0 }.sortedByDescending { it.added }.take(LATEST_COUNT).also { latestCache = it }
 
     private fun itemsFor(row: CategoryRow): List<StreamItem> {
         val c = content ?: return emptyList()

@@ -1,3 +1,4 @@
+• TV en vivo, películas y series abren más rápido: carga en paralelo, se muestran al instante y se actualizan en segundo plano
 • Multipantalla: el vídeo llena cada cuadro y 4 pantallas va más ligero
 • Más rápido en dispositivos con poca RAM y pantallas 4K
 • Vuelve el alta por QR en TV y boxes
