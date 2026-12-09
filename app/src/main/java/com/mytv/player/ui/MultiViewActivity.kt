@@ -19,6 +19,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.mytv.player.App
 import com.mytv.player.R
 import com.mytv.player.data.Themes
@@ -47,7 +49,7 @@ class MultiViewActivity : BaseActivity() {
         val frame = FrameLayout(this@MultiViewActivity)
         val view = PlayerView(this@MultiViewActivity).apply {
             useController = false
-            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            resizeMode = if (App.instance.prefs.multiFill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
             setShutterBackgroundColor(Color.BLACK)
         }
         val label = TextView(this@MultiViewActivity).apply {
@@ -96,7 +98,21 @@ class MultiViewActivity : BaseActivity() {
             val e = entries[i]
             val p = player ?: Players.create(this@MultiViewActivity, live = true, multi = true).also { player = it; view.player = it }
             setAudio(p, frame.hasFocus())
+            // 4 شاشات: نحدد أقصى دقة صغيرة (قنوات HLS بأكثر من جودة تختار الأخف)
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().apply {
+                if (layoutCount == 4) setMaxVideoSize(1280, 720) else clearVideoSizeConstraints()
+            }.build()
             p.setMediaItem(Players.mediaItem(e.url)); p.prepare(); p.playWhenReady = true
+            // 4 شاشات: إذا للقناة نسخة SD نشغّلها بدل HD (فك ترميز أخف = الخانات اللي تحت ما تبطّئ)
+            if (layoutCount == 4) {
+                val forEntry = i
+                lifecycleScope.launch {
+                    val sd = com.mytv.player.data.Backup.lighter(e) ?: return@launch
+                    if (entry != forEntry || player !== p || layoutCount != 4) return@launch
+                    p.setMediaItem(Players.mediaItem(sd)); p.prepare(); p.playWhenReady = true
+                    label.text = e.title + "  · SD"
+                }
+            }
             label.text = e.title; label.visibility = View.VISIBLE; hint.visibility = View.GONE; note.visibility = View.GONE
             lastFrames = -1; stillFor = 0; startedAt = System.currentTimeMillis()
         }
@@ -206,6 +222,13 @@ class MultiViewActivity : BaseActivity() {
                 layoutCount = if (layoutCount == 4) 2 else 4
                 if (layoutCount == 4) App.instance.prefs.multiMax = 0   // نعيد تجربة حد الجهاز
                 build(); cells[0].frame.requestFocus()
+                // نعيد تشغيل الخانات بالجودة المناسبة للتقسيم الجديد (SD مع 4، الأصلية مع 2)
+                for (x in cells.take(layoutCount)) if (x.active && x.entry >= 0) x.play(x.entry)
+            }
+            .setNegativeButton(if (App.instance.prefs.multiFill) R.string.multiview_fit else R.string.multiview_fill) { _, _ ->
+                App.instance.prefs.multiFill = !App.instance.prefs.multiFill
+                val mode = if (App.instance.prefs.multiFill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+                cells.forEach { it.view.resizeMode = mode }
             }
             .show()
     }

@@ -1,3 +1,4 @@
+• Multipantalla: el vídeo llena cada cuadro y 4 pantallas va más ligero
 • Más rápido en dispositivos con poca RAM y pantallas 4K
 • Vuelve el alta por QR en TV y boxes
 • Películas y series: busca por actor o director

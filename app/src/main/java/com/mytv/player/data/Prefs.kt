@@ -77,6 +77,11 @@ class Prefs(context: Context) {
         get() = sp.getInt("multi_max", 0)
         set(v) { sp.edit().putInt("multi_max", v).apply() }
 
+    /** الشاشة المتعددة: الصورة تملأ الخانة كاملة (بدون أشرطة سوداء) */
+    var multiFill: Boolean
+        get() = sp.getBoolean("multi_fill", true)
+        set(v) { sp.edit().putBoolean("multi_fill", v).apply() }
+
     /** كم ثانية يبقى شريط التحكم (الوقت) ظاهر قبل ما يختفي */
     var controlsSec: Int
         get() = sp.getInt("controls_sec", 3)

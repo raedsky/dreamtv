@@ -378,4 +378,6 @@
     <string name="n_seconds">%1$d seconds</string>
     <string name="search_name_actor">Search by title or actor…</string>
     <string name="actor_works">🎭 Works of %s</string>
+    <string name="multiview_fill">⛶ Fill the screen</string>
+    <string name="multiview_fit">▭ Show whole picture</string>
 </resources>

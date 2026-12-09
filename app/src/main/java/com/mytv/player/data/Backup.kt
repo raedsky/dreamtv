@@ -48,10 +48,24 @@ object Backup {
             }
             index
         }
+        lastIdx = idx
         // النسخ العادية (HD/FHD) أولاً، و 4K آخر شي (كثير من البوكسات ما تشغّلها)
         (idx[n] ?: emptyList()).asSequence()
             .filter { it.second != e.url }
             .sortedBy { if (reUhd.containsMatchIn(it.first)) 1 else 0 }
             .map { it.second }.distinct().take(6).toList()
+    }
+
+    @Volatile private var lastIdx: Map<String, List<Pair<String, String>>> = emptyMap()
+    private val reLight = Regex("\\b(sd|lq|480p?|360p?|low)\\b", RegexOption.IGNORE_CASE)
+    private val reHeavy = Regex("\\b(4k|uhd|fhd|2160p?|1080p?|hevc|h265)\\b", RegexOption.IGNORE_CASE)
+
+    /** نسخة أخف من نفس القناة (SD) — للشاشة المتعددة عشان الجهاز ما يثقل مع 4 قنوات */
+    suspend fun lighter(e: PlayQueue.Entry): String? {
+        if (reLight.containsMatchIn(e.title)) return null            // هي أصلاً خفيفة
+        alternates(e)                                                 // يبني الفهرس
+        val list = lastIdx[norm(e.title)] ?: return null
+        return list.firstOrNull { it.second != e.url && reLight.containsMatchIn(it.first) }?.second
+            ?: if (reHeavy.containsMatchIn(e.title)) list.firstOrNull { it.second != e.url && !reHeavy.containsMatchIn(it.first) }?.second else null
     }
 }
