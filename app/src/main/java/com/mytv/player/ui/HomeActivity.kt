@@ -367,7 +367,30 @@ class HomeActivity : BaseActivity() {
             .show()
     }
 
+    /** المدينة تلقائياً من موقع الجهاز: نطلب الإذن مرة وحدة (جوال/تابلت فقط، الشاشات تكتفي بعنوان الإنترنت) */
+    private fun askLocationOnce() {
+        if (Weather.savedCity() != null) return
+        val sp = getSharedPreferences("settings", MODE_PRIVATE)
+        if (sp.getBoolean("loc_asked", false)) return
+        val ui = getSystemService(UI_MODE_SERVICE) as android.app.UiModeManager
+        if (ui.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+            || !packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_TOUCHSCREEN)) return
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        sp.edit().putBoolean("loc_asked", true).apply()
+        androidx.core.app.ActivityCompat.requestPermissions(this, arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION), 7301)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7301 && grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            Weather.clearCache(); loadWeather()
+        }
+    }
+
     private fun loadWeather() {
+        askLocationOnce()
         val tvPlace = findViewById<TextView>(R.id.tvWeather)
         val tvTemp = findViewById<TextView>(R.id.tvTemp)
         val icon = findViewById<android.widget.ImageView>(R.id.ivWeather)

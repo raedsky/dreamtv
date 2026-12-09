@@ -1,3 +1,4 @@
+• Weather: your city is detected automatically from your location; you can still pick it manually
 • Download to a USB flash drive or external hard disk: choose device or USB
 • Multi-view: each picture stays inside its own tile
 • Live, Movies and Series open faster: loaded in parallel, shown instantly from cache and refreshed in the background

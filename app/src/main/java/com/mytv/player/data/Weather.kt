@@ -53,12 +53,16 @@ object Weather {
         cached?.let { if (now - cachedAt < TTL_MS) return@withContext it }
         val info = runCatching {
             val chosen = savedCity()
-            val geo = if (chosen == null) JsonParser.parseString(fetch("https://ipwho.is/")).asJsonObject else null
+            // تلقائي: 1) موقع الجهاز (جوال/تابلت بإذن الموقع) 2) عنوان الإنترنت
+            val dev = if (chosen == null) deviceLocation() else null
+            val geo = if (chosen == null && dev == null) JsonParser.parseString(fetch("https://ipwho.is/")).asJsonObject else null
             if (geo != null && geo.get("success")?.asBoolean == false) return@runCatching null
-            val city = chosen?.name ?: geo?.str("city")
+            val lat = chosen?.lat?.toString() ?: dev?.first?.toString() ?: geo?.str("latitude")
+            val lon = chosen?.lon?.toString() ?: dev?.second?.toString() ?: geo?.str("longitude")
+            // اسم المدينة بلغة التطبيق من الإحداثيات (يطلع «جدة» بدل Jeddah)
+            val local = if (chosen == null && lat != null && lon != null) placeName(lat, lon) else null
+            val city = chosen?.name ?: local ?: geo?.str("city")
             val country = geo?.str("country")
-            val lat = chosen?.lat?.toString() ?: geo?.str("latitude")
-            val lon = chosen?.lon?.toString() ?: geo?.str("longitude")
             var code: Int? = null
             val temp = if (lat != null && lon != null) runCatching {
                 val w = JsonParser.parseString(
@@ -73,6 +77,26 @@ object Weather {
         if (info != null) { cached = info; cachedAt = now }
         info
     }
+
+    /** آخر موقع معروف للجهاز (بدون تشغيل GPS) — يحتاج إذن الموقع، والشاشات غالباً ما عندها */
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun deviceLocation(): Pair<Double, Double>? = runCatching {
+        val ctx = App.instance
+        if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED) return null
+        val lm = ctx.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
+        lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .filter { System.currentTimeMillis() - it.time < 3L * 24 * 3600_000 }
+            .maxByOrNull { it.time }?.let { it.latitude to it.longitude }
+    }.getOrNull()
+
+    /** اسم المنطقة من الإحداثيات (BigDataCloud المجاني، بدون مفتاح) */
+    private fun placeName(lat: String, lon: String): String? = runCatching {
+        val o = JsonParser.parseString(fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=$lat&longitude=$lon&localityLanguage=" + App.instance.lang())).asJsonObject
+        listOf("city", "locality", "principalSubdivision").firstNotNullOfOrNull { k -> o.str(k)?.takeIf { it.isNotBlank() } }
+    }.getOrNull()
+
+    fun clearCache() { cached = null }
 
     private fun fetch(url: String): String =
         App.http.newCall(Request.Builder().url(url).build()).execute().use { r ->

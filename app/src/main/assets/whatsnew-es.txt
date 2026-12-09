@@ -1,3 +1,4 @@
+• Clima: tu ciudad se detecta automáticamente; también puedes elegirla
 • Descarga en memoria USB o disco externo: elige dispositivo o USB
 • Multivista: cada imagen se queda en su recuadro
 • TV en vivo, películas y series abren más rápido: carga en paralelo, se muestran al instante y se actualizan en segundo plano

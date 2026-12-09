@@ -1,3 +1,4 @@
+• Météo : ville détectée automatiquement selon votre position ; choix manuel toujours possible
 • Téléchargement sur clé USB ou disque externe : choisissez appareil ou USB
 • Multi-écran : chaque image reste dans sa case
 • Direct, films et séries s’ouvrent plus vite : chargement en parallèle, affichage immédiat et mise à jour en arrière-plan

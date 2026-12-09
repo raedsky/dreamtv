@@ -1,3 +1,4 @@
+• Hava durumu: şehir konumunuzdan otomatik bulunur; elle de seçebilirsiniz
 • USB bellek veya harici diske indirme: cihaz ya da USB seçin
 • Çoklu ekran: her görüntü kendi karesinde kalıyor
 • Canlı, filmler ve diziler daha hızlı açılıyor: paralel yükleme, anında gösterim ve arka planda güncelleme
