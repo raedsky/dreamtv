@@ -26,6 +26,25 @@ object DownloadUi {
     fun download(act: Activity, key: String, title: String, url: String?, poster: String?, kind: String, seriesKey: String? = null) {
         if (!Downloads.enabled) { Toast.makeText(act, R.string.dl_disabled, Toast.LENGTH_LONG).show(); return }
         if (url == null || !Downloads.canDownload(url)) { Toast.makeText(act, R.string.dl_unsupported, Toast.LENGTH_LONG).show(); return }
+        // فيه فلاش أو هارد خارجي؟ نسأل وين ينزل (والاختيار ينحفظ للمرات الجاية)
+        if (Downloads.volumes(act).size > 1) { chooseLocation(act) { go(act, key, title, url, poster, kind, seriesKey) }; return }
+        go(act, key, title, url, poster, kind, seriesKey)
+    }
+
+    /** نافذة اختيار مكان التنزيل: ذاكرة الجهاز / فلاش / هارد */
+    fun chooseLocation(act: Activity, then: (() -> Unit)? = null) {
+        val vols = Downloads.volumes(act)
+        val cur = Downloads.current(act)
+        val names = vols.map { (if (it.removable) "💾  " else "📱  ") + it.label + "   (" + act.getString(R.string.dl_free, Downloads.formatSize(it.free)) + ")" }.toTypedArray()
+        AlertDialog.Builder(act).setTitle(R.string.dl_where)
+            .setSingleChoiceItems(names, vols.indexOfFirst { it.dir == cur.dir }.coerceAtLeast(0)) { d, w ->
+                Downloads.choose(act, vols[w]); d.dismiss(); then?.invoke()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun go(act: Activity, key: String, title: String, url: String, poster: String?, kind: String, seriesKey: String?) {
         val free = Downloads.freeSpace(act)
         if (free in 1 until 300L * 1024 * 1024) {
             Toast.makeText(act, act.getString(R.string.dl_no_space, Downloads.formatSize(free)), Toast.LENGTH_LONG).show(); return
@@ -40,6 +59,15 @@ class DownloadsActivity : BaseActivity() {
 
     private lateinit var list: RecyclerView
     private lateinit var empty: TextView
+    private lateinit var hint: TextView
+    private lateinit var locBtn: TextView
+
+    private fun showHint() {
+        val v = Downloads.current(this)
+        hint.text = getString(R.string.dl_hint, Downloads.formatSize(v.free))
+        locBtn.text = "📂  " + getString(R.string.dl_location, v.label)
+        locBtn.visibility = if (Downloads.volumes(this).size > 1) android.view.View.VISIBLE else android.view.View.GONE
+    }
     private var items: List<Downloads.Item> = emptyList()
     private val dp get() = resources.displayMetrics.density
     private fun px(v: Int) = (v * dp).toInt()
@@ -55,11 +83,20 @@ class DownloadsActivity : BaseActivity() {
             text = "⬇  " + getString(R.string.downloads)
             setTextColor(Color.WHITE); textSize = 26f; setTypeface(typeface, Typeface.BOLD)
         })
-        root.addView(TextView(this).apply {
-            text = getString(R.string.dl_hint, Downloads.formatSize(Downloads.freeSpace(this@DownloadsActivity)))
+        hint = TextView(this).apply {
             setTextColor(0xB3FFFFFF.toInt()); textSize = 13f
-            setPadding(0, px(4), 0, px(10))
-        })
+            setPadding(0, px(4), 0, px(6))
+        }
+        root.addView(hint)
+        // زر تغيير مكان التنزيل (يظهر لما يكون فيه فلاش/هارد موصول)
+        locBtn = TextView(this).apply {
+            setTextColor(Color.WHITE); textSize = 14f; setPadding(px(14), px(8), px(14), px(8))
+            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(10).toFloat(); setColor(0x33FFFFFF) }
+            isFocusable = true; isClickable = true
+            setOnClickListener { DownloadUi.chooseLocation(this@DownloadsActivity) { showHint() } }
+        }
+        root.addView(locBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = px(10) })
+        showHint()
         empty = TextView(this).apply {
             text = getString(R.string.dl_empty); setTextColor(0xB3FFFFFF.toInt()); textSize = 16f
             gravity = Gravity.CENTER; setPadding(0, px(40), 0, 0)

@@ -377,4 +377,8 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="actor_works">🎭 %s yapımları</string>
     <string name="multiview_fill">⛶ Ekranı doldur</string>
     <string name="multiview_fit">▭ Tüm görüntü</string>
+    <string name="dl_internal">Cihaz belleği</string>
+    <string name="dl_where">Nereye indirilsin?</string>
+    <string name="dl_free">boş %1$s</string>
+    <string name="dl_location">İndirme yeri: %1$s (değiştirmek için dokun)</string>
 </resources>

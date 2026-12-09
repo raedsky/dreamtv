@@ -377,4 +377,8 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="actor_works">🎭 Obras de %s</string>
     <string name="multiview_fill">⛶ Llenar pantalla</string>
     <string name="multiview_fit">▭ Imagen completa</string>
+    <string name="dl_internal">Memoria del dispositivo</string>
+    <string name="dl_where">¿Dónde descargar?</string>
+    <string name="dl_free">libre %1$s</string>
+    <string name="dl_location">Ubicación: %1$s (pulsa para cambiar)</string>
 </resources>

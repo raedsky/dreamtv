@@ -380,4 +380,8 @@
     <string name="actor_works">🎭 أعمال %s</string>
     <string name="multiview_fill">⛶ ملء الشاشة</string>
     <string name="multiview_fit">▭ الصورة كاملة</string>
+    <string name="dl_internal">ذاكرة الجهاز</string>
+    <string name="dl_where">وين تبي ينزل؟</string>
+    <string name="dl_free">المتاح %1$s</string>
+    <string name="dl_location">مكان التنزيل: %1$s (اضغط للتغيير)</string>
 </resources>

@@ -1,3 +1,5 @@
+• Téléchargement sur clé USB ou disque externe : choisissez appareil ou USB
+• Multi-écran : chaque image reste dans sa case
 • Direct, films et séries s’ouvrent plus vite : chargement en parallèle, affichage immédiat et mise à jour en arrière-plan
 • Multi-écran : la vidéo remplit chaque case, mode 4 écrans plus léger
 • Plus rapide sur les appareils à faible RAM et écrans 4K

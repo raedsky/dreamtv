@@ -47,7 +47,7 @@ class MultiViewActivity : BaseActivity() {
 
     private inner class Cell(val index: Int) {
         val frame = FrameLayout(this@MultiViewActivity)
-        val view = PlayerView(this@MultiViewActivity).apply {
+        val view = (layoutInflater.inflate(R.layout.mv_player, null) as PlayerView).apply {
             useController = false
             resizeMode = if (App.instance.prefs.multiFill) AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
             setShutterBackgroundColor(Color.BLACK)
@@ -75,6 +75,7 @@ class MultiViewActivity : BaseActivity() {
             // اللمس (تابلت/جوال): أول لمسة تحدد الخانة (والصوت ينتقل لها)، ولمسة ثانية على نفس الخانة تفتح قائمة القنوات
             frame.isFocusableInTouchMode = true
             frame.setBackgroundColor(Color.BLACK)
+            frame.clipChildren = true; frame.clipToPadding = true
             frame.addView(view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             frame.addView(hint, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             frame.addView(label, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START))

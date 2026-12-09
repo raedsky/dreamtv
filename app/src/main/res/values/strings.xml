@@ -380,4 +380,8 @@
     <string name="actor_works">🎭 Works of %s</string>
     <string name="multiview_fill">⛶ Fill the screen</string>
     <string name="multiview_fit">▭ Show whole picture</string>
+    <string name="dl_internal">Device storage</string>
+    <string name="dl_where">Where to download?</string>
+    <string name="dl_free">free %1$s</string>
+    <string name="dl_location">Download location: %1$s (tap to change)</string>
 </resources>

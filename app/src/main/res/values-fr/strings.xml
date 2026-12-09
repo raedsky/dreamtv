@@ -377,4 +377,8 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="actor_works">🎭 Œuvres de %s</string>
     <string name="multiview_fill">⛶ Remplir l\'écran</string>
     <string name="multiview_fit">▭ Image entière</string>
+    <string name="dl_internal">Mémoire de l’appareil</string>
+    <string name="dl_where">Où télécharger ?</string>
+    <string name="dl_free">libre %1$s</string>
+    <string name="dl_location">Emplacement : %1$s (appuyez pour changer)</string>
 </resources>
