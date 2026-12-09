@@ -92,12 +92,26 @@ write(pc_path, pc)
 
 # ---- الشعار (أيقونة + بانر التلفزيون) ----
 def fetch_image(url):
+    # بعض الاستضافات تحجب الطلبات الغريبة وترجع صفحة HTML بدل الصورة: نتصرف كمتصفح ونعيد المحاولة
     from PIL import Image
-    req = urllib.request.Request(url, headers={'User-Agent': 'apk-builder'})
-    data = urllib.request.urlopen(req, timeout=60).read()
-    if len(data) > 5 * 1024 * 1024:
-        die('image too large')
-    return Image.open(io.BytesIO(data)).convert('RGBA')
+    import time
+    last = ''
+    for attempt in range(4):
+        data = b''
+        try:
+            req = urllib.request.Request(url + ('&' if '?' in url else '?') + 't=' + str(int(time.time())) + str(attempt), headers={
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+                'Accept': 'image/avif,image/webp,image/png,image/*,*/*;q=0.8'})
+            data = urllib.request.urlopen(req, timeout=60).read()
+            if len(data) > 5 * 1024 * 1024:
+                die('image too large')
+            return Image.open(io.BytesIO(data)).convert('RGBA')
+        except Exception as e:
+            last = f'{e} | first bytes: {data[:120]!r}'
+            time.sleep(3 * (attempt + 1))
+    # ما قدرنا نجيب الصورة: نكمل البناء بالشعار الافتراضي بدل ما يفشل كامل
+    print(f'::warning::could not load image {url}: {last}')
+    return None
 
 
 nodpi = os.path.join(RES, 'drawable-nodpi')
