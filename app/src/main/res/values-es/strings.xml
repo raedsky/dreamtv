@@ -413,4 +413,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="home_latest_movies">Últimas películas</string>
     <string name="home_today_matches">Partidos de hoy</string>
     <string name="home_no_matches">No hay partidos hoy</string>
+    <string name="hdr_unsupported">La pantalla no admite HDR</string>
 </resources>

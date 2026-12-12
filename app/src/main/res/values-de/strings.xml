@@ -410,4 +410,5 @@
     <string name="home_latest_movies">Neueste Filme</string>
     <string name="home_today_matches">Spiele heute</string>
     <string name="home_no_matches">Heute keine Spiele</string>
+    <string name="hdr_unsupported">Bildschirm unterstützt kein HDR</string>
 </resources>

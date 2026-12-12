@@ -416,4 +416,5 @@
     <string name="home_latest_movies">أحدث الأفلام</string>
     <string name="home_today_matches">مباريات اليوم</string>
     <string name="home_no_matches">لا توجد مباريات اليوم</string>
+    <string name="hdr_unsupported">الشاشة لا تدعم HDR</string>
 </resources>

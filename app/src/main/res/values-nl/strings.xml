@@ -410,4 +410,5 @@
     <string name="home_latest_movies">Nieuwste films</string>
     <string name="home_today_matches">Wedstrijden vandaag</string>
     <string name="home_no_matches">Vandaag geen wedstrijden</string>
+    <string name="hdr_unsupported">Scherm ondersteunt geen HDR</string>
 </resources>

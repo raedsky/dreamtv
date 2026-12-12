@@ -413,4 +413,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="home_latest_movies">En yeni filmler</string>
     <string name="home_today_matches">Bugünün maçları</string>
     <string name="home_no_matches">Bugün maç yok</string>
+    <string name="hdr_unsupported">Ekran HDR desteklemiyor</string>
 </resources>

@@ -410,4 +410,5 @@
     <string name="home_latest_movies">সর্বশেষ সিনেমা</string>
     <string name="home_today_matches">আজকের ম্যাচ</string>
     <string name="home_no_matches">আজ কোনো ম্যাচ নেই</string>
+    <string name="hdr_unsupported">স্ক্রিন HDR সমর্থন করে না</string>
 </resources>

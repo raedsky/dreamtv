@@ -280,6 +280,56 @@ class PlayerActivity : BaseActivity() {
     private lateinit var gestures: GestureDetector
     private var hasTouch = false
     private val hideTitle = Runnable { tvTitle.isVisible = false }
+
+    // ---------------- علامة HDR ----------------
+    private var hdrLabel: String? = null
+    private val hideHdr = Runnable { findViewById<View>(R.id.tvHdr)?.isVisible = false }
+
+    /** نوع HDR من بيانات الفيديو (null = فيديو عادي) */
+    private fun hdrOf(f: androidx.media3.common.Format?): String? {
+        f ?: return null
+        if (f.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION || f.codecs?.startsWith("dv") == true) return "DOLBY VISION"
+        return when (f.colorInfo?.colorTransfer) {
+            androidx.media3.common.C.COLOR_TRANSFER_ST2084 -> "HDR10"
+            androidx.media3.common.C.COLOR_TRANSFER_HLG -> "HLG"
+            else -> null
+        }
+    }
+
+    /** الشاشة (أو التلفزيون الموصول) تدعم HDR؟ */
+    @Suppress("DEPRECATION")
+    private fun displayHdr(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < 24) return false
+        val d = (if (android.os.Build.VERSION.SDK_INT >= 30) display else windowManager.defaultDisplay) ?: return false
+        if (android.os.Build.VERSION.SDK_INT >= 34 && d.mode.supportedHdrTypes.isNotEmpty()) return true
+        return d.hdrCapabilities?.supportedHdrTypes?.isNotEmpty() == true
+    }
+
+    /** يحدّث العلامة: [flash] = نعرضها كم ثانية (أول ما يتعرّف على HDR) */
+    private fun showHdr(flash: Boolean) {
+        val tv = findViewById<TextView>(R.id.tvHdr) ?: return
+        tv.removeCallbacks(hideHdr)
+        val label = hdrLabel
+        if (label == null) { tv.isVisible = false; return }
+        val ok = displayHdr()
+        tv.text = if (ok) label else label + "  •  " + getString(R.string.hdr_unsupported)
+        tv.setTextColor(if (ok) 0xFF1A1200.toInt() else android.graphics.Color.WHITE)
+        tv.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 8 * resources.displayMetrics.density
+            if (ok) { orientation = android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT; colors = intArrayOf(0xFFFFD54F.toInt(), 0xFFFFA000.toInt()) }
+            else setColor(0xCC5A4500.toInt())
+        }
+        tv.isVisible = true
+        if (flash) tv.postDelayed(hideHdr, 6000)
+    }
+
+    private fun checkHdr(f: androidx.media3.common.Format?) {
+        val l = hdrOf(f)
+        if (l == hdrLabel) return
+        hdrLabel = l
+        if (l != null) com.mytv.player.data.PLog.add("HDR video: $l (display HDR: ${displayHdr()})")
+        showHdr(flash = true)
+    }
     private var controllerVisible = false
     private val hideOverlay = Runnable { if (!controllerVisible) setOverlayVisible(false) }
 
@@ -337,6 +387,8 @@ class PlayerActivity : BaseActivity() {
             controllerVisible = visibility == View.VISIBLE
             setOverlayVisible(controllerVisible)
             ticker.setSuppressed(controllerVisible || channels.isShown)
+            // علامة HDR تظهر مع أدوات التحكم
+            if (controllerVisible) showHdr(flash = false) else if (hdrLabel != null) findViewById<View>(R.id.tvHdr)?.isVisible = false
             tvTime.removeCallbacks(timeTick)
             if (controllerVisible && !PlayQueue.live) timeTick.run() else tvTime.isVisible = false
             // مسلسل/فيلم: العنوان ورقم الحلقة يظهر مع لوحة المعلومات
@@ -573,6 +625,10 @@ class PlayerActivity : BaseActivity() {
             }
             override fun onVideoSizeChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, v: androidx.media3.common.VideoSize) =
                 L.add("video size ${v.width}x${v.height}")
+            override fun onVideoInputFormatChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, format: androidx.media3.common.Format,
+                                                   decoderReuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?) {
+                runOnUiThread { checkHdr(format) }
+            }
         })
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {

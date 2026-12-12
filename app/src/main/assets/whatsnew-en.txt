@@ -1,1 +1,1 @@
-• New home screen layouts: side menu, bottom bar, top bar, today's matches (Settings → Home screen layout)
+• HDR badge in the player: shows on HDR channels and warns if the display doesn't support it

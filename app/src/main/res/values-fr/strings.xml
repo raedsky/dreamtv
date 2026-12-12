@@ -413,4 +413,5 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="home_latest_movies">Derniers films</string>
     <string name="home_today_matches">Matchs du jour</string>
     <string name="home_no_matches">Aucun match aujourd’hui</string>
+    <string name="hdr_unsupported">L\'écran ne prend pas en charge le HDR</string>
 </resources>

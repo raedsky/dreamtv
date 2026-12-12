@@ -90,6 +90,15 @@
         android:textColor="@android:color/white" android:textSize="20sp" android:textStyle="bold"
         android:layoutDirection="ltr" android:visibility="gone" />
 
+    <!-- علامة HDR: تظهر لما القناة HDR (وتنبيه إذا الشاشة ما تدعمه) -->
+    <TextView
+        android:id="@+id/tvHdr"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="top|end" android:layout_marginTop="88dp" android:layout_marginEnd="24dp"
+        android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="5dp" android:paddingBottom="5dp"
+        android:textColor="#FF1A1200" android:textSize="15sp" android:textStyle="bold"
+        android:letterSpacing="0.06" android:visibility="gone" />
+
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
