@@ -1,1 +1,1 @@
-• L'app ora è in 12 lingue: aggiunti urdu, hindi, bengalese, tedesco, italiano, russo e olandese
+• La numerazione dei canali parte da 1 in ogni pacchetto

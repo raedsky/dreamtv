@@ -214,7 +214,7 @@ class ItemAdapter(
         val item = items[position]
         h.name.text = item.name
         h.fav.isVisible = item.key in favorites()
-        h.num?.text = (if (item.num > 0) item.num else position + 1).toString()
+        h.num?.text = (position + 1).toString() // ترقيم كل باقة يبدأ من 1
         h.itemView.isSelected = item.key == selectedKey
         h.rating?.let { r ->
             r.isVisible = !item.rating.isNullOrBlank()
