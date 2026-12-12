@@ -1,3 +1,4 @@
+• Multi-view: all 4 screens play together automatically; a frozen tile restarts itself
 • Multi-view (2 and 4 screens): lighter and more stable on Xiaomi and Google TV devices
 • Better performance on Xiaomi Mi TV Stick/Box and low-RAM devices: smoother video, faster menus, no more crashes
 • Internet speed test in Settings: ping, download, upload and your provider name

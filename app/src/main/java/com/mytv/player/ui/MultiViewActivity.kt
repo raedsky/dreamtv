@@ -65,6 +65,8 @@ class MultiViewActivity : BaseActivity() {
         var lastFrames = -1
         var stillFor = 0          // كم فحص متتالي والصورة واقفة
         var startedAt = 0L        // آخر مرة اشتغلت فيها الخانة (للأقدم)
+        var retries = 0           // محاولات إعادة التشغيل التلقائية
+        var sw = false            // مفكّك الجهاز ما كفّى: هذي الخانة بالمفكّك البرمجي (بدقة صغيرة)
         val note = TextView(this@MultiViewActivity).apply {
             setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.CENTER
             setBackgroundColor(0xCC000000.toInt()); setPadding(24, 24, 24, 24); visibility = View.GONE
@@ -93,22 +95,21 @@ class MultiViewActivity : BaseActivity() {
         }
 
         fun play(i: Int) {
-            // الجهاز ما يتحمّل أكثر من حد معيّن: نوقف أقدم خانة (غير المحددة) قبل تشغيل الجديدة
-            if (player == null) makeRoom(this)
+            if (entry != i) { retries = 0; sw = false }
             entry = i
             val e = entries[i]
-            val p = player ?: Players.create(this@MultiViewActivity, live = true, multi = true).also { np ->
+            val p = player ?: Players.create(this@MultiViewActivity, live = true, multi = true, preferSw = sw).also { np ->
                 player = np; view.player = np
                 np.addListener(object : androidx.media3.common.Player.Listener {
                     override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
                         if (player !== np) return
-                        // مفكّك الجهاز ما عاد فيه مكان: نحفظ الحد ونوقف هذي الخانة بدل ما يعلّق الجهاز
-                        val decoder = error.errorCode in 4001..4006
-                        val others = cells.count { it.active && it !== this@Cell }
-                        if (decoder && others >= 1) {
-                            App.instance.prefs.multiMax = others.coerceIn(1, 3)
-                            park(getString(R.string.multiview_limit, others))
-                        } else park(getString(R.string.multiview_parked))
+                        // كل الخانات لازم تشتغل: نعيد المحاولة تلقائياً (ولو مفكّك الجهاز خلص، نكمل بالبرمجي بدقة صغيرة)
+                        if (error.errorCode in 4001..4006) sw = true
+                        val again = entry
+                        release()
+                        if (again < 0 || retries >= 5) return
+                        retries++
+                        grid.postDelayed({ if (!isFinishing && entry == again && player == null) play(again) }, 1500L * retries)
                     }
                 })
             }
@@ -117,6 +118,7 @@ class MultiViewActivity : BaseActivity() {
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().apply {
                 // الأجهزة الضعيفة (شاومي): دقة أخف حتى مع شاشتين
                 when {
+                    sw -> setMaxVideoSize(640, 360)
                     layoutCount == 4 && App.lowEnd -> setMaxVideoSize(854, 480)
                     layoutCount == 4 || App.lowEnd -> setMaxVideoSize(1280, 720)
                     else -> clearVideoSizeConstraints()
@@ -124,11 +126,11 @@ class MultiViewActivity : BaseActivity() {
             }.build()
             p.setMediaItem(Players.mediaItem(e.url)); p.prepare(); p.playWhenReady = true
             // 4 شاشات: إذا للقناة نسخة SD نشغّلها بدل HD (فك ترميز أخف = الخانات اللي تحت ما تبطّئ)
-            if (layoutCount == 4 || App.lowEnd) {
+            if (layoutCount == 4 || App.lowEnd || sw) {
                 val forEntry = i
                 lifecycleScope.launch {
                     val sd = com.mytv.player.data.Backup.lighter(e) ?: return@launch
-                    if (entry != forEntry || player !== p || (layoutCount != 4 && !App.lowEnd)) return@launch
+                    if (entry != forEntry || player !== p || (layoutCount != 4 && !App.lowEnd && !sw)) return@launch
                     p.setMediaItem(Players.mediaItem(sd)); p.prepare(); p.playWhenReady = true
                     label.text = e.title + "  · SD"
                 }
@@ -171,12 +173,7 @@ class MultiViewActivity : BaseActivity() {
         hw.coerceIn(1, if (App.lowEnd) 2 else 4)
     }
 
-    private fun makeRoom(target: Cell) {
-        val running = cells.filter { it.active && it !== target }
-        if (running.size < maxActive) return
-        val victim = running.filter { !it.frame.hasFocus() }.minByOrNull { it.startedAt } ?: return
-        victim.park(getString(R.string.multiview_parked))
-    }
+
 
     /** فحص كل 3 ثواني: خانة صورتها واقفة والجهاز شغّال قنوات ثانية ⇒ الجهاز وصل حده */
     private val watchdog = object : Runnable {
@@ -187,12 +184,11 @@ class MultiViewActivity : BaseActivity() {
                 if (p.isPlaying && frames == c.lastFrames) c.stillFor++ else c.stillFor = 0
                 c.lastFrames = frames
             }
-            val stuck = cells.firstOrNull { it.active && it.stillFor >= 3 && !it.frame.hasFocus() }
-            val moving = cells.count { it.active && it.stillFor == 0 }
-            if (stuck != null && moving >= 1) {
-                // نحفظ حد الجهاز عشان المرات الجاية نوقف القديمة بدل ما تتجمد
-                App.instance.prefs.multiMax = moving.coerceIn(1, 3)
-                stuck.park(getString(R.string.multiview_limit, moving))
+            // خانة صورتها واقفة 9 ثواني: نعيد تشغيلها (بدون ما نوقف أي خانة)
+            for (c in cells) if (c.active && c.stillFor >= 3 && c.entry >= 0 && c.retries < 5) {
+                c.retries++; c.stillFor = 0
+                if (c.retries >= 2) c.sw = true
+                val e = c.entry; c.release(); c.play(e)
             }
             grid.postDelayed(this, 3000)
         }
@@ -209,11 +205,30 @@ class MultiViewActivity : BaseActivity() {
         build()
         // أول خانة = القناة الحالية، والباقي القنوات اللي بعدها
         val start = p.second.coerceIn(0, entries.size - 1)
-        cells[0].play(start)
-        // الخانة الثانية بعد ما تثبت الأولى (تشغيل الاثنين مع بعض يضغط الجهاز الضعيف)
-        if (entries.size > 1) grid.postDelayed({ if (!isFinishing && cells[1].entry < 0 && layoutCount >= 2) cells[1].play((start + 1) % entries.size) }, if (App.lowEnd) 1500L else 0L)
+        start0 = start
+        fillAll()
         cells[0].frame.post { cells[0].frame.requestFocus() }
         grid.postDelayed(watchdog, 6000)
+    }
+
+    private var start0 = 0
+
+    /** كل الخانات تشتغل: الفاضية تاخذ القنوات اللي بعد الحالية (وحدة ورا الثانية عشان ما ينضغط الجهاز) */
+    private fun fillAll() {
+        val used = cells.take(layoutCount).mapNotNull { c -> c.entry.takeIf { it >= 0 } }.toMutableSet()
+        var next = start0
+        var delay = 0L
+        for (c in cells.take(layoutCount)) {
+            if (c.active) continue
+            val e = if (c.entry >= 0) c.entry else {
+                if (entries.isEmpty()) return
+                var n = next; var guard = 0
+                while (n in used && guard++ < entries.size) n = (n + 1) % entries.size
+                used += n; next = (n + 1) % entries.size; n
+            }
+            if (delay == 0L) c.play(e) else grid.postDelayed({ if (!isFinishing && !c.active) c.play(e) }, delay)
+            delay += if (App.lowEnd) 1200L else 400L
+        }
     }
 
     private fun build() {
@@ -242,10 +257,10 @@ class MultiViewActivity : BaseActivity() {
             .setSingleChoiceItems(names, c.entry) { d, w -> c.play(w); focusAudio(c); d.dismiss() }
             .setNeutralButton(if (layoutCount == 4) R.string.multiview_two else R.string.multiview_four) { _, _ ->
                 layoutCount = if (layoutCount == 4) 2 else 4
-                if (layoutCount == 4) App.instance.prefs.multiMax = 0   // نعيد تجربة حد الجهاز
                 build(); cells[0].frame.requestFocus()
-                // نعيد تشغيل الخانات بالجودة المناسبة للتقسيم الجديد (SD مع 4، الأصلية مع 2)
+                // نعيد تشغيل الخانات بالجودة المناسبة للتقسيم الجديد (SD مع 4، الأصلية مع 2)، والفاضية تتعبّى
                 for (x in cells.take(layoutCount)) if (x.active && x.entry >= 0) x.play(x.entry)
+                fillAll()
             }
             .setNegativeButton(if (App.instance.prefs.multiFill) R.string.multiview_fit else R.string.multiview_fill) { _, _ ->
                 App.instance.prefs.multiFill = !App.instance.prefs.multiFill

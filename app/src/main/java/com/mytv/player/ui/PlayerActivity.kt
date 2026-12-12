@@ -119,7 +119,7 @@ object Players {
             .setExtensionRendererMode(if (live) androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
                 else androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
             .setEnableDecoderFallback(true)
-        if (multi) {
+        if (multi && !preferSw) {
             // مفكّكات الشاشة (العتاد) فقط للفيديو؛ لو خلصت، الخانة تتوقف بدل ما تنتقل للمعالج وتعلّق الباقي
             renderers.setMediaCodecSelector { mime, secure, tunneling ->
                 val all = androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)

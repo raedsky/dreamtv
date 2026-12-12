@@ -1,3 +1,4 @@
+• Çoklu ekran: 4 ekranın hepsi birlikte oynar; donan ekran kendini yeniden başlatır
 • Çoklu ekran (2 ve 4): Xiaomi ve Google TV cihazlarda daha hafif ve kararlı
 • Xiaomi Mi TV Stick/Box ve düşük RAM'li cihazlarda daha iyi performans: daha akıcı video, daha hızlı menüler
 • Ayarlarda internet hız testi: ping, indirme, yükleme ve sağlayıcı adı
