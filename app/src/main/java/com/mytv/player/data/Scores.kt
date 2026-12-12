@@ -83,7 +83,14 @@ object Scores {
 
     // ---------------- الجلب ----------------
 
-    fun apiUrl() = PanelConfig.API_URL.substringBeforeLast('/') + "/sports_api.php?lang=" + App.instance.lang()
+    /** الموزع يختار دوريات تطبيقه/مشتركيه من لوحته: نرسل كود التطبيق ورمز الجهاز */
+    fun apiUrl(): String {
+        val enc = { v: String -> java.net.URLEncoder.encode(v, "UTF-8") }
+        val mac = runCatching { Panel.deviceIds(App.instance).first }.getOrNull()
+        return PanelConfig.API_URL.substringBeforeLast('/') + "/sports_api.php?lang=" + App.instance.lang() +
+            (if (PanelConfig.RESELLER.isNotBlank()) "&r=" + enc(PanelConfig.RESELLER) else "") +
+            (mac?.let { "&mac=" + enc(it) } ?: "")
+    }
 
     suspend fun fetch(force: Boolean = false): List<Match>? = withContext(Dispatchers.IO) {
         if (!force && System.currentTimeMillis() - fetchedAt < 40_000 && matches.isNotEmpty()) return@withContext matches

@@ -1,3 +1,4 @@
+• Sports: Saudi First Division added; leagues follow your provider's selection
 • Voice commands 🎤: tap the mic (Home, sections, player menu) or the remote's search key and say “Play MBC 1”, “Open movies”, “Channel 5”; in the player “Pause / Next / Previous”. Also works with Google Assistant: “Play … on DreamTV”
 • Multi-view: all 4 screens play together automatically; a frozen tile restarts itself
 • Multi-view (2 and 4 screens): lighter and more stable on Xiaomi and Google TV devices
