@@ -1,3 +1,4 @@
+• Comandos de voz 🎤: pulsa el micrófono y di «Pon MBC 1», «Abrir películas», «Canal 5»; en el reproductor «Pausa / Siguiente / Anterior»
 • Multipantalla: las 4 pantallas se reproducen a la vez; una pantalla congelada se reinicia sola
 • Multipantalla (2 y 4): más ligera y estable en Xiaomi y Google TV
 • Mejor rendimiento en Xiaomi Mi TV Stick/Box y equipos con poca RAM: vídeo más fluido y menús más rápidos

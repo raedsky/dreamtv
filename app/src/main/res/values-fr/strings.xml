@@ -397,4 +397,8 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="dl_pick_folder">Choisir un dossier sur USB / disque…</string>
     <string name="dl_pick_unsupported">Cet appareil ne permet pas de choisir un dossier</string>
     <string name="dl_location_title">Emplacement des téléchargements</string>
+    <string name="voice">Commandes vocales</string>
+    <string name="voice_prompt">Dites une chaîne, un film ou une série… ex. « Mets MBC 1 »</string>
+    <string name="voice_not_found">Introuvable : %1$s</string>
+    <string name="voice_unsupported">La reconnaissance vocale n\'est pas disponible sur cet appareil</string>
 </resources>

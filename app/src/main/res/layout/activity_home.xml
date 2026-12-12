@@ -192,6 +192,10 @@
                         <com.mytv.player.ui.GradientImageView style="@style/DreamSmallIcon" android:src="@drawable/ic_download" />
                         <TextView style="@style/DreamSmallText" android:text="@string/downloads" />
                     </LinearLayout>
+                    <LinearLayout android:id="@+id/btnVoice" style="@style/DreamSmall">
+                        <com.mytv.player.ui.GradientImageView style="@style/DreamSmallIcon" android:src="@drawable/ic_mic" />
+                        <TextView style="@style/DreamSmallText" android:text="@string/voice" />
+                    </LinearLayout>
                     <LinearLayout android:id="@+id/btnSports" style="@style/DreamSmall">
                         <com.mytv.player.ui.GradientImageView style="@style/DreamSmallIcon" android:src="@drawable/ic_sports" />
                         <TextView style="@style/DreamSmallText" android:text="@string/sports" />

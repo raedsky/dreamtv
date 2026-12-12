@@ -400,4 +400,8 @@
     <string name="dl_pick_folder">اختيار مجلد في الفلاش / الهارد…</string>
     <string name="dl_pick_unsupported">الجهاز ما يدعم اختيار مجلد</string>
     <string name="dl_location_title">مكان التنزيل</string>
+    <string name="voice">أوامر صوتية</string>
+    <string name="voice_prompt">قل اسم قناة أو فيلم أو مسلسل… مثلاً «شغّل ام بي سي ون»</string>
+    <string name="voice_not_found">ما لقيت: %1$s</string>
+    <string name="voice_unsupported">الجهاز ما يدعم التعرّف على الصوت</string>
 </resources>

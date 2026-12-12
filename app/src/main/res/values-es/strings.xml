@@ -397,4 +397,8 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="dl_pick_folder">Elegir carpeta en USB / disco…</string>
     <string name="dl_pick_unsupported">Este dispositivo no permite elegir carpeta</string>
     <string name="dl_location_title">Ubicación de descargas</string>
+    <string name="voice">Comandos de voz</string>
+    <string name="voice_prompt">Di un canal, película o serie… p. ej. «Pon MBC 1»</string>
+    <string name="voice_not_found">No se encontró: %1$s</string>
+    <string name="voice_unsupported">El reconocimiento de voz no está disponible en este dispositivo</string>
 </resources>

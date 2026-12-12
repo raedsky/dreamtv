@@ -133,6 +133,7 @@ class BrowseActivity : BaseActivity() {
         btnSort = findViewById(R.id.btnSort)
         btnSort.setOnClickListener { chooseSort() }
         findViewById<View>(R.id.btnSortIcon).setOnClickListener { chooseSort() }
+        findViewById<View>(R.id.btnMic).setOnClickListener { startVoice() }
         updateSortLabel()
         progress = findViewById(R.id.progress)
 

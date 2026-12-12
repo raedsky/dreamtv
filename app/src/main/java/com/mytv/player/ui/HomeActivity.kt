@@ -64,7 +64,7 @@ class HomeActivity : BaseActivity() {
 
         // تكبير بسيط للعنصر المحدد بالريموت
         for (id in intArrayOf(R.id.tileLive, R.id.tileMovies, R.id.tileSeries,
-                R.id.btnDownloads, R.id.btnSports, R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
+                R.id.btnDownloads, R.id.btnVoice, R.id.btnSports, R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
             findViewById<View>(id).setOnFocusChangeListener { v, has ->
                 val big = v.id == R.id.tileLive || v.id == R.id.tileMovies || v.id == R.id.tileSeries
                 val s = if (has) (if (big) 1.07f else 1.14f) else 1f
@@ -76,7 +76,7 @@ class HomeActivity : BaseActivity() {
         // نجهّز المباشر والأفلام والمسلسلات بالخلفية من أول ما يفتح التطبيق
         if (app.prefs.profile != null) app.repo.prefetch()
         // فتح التطبيق: نرجع لآخر قناة ونشغّلها مباشرة
-        if (savedInstanceState == null && app.prefs.autoplayLast && app.prefs.profile != null &&
+        if (savedInstanceState == null && (intent?.action ?: Intent.ACTION_MAIN) == Intent.ACTION_MAIN && app.prefs.autoplayLast && app.prefs.profile != null &&
             app.groups.recents(ContentType.LIVE).isNotEmpty() &&
             !(PanelConfig.enabled && Panel.cached()?.device?.allowed == false)) {
             BrowseActivity.startAutoplay(this)
@@ -101,11 +101,24 @@ class HomeActivity : BaseActivity() {
         lifecycleScope.launch { runCatching { BgJob.work(applicationContext, background = false) } }
         // مزامنة المفضلة مع اللوحة (تنتقل مع العميل لو غيّر الجهاز)
         lifecycleScope.launch { com.mytv.player.data.FavSync.run() }
+        findViewById<View>(R.id.btnVoice)?.setOnClickListener { startVoice() }
+        handleVoiceIntent(intent)
+    }
+
+    /** طلب من مساعد قوقل («شغّل MBC على dreamtv») أو البحث العام */
+    private fun handleVoiceIntent(i: Intent?) {
+        i ?: return
+        if (i.action !in setOf(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH, Intent.ACTION_SEARCH, "com.google.android.gms.actions.SEARCH_ACTION")) return
+        val q = i.getStringExtra(android.app.SearchManager.QUERY)?.trim().orEmpty()
+        i.action = Intent.ACTION_MAIN
+        if (q.isEmpty() || app.prefs.profile == null) return
+        Voice.handle(this, listOf(q))
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleOpenSeries(intent)
+        handleVoiceIntent(intent)
     }
 
     /** من إشعار «حلقة جديدة»: نفتح المسلسل */

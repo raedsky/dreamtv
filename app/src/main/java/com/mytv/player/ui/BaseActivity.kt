@@ -72,6 +72,25 @@ open class BaseActivity : AppCompatActivity() {
      */
     protected open val immersive: Boolean get() = true
 
+    // ===== الأوامر الصوتية (زر المايك أو زر البحث في الريموت) =====
+    private val voiceLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        if (r.resultCode == RESULT_OK) Voice.handle(this, Voice.results(r.data))
+    }
+
+    fun startVoice() {
+        try { voiceLauncher.launch(Voice.intent(this)) } catch (_: Exception) {
+            android.widget.Toast.makeText(this, com.mytv.player.R.string.voice_unsupported, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_SEARCH || event.keyCode == android.view.KeyEvent.KEYCODE_VOICE_ASSIST) {
+            if (event.action == android.view.KeyEvent.ACTION_UP && event.repeatCount == 0) startVoice()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     private fun applyImmersive() {
         if (!immersive) return
         runCatching {

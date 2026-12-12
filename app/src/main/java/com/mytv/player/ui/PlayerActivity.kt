@@ -378,6 +378,24 @@ class PlayerActivity : BaseActivity() {
         if (::playerView.isInitialized) { initPlayer(); ticker.start() }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // أوامر صوتية للمشغّل: «وقف» «كمل» «التالي» «السابق» «قدّم» «رجّع» «اطلع»
+        Voice.playerHook = { t ->
+            val p = player
+            when (Voice.playerCommand(t)) {
+                "pause" -> { p?.pause(); true }
+                "play" -> { p?.play(); true }
+                "next" -> { zap(1); true }
+                "prev" -> { zap(-1); true }
+                "fwd" -> { p?.let { it.seekTo(it.currentPosition + 30_000) }; true }
+                "rew" -> { p?.let { it.seekTo((it.currentPosition - 30_000).coerceAtLeast(0)) }; true }
+                "exit" -> { finish(); true }
+                else -> false
+            }
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         saveProgress()
@@ -839,6 +857,8 @@ class PlayerActivity : BaseActivity() {
         val S = com.mytv.player.data.Scores
         labels += "⚽  " + getString(R.string.ticker_setting) + ": " + S.modeLabel(this)
         actions += { S.chooseMode(this) { ticker.setSuppressed(controllerVisible) } }
+        labels += "🎤  " + getString(R.string.voice)
+        actions += { startVoice() }
         AlertDialog.Builder(this).setTitle(e.title)
             .setItems(labels.toTypedArray()) { _, w -> actions[w]() }
             .show()

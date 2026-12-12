@@ -397,4 +397,8 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="dl_pick_folder">USB / diskte klasör seç…</string>
     <string name="dl_pick_unsupported">Bu cihaz klasör seçmeyi desteklemiyor</string>
     <string name="dl_location_title">İndirme konumu</string>
+    <string name="voice">Sesli komutlar</string>
+    <string name="voice_prompt">Bir kanal, film veya dizi söyleyin… örn. “MBC 1 aç”</string>
+    <string name="voice_not_found">Bulunamadı: %1$s</string>
+    <string name="voice_unsupported">Bu cihazda ses tanıma yok</string>
 </resources>

@@ -45,6 +45,12 @@
                     android:textSize="15sp" />
             </LinearLayout>
             <ImageButton
+                android:id="@+id/btnMic"
+                style="@style/IboIconBtn"
+                android:layout_marginStart="12dp"
+                android:contentDescription="@string/voice"
+                android:src="@drawable/ic_mic" />
+            <ImageButton
                 android:id="@+id/btnSortIcon"
                 style="@style/IboIconBtn"
                 android:layout_marginStart="12dp"

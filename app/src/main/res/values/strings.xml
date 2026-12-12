@@ -400,4 +400,8 @@
     <string name="dl_pick_folder">Choose a folder on USB / hard drive…</string>
     <string name="dl_pick_unsupported">This device doesn\'t support choosing a folder</string>
     <string name="dl_location_title">Download location</string>
+    <string name="voice">Voice commands</string>
+    <string name="voice_prompt">Say a channel, movie or series… e.g. “Play MBC 1”</string>
+    <string name="voice_not_found">Couldn\'t find: %1$s</string>
+    <string name="voice_unsupported">Voice recognition isn\'t available on this device</string>
 </resources>
