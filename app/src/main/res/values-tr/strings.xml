@@ -19,6 +19,8 @@
     <string name="edit_account">Aboneliği değiştir</string>
     <string name="logout">Çıkış yap</string>
     <string name="data_cleared">Veriler yeniden yüklenecek</string>
+    <string name="data_updated">İçerik güncellendi ✓</string>
+    <string name="data_update_failed">Güncellenemedi — önceki liste hâlâ kullanılabilir</string>
     <string name="all">Tümü</string>
     <string name="favorites">Favoriler</string>
     <string name="add_group">Grup ekle</string>

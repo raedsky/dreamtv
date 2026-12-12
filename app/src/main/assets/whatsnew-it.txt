@@ -1,1 +1,1 @@
-• La numerazione dei canali parte da 1 in ogni pacchetto
+• "Ricarica dati" ora in background: le sezioni si aprono subito

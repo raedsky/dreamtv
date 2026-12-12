@@ -19,6 +19,8 @@
     <string name="edit_account">Changer d\'abonnement</string>
     <string name="logout">Déconnexion</string>
     <string name="data_cleared">Les données vont être rechargées</string>
+    <string name="data_updated">Contenu mis à jour ✓</string>
+    <string name="data_update_failed">Échec de la mise à jour — la liste précédente reste disponible</string>
     <string name="all">Tout</string>
     <string name="favorites">Favoris</string>
     <string name="add_group">Ajouter un groupe</string>

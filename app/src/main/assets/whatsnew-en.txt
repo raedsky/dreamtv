@@ -1,1 +1,1 @@
-• Channel numbers now start from 1 in every package
+• "Reload data" now runs in the background: sections open instantly while updating

@@ -18,6 +18,8 @@
     <string name="edit_account">Abo ändern</string>
     <string name="logout">Abmelden</string>
     <string name="data_cleared">Daten werden neu geladen</string>
+    <string name="data_updated">Inhalte aktualisiert ✓</string>
+    <string name="data_update_failed">Aktualisierung fehlgeschlagen — die vorherige Liste bleibt verfügbar</string>
     <string name="all">Alle</string>
     <string name="favorites">Favoriten</string>
     <string name="add_group">Gruppe hinzufügen</string>

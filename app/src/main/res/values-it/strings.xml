@@ -18,6 +18,8 @@
     <string name="edit_account">Cambia abbonamento</string>
     <string name="logout">Esci</string>
     <string name="data_cleared">I dati verranno ricaricati</string>
+    <string name="data_updated">Contenuti aggiornati ✓</string>
+    <string name="data_update_failed">Aggiornamento non riuscito — l’elenco precedente è ancora disponibile</string>
     <string name="all">Tutti</string>
     <string name="favorites">Preferiti</string>
     <string name="add_group">Aggiungi gruppo</string>

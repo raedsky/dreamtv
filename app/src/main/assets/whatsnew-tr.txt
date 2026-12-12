@@ -1,1 +1,1 @@
-• Kanal numaraları her pakette 1'den başlar
+• "Verileri yenile" artık arka planda: bölümler anında açılır

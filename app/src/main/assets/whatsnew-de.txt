@@ -1,1 +1,1 @@
-• Kanalnummern beginnen in jedem Paket bei 1
+• „Daten neu laden“ läuft jetzt im Hintergrund: Bereiche öffnen sofort

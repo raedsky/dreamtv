@@ -45,8 +45,12 @@ class HomeActivity : BaseActivity() {
 
         findViewById<View>(R.id.btnPlaylists).setOnClickListener { showPlaylists() }
         findViewById<View>(R.id.btnReload).setOnClickListener {
-            app.repo.clear()
+            if (app.repo.reloading) return@setOnClickListener
             Toast.makeText(this, R.string.data_cleared, Toast.LENGTH_SHORT).show()
+            val ctx = applicationContext
+            app.repo.reloadAll { ok ->
+                Toast.makeText(ctx, if (ok) R.string.data_updated else R.string.data_update_failed, Toast.LENGTH_SHORT).show()
+            }
         }
         findViewById<View>(R.id.btnDownloads).setOnClickListener { startActivity(Intent(this, DownloadsActivity::class.java)) }
         findViewById<View>(R.id.btnSports).setOnClickListener { startActivity(Intent(this, SportsActivity::class.java)) }

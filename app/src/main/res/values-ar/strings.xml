@@ -22,6 +22,8 @@
     <string name="edit_account">تغيير الاشتراك</string>
     <string name="logout">تسجيل الخروج</string>
     <string name="data_cleared">سيتم تحديث البيانات</string>
+    <string name="data_updated">تم تحديث المحتوى ✓</string>
+    <string name="data_update_failed">تعذّر التحديث — القائمة السابقة ما زالت متاحة</string>
 
     <string name="all">الكل</string>
     <string name="favorites">المفضلة</string>

@@ -1,1 +1,1 @@
-• La numeración de canales empieza en 1 en cada paquete
+• "Recargar datos" ahora funciona en segundo plano: las secciones abren al instante

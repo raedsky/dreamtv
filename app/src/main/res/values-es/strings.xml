@@ -19,6 +19,8 @@
     <string name="edit_account">Cambiar suscripción</string>
     <string name="logout">Cerrar sesión</string>
     <string name="data_cleared">Los datos se recargarán</string>
+    <string name="data_updated">Contenido actualizado ✓</string>
+    <string name="data_update_failed">No se pudo actualizar — la lista anterior sigue disponible</string>
     <string name="all">Todo</string>
     <string name="favorites">Favoritos</string>
     <string name="add_group">Añadir grupo</string>

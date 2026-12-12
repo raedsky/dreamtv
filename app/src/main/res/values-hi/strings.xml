@@ -18,6 +18,8 @@
     <string name="edit_account">सब्सक्रिप्शन बदलें</string>
     <string name="logout">लॉग आउट</string>
     <string name="data_cleared">डेटा फिर से लोड होगा</string>
+    <string name="data_updated">सामग्री अपडेट हो गई ✓</string>
+    <string name="data_update_failed">अपडेट नहीं हो सका — पिछली सूची अभी भी उपलब्ध है</string>
     <string name="all">सभी</string>
     <string name="favorites">पसंदीदा</string>
     <string name="add_group">ग्रुप जोड़ें</string>

@@ -18,6 +18,8 @@
     <string name="edit_account">Сменить подписку</string>
     <string name="logout">Выйти</string>
     <string name="data_cleared">Данные будут загружены заново</string>
+    <string name="data_updated">Контент обновлён ✓</string>
+    <string name="data_update_failed">Не удалось обновить — прежний список по-прежнему доступен</string>
     <string name="all">Все</string>
     <string name="favorites">Избранное</string>
     <string name="add_group">Добавить группу</string>

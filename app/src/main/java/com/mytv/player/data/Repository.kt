@@ -261,6 +261,40 @@ class Repository(private val prefs: Prefs) {
         runCatching { xtream(p).authenticate() }.getOrNull()
     }
 
+    @Volatile var reloading = false
+
+    /**
+     * زر «تحديث البيانات»: ننزّل الأقسام الثلاثة من جديد بالخلفية، والقوائم الحالية تبقى
+     * تفتح فوراً لين يخلص التحديث (كان يمسح كل شي فيصير فتح المباشر/الأفلام/المسلسلات بطيء).
+     */
+    fun reloadAll(onDone: (Boolean) -> Unit) {
+        val p = prefs.profile ?: run { clear(); onDone(true); return }
+        if (reloading) return
+        reloading = true
+        bgScope.launch {
+            val types = ContentType.values().toList()
+            val ok: Boolean = try {
+                if (p.kind != Profile.XTREAM) {
+                    val fresh = runCatching { fetchM3u(p.m3uUrl) }.getOrNull()
+                    if (fresh.isNullOrEmpty()) false else {
+                        mutex.withLock {
+                            m3u = fresh
+                            for (t in types) { cache[t] = loadM3u(p, t, false); loadedAt[t] = System.currentTimeMillis() }
+                        }
+                        true
+                    }
+                } else if (App.lowEnd) {
+                    types.map { t -> runCatching { loadRaw(t, force = true) }.isSuccess }.all { it }
+                } else {
+                    kotlinx.coroutines.coroutineScope {
+                        types.map { t -> async { runCatching { loadRaw(t, force = true) }.isSuccess } }.map { it.await() }
+                    }.all { it }
+                }
+            } finally { reloading = false }
+            withContext(Dispatchers.Main) { onDone(ok) }
+        }
+    }
+
     fun clear() {
         // «تحديث المحتوى»: نمسح النسخ المحفوظة عشان ينزل من جديد
         App.instance.filesDir.listFiles { f -> f.name.startsWith("catalog_") }?.forEach { it.delete() }

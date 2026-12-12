@@ -1,1 +1,1 @@
-• Kanaalnummers beginnen in elk pakket bij 1
+• "Gegevens vernieuwen" draait nu op de achtergrond: secties openen direct

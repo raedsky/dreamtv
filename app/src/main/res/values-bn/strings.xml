@@ -18,6 +18,8 @@
     <string name="edit_account">সাবস্ক্রিপশন বদলান</string>
     <string name="logout">লগ আউট</string>
     <string name="data_cleared">ডেটা আবার লোড হবে</string>
+    <string name="data_updated">কনটেন্ট আপডেট হয়েছে ✓</string>
+    <string name="data_update_failed">আপডেট করা যায়নি — আগের তালিকা এখনও আছে</string>
     <string name="all">সব</string>
     <string name="favorites">প্রিয়</string>
     <string name="add_group">গ্রুপ যোগ করুন</string>

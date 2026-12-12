@@ -1,1 +1,1 @@
-• La numérotation des chaînes commence à 1 dans chaque bouquet
+• « Actualiser » fonctionne en arrière-plan : les sections s’ouvrent instantanément

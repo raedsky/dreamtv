@@ -18,6 +18,8 @@
     <string name="edit_account">Abonnement wijzigen</string>
     <string name="logout">Uitloggen</string>
     <string name="data_cleared">Gegevens worden opnieuw geladen</string>
+    <string name="data_updated">Inhoud bijgewerkt ✓</string>
+    <string name="data_update_failed">Bijwerken mislukt — de vorige lijst is nog beschikbaar</string>
     <string name="all">Alles</string>
     <string name="favorites">Favorieten</string>
     <string name="add_group">Groep toevoegen</string>

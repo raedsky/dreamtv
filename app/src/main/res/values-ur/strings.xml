@@ -18,6 +18,8 @@
     <string name="edit_account">سبسکرپشن تبدیل کریں</string>
     <string name="logout">لاگ آؤٹ</string>
     <string name="data_cleared">ڈیٹا دوبارہ لوڈ ہوگا</string>
+    <string name="data_updated">مواد اپ ڈیٹ ہو گیا ✓</string>
+    <string name="data_update_failed">اپ ڈیٹ نہیں ہو سکا — پچھلی فہرست ابھی دستیاب ہے</string>
     <string name="all">سب</string>
     <string name="favorites">پسندیدہ</string>
     <string name="add_group">گروپ شامل کریں</string>

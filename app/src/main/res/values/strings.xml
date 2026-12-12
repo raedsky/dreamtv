@@ -22,6 +22,8 @@
     <string name="edit_account">Change subscription</string>
     <string name="logout">Log out</string>
     <string name="data_cleared">Data will be reloaded</string>
+    <string name="data_updated">Content updated ✓</string>
+    <string name="data_update_failed">Update failed — the previous list is still available</string>
 
     <string name="all">All</string>
     <string name="favorites">Favorites</string>
