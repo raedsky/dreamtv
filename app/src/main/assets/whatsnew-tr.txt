@@ -1,3 +1,4 @@
+• 12 dil: Urduca, Hintçe, Bengalce, Almanca, İtalyanca, Rusça ve Felemenkçe eklendi
 • Sunucu adresi değişirse uygulama otomatik geçer, yeniden giriş gerekmez
 • Spor: Suudi 1. Lig eklendi
 • Sesli komutlar 🎤: mikrofona basıp “MBC 1 aç”, “Filmleri aç”, “Kanal 5” deyin; oynatıcıda “Durdur / Sonraki / Önceki”

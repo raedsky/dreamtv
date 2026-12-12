@@ -32,7 +32,8 @@ object Voice {
         .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
 
     private fun langTag(): String = when (App.instance.lang()) {
-        "ar" -> "ar-SA"; "fr" -> "fr-FR"; "es" -> "es-ES"; "tr" -> "tr-TR"; else -> "en-US"
+        "ar" -> "ar-SA"; "fr" -> "fr-FR"; "es" -> "es-ES"; "tr" -> "tr-TR"; "ur" -> "ur-PK"; "hi" -> "hi-IN"
+        "bn" -> "bn-BD"; "de" -> "de-DE"; "it" -> "it-IT"; "ru" -> "ru-RU"; "nl" -> "nl-NL"; else -> "en-US"
     }
 
     fun results(data: Intent?): List<String> =

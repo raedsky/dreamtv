@@ -1,3 +1,4 @@
+• 12 app languages: added Urdu, Hindi, Bengali, German, Italian, Russian and Dutch
 • If your provider changes the server host, the app switches automatically — no need to log in again
 • Sports: Saudi First Division added; leagues follow your provider's selection
 • Voice commands 🎤: tap the mic (Home, sections, player menu) or the remote's search key and say “Play MBC 1”, “Open movies”, “Channel 5”; in the player “Pause / Next / Previous”. Also works with Google Assistant: “Play … on DreamTV”

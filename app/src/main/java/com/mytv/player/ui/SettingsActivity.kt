@@ -281,7 +281,8 @@ class SettingsActivity : BaseActivity() {
 
     private val languages = listOf(
         "" to null, "en" to "English", "ar" to "العربية", "fr" to "Français",
-        "tr" to "Türkçe", "es" to "Español"
+        "tr" to "Türkçe", "es" to "Español", "ur" to "اردو", "hi" to "हिन्दी",
+        "bn" to "বাংলা", "de" to "Deutsch", "it" to "Italiano", "ru" to "Русский", "nl" to "Nederlands"
     )
 
     private fun currentTag() = AppCompatDelegate.getApplicationLocales().toLanguageTags()

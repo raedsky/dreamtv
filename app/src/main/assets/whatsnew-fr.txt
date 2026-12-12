@@ -1,3 +1,4 @@
+• 12 langues : ajout de l'ourdou, l'hindi, le bengali, l'allemand, l'italien, le russe et le néerlandais
 • Si le serveur change, l'application bascule automatiquement sans reconnexion
 • Sports : Première division saoudienne ajoutée
 • Commandes vocales 🎤 : appuyez sur le micro et dites « Mets MBC 1 », « Ouvrir les films », « Chaîne 5 » ; dans le lecteur « Pause / Suivant / Précédent »
