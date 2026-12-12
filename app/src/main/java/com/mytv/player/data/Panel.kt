@@ -19,6 +19,7 @@ data class PanelPlaylist(
     val id: Long, val name: String?, val kind: String?, val url: String?,
     val server: String?, val username: String?, val password: String?
 )
+data class PanelMove(val from: String?, val to: String?)
 data class PanelMessage(val id: Long, val title: String?, val body: String?)
 data class PanelState(
     val device: PanelDevice?,
@@ -30,7 +31,9 @@ data class PanelState(
     val downloads: Boolean? = null,
     val drm: List<PanelDrm>? = null,
     /** نسخة التجربة: الزبون يكتب الهوست بنفسه */
-    @com.google.gson.annotations.SerializedName("free_host") val freeHost: Boolean? = null
+    @com.google.gson.annotations.SerializedName("free_host") val freeHost: Boolean? = null,
+    /** الموزع غيّر هوسته: القديم ⇒ الجديد */
+    @com.google.gson.annotations.SerializedName("dns_moved") val dnsMoved: List<PanelMove>? = null
 )
 
 /** قناة محمية من صفحة «قنوات DRM» في اللوحة */

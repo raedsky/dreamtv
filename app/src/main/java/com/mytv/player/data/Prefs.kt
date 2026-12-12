@@ -161,6 +161,33 @@ class Prefs(context: Context) {
         return before != after?.id || beforeActive != after
     }
 
+    /** الموزع غيّر الهوست: نحوّل القوائم المحفوظة على الهوست القديم للجديد. يرجع true لو تغيّرت القائمة النشطة */
+    fun migrateServers(moves: List<com.mytv.player.data.PanelMove>): Boolean {
+        val norm = { s: String -> s.trim().trimEnd('/').lowercase() }
+        val map = moves.mapNotNull { m ->
+            val f = m.from?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val t = m.to?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            norm(f) to t.trim().trimEnd('/')
+        }.toMap()
+        if (map.isEmpty()) return false
+        val activeId = profile?.id
+        var activeChanged = false
+        var any = false
+        val list = profiles().map { p ->
+            val to = map[norm(p.server)]
+            var np = p
+            if (p.kind == Profile.XTREAM && to != null) np = p.copy(server = to)
+            else if (p.m3uUrl.isNotBlank()) {
+                val hit = map.entries.firstOrNull { (f, _) -> p.m3uUrl.lowercase().startsWith("$f/") }
+                if (hit != null) np = p.copy(m3uUrl = hit.value + p.m3uUrl.substring(hit.key.length))
+            }
+            if (np != p) { any = true; if (p.id == activeId) activeChanged = true }
+            np
+        }.toMutableList()
+        if (any) saveAll(list)
+        return activeChanged
+    }
+
     /**
      * ترتيب العناصر: "default" (ترتيب السيرفر) أو "added" (الأحدث) أو "name" (أبجدي).
      * الأفلام والمسلسلات افتراضياً "الأحدث" حتى يظهر الجديد أول الباقة وأول الكل.

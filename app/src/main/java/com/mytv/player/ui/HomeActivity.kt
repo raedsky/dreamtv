@@ -222,6 +222,10 @@ class HomeActivity : BaseActivity() {
                 finish()
                 return@launch
             }
+            // الموزع غيّر الهوست: نحوّل القوائم المحفوظة للجديد بدون ما العميل يعيد الدخول
+            st.dnsMoved?.takeIf { it.isNotEmpty() }?.let { mv ->
+                if (app.prefs.migrateServers(mv)) { app.repo.clear(); app.prefs.profile?.let { app.repo.prefetch() } }
+            }
             // قوائم التشغيل المضافة من اللوحة لهذا الجهاز
             st.playlists?.let { pls ->
                 if (app.prefs.syncPanelPlaylists(Panel.toProfiles(pls))) app.repo.clear()

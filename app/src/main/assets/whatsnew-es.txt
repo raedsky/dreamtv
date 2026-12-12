@@ -1,3 +1,4 @@
+• Si cambia el servidor, la app cambia automáticamente sin volver a iniciar sesión
 • Deportes: Primera División saudí añadida
 • Comandos de voz 🎤: pulsa el micrófono y di «Pon MBC 1», «Abrir películas», «Canal 5»; en el reproductor «Pausa / Siguiente / Anterior»
 • Multipantalla: las 4 pantallas se reproducen a la vez; una pantalla congelada se reinicia sola
