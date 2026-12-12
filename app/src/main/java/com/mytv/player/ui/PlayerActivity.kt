@@ -606,8 +606,11 @@ class PlayerActivity : BaseActivity() {
                 L.add("video decoder: $name (${initializationDurationMs}ms)")
             override fun onAudioDecoderInitialized(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, name: String, initializedTimestampMs: Long, initializationDurationMs: Long) =
                 L.add("audio decoder: $name")
-            override fun onVideoInputFormatChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, f: androidx.media3.common.Format, r: androidx.media3.exoplayer.DecoderReuseEvaluation?) =
+            override fun onVideoInputFormatChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, f: androidx.media3.common.Format, r: androidx.media3.exoplayer.DecoderReuseEvaluation?) {
                 L.add("video format: ${f.sampleMimeType} ${f.codecs ?: ""} ${f.width}x${f.height} ${if (f.frameRate > 0) f.frameRate.toInt().toString() + "fps" else ""}")
+                // علامة HDR
+                runOnUiThread { checkHdr(f) }
+            }
             override fun onRenderedFirstFrame(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, output: Any, renderTimeMs: Long) =
                 L.add("FIRST FRAME shown")
             override fun onDroppedVideoFrames(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, droppedFrames: Int, elapsedMs: Long) {
@@ -625,10 +628,6 @@ class PlayerActivity : BaseActivity() {
             }
             override fun onVideoSizeChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, v: androidx.media3.common.VideoSize) =
                 L.add("video size ${v.width}x${v.height}")
-            override fun onVideoInputFormatChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, format: androidx.media3.common.Format,
-                                                   decoderReuseEvaluation: androidx.media3.exoplayer.DecoderReuseEvaluation?) {
-                runOnUiThread { checkHdr(format) }
-            }
         })
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
