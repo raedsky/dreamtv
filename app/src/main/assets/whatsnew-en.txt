@@ -1,1 +1,1 @@
-• "Reload data" now runs in the background: sections open instantly while updating
+• New home screen layouts: side menu, bottom bar, top bar, today's matches (Settings → Home screen layout)

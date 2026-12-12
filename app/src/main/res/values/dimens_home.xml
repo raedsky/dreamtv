@@ -20,4 +20,9 @@
     <dimen name="h_small_gap">4dp</dimen>
     <dimen name="h_cards_margin">16dp</dimen>
     <dimen name="h_card_pad">8dp</dimen>
+    <dimen name="h_dock_w">78dp</dimen>
+    <dimen name="h_dock_h">68dp</dimen>
+    <dimen name="h_round">34dp</dimen>
+    <dimen name="h_side_w">210dp</dimen>
+    <dimen name="h_feat_title">26sp</dimen>
 </resources>

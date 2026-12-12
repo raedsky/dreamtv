@@ -403,4 +403,14 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="voice_prompt">Di un canal, película o serie… p. ej. «Pon MBC 1»</string>
     <string name="voice_not_found">No se encontró: %1$s</string>
     <string name="voice_unsupported">El reconocimiento de voz no está disponible en este dispositivo</string>
+    <string name="home_layout">Diseño de inicio</string>
+    <string name="layout_classic">Clásico</string>
+    <string name="layout_side">Menú lateral</string>
+    <string name="layout_dock">Barra inferior</string>
+    <string name="layout_top">Barra superior</string>
+    <string name="layout_sports">Partidos de hoy</string>
+    <string name="home_new">NUEVO</string>
+    <string name="home_latest_movies">Últimas películas</string>
+    <string name="home_today_matches">Partidos de hoy</string>
+    <string name="home_no_matches">No hay partidos hoy</string>
 </resources>

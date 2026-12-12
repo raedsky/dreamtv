@@ -400,4 +400,14 @@
     <string name="voice_prompt">Di\' un canale, un film o una serie… es. «Metti MBC 1»</string>
     <string name="voice_not_found">Non trovato: %1$s</string>
     <string name="voice_unsupported">Il riconoscimento vocale non è disponibile su questo dispositivo</string>
+    <string name="home_layout">Layout della home</string>
+    <string name="layout_classic">Classico</string>
+    <string name="layout_side">Menu laterale</string>
+    <string name="layout_dock">Barra inferiore</string>
+    <string name="layout_top">Barra superiore</string>
+    <string name="layout_sports">Partite di oggi</string>
+    <string name="home_new">NUOVO</string>
+    <string name="home_latest_movies">Ultimi film</string>
+    <string name="home_today_matches">Partite di oggi</string>
+    <string name="home_no_matches">Nessuna partita oggi</string>
 </resources>

@@ -35,7 +35,8 @@ class HomeActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_home)
+        layoutShown = HomeLayouts.current
+        setContentView(HomeLayouts.layoutRes(layoutShown!!))
         ThemeUi.apply(findViewById(android.R.id.content))
 
         val tileLive = findViewById<View>(R.id.tileLive)
@@ -95,6 +96,8 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         if (themeShown != null && themeShown != com.mytv.player.data.Themes.current.id) { recreate(); return }
+        if (layoutShown != null && layoutShown != HomeLayouts.current) { recreate(); return }
+        HomeLayouts.setup(this)
         themeShown = com.mytv.player.data.Themes.current.id
         refreshInfo()
         loadWeather()
@@ -154,9 +157,9 @@ class HomeActivity : BaseActivity() {
         row.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
         // لما يظهر الصف نصغّر الفراغات بدل ما نضغط البطاقات الكبيرة
         val w = if (list.isEmpty()) 1f else 0.15f
-        for (id in intArrayOf(R.id.spacerTop, R.id.spacerBottom)) {
-            val v = findViewById<View>(id)
-            (v.layoutParams as android.widget.LinearLayout.LayoutParams).weight = w
+        if (HomeLayouts.flexibleSpacers(layoutShown ?: HomeLayouts.CLASSIC)) for (id in intArrayOf(R.id.spacerTop, R.id.spacerBottom)) {
+            val v = findViewById<View>(id) ?: continue
+            (v.layoutParams as? android.widget.LinearLayout.LayoutParams)?.weight = w
             v.requestLayout()
         }
         for (c in list) box.addView(continueCard(c))
@@ -258,6 +261,8 @@ class HomeActivity : BaseActivity() {
                 sp.edit().putString("panel_theme", pt).apply()
                 if (com.mytv.player.data.Themes.set(this@HomeActivity, pt)) { recreate(); return@launch }
             }
+            // شكل الشاشة الرئيسية من اللوحة (المدير أو الموزع) — يُطبّق فقط عند تغييره في اللوحة
+            if (HomeLayouts.fromPanel(st.layout)) { recreate(); return@launch }
             // رسالة المدير (مرة واحدة لكل رسالة)
             st.message?.let { m ->
                 if (m.id > app.prefs.seenMessageId && !m.body.isNullOrBlank()) {
@@ -274,6 +279,13 @@ class HomeActivity : BaseActivity() {
     }
 
     private var panelDevice: com.mytv.player.data.PanelDevice? = null
+    /** الشكل اللي انعرض (لو تغيّر من الإعدادات أو اللوحة نعيد بناء الشاشة) */
+    private var layoutShown: String? = null
+
+    override fun onPause() {
+        super.onPause()
+        HomeLayouts.stop()
+    }
 
     /** أول فتح بدون أي قائمة: نروح لخانة إضافة قائمة (مرة وحدة لكل تشغيل للتطبيق) */
     private fun askAddPlaylist() {

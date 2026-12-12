@@ -78,6 +78,7 @@ class SettingsActivity : BaseActivity() {
             Option(R.drawable.ic_playlist_add, getString(R.string.add_playlist)) { LoginActivity.add(this) },
             Option(R.drawable.ic_translate, getString(R.string.language), { currentLanguageName() }) { chooseLanguage() },
             Option(R.drawable.ic_palette, getString(R.string.theme), { Themes.current.name }) { chooseTheme() },
+            Option(R.drawable.ic_home_layout, getString(R.string.home_layout), { HomeLayouts.name(this, HomeLayouts.current) }) { HomeLayouts.choose(this) { refresh() } },
             Option(R.drawable.ic_tv_format, getString(R.string.device_type), { deviceModeName(DeviceMode.get(this)) }) { chooseDeviceMode() },
             Option(R.drawable.ic_eye_off, getString(R.string.parental), {
                 getString(if (com.mytv.player.data.Parental.hasPin()) R.string.on else R.string.off) }) {

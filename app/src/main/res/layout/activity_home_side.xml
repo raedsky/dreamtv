@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+<com.mytv.player.ui.StreaksView android:layout_width="match_parent" android:layout_height="match_parent" />
+<ImageView android:id="@+id/ivBackdrop" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:scaleType="centerCrop" android:alpha="0" android:importantForAccessibility="no" />
+<View android:id="@+id/homeScrim" android:layout_width="match_parent" android:layout_height="match_parent" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:paddingStart="34dp" android:paddingTop="@dimen/h_pad_top" android:paddingEnd="34dp" android:paddingBottom="10dp">
+<LinearLayout android:layout_width="@dimen/h_side_w" android:layout_height="match_parent" android:orientation="vertical" android:paddingTop="6dp">
+<ImageView android:layout_width="@dimen/h_logo_w" android:layout_height="@dimen/h_logo_h" android:layout_marginBottom="12dp" android:layout_gravity="start" android:scaleType="fitCenter" android:src="@drawable/ic_launcher" />
+<LinearLayout android:id="@+id/tileLive" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_live" />
+<TextView style="@style/DreamMenuText" android:text="@string/live" /></LinearLayout>
+<LinearLayout android:id="@+id/tileMovies" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_movie" />
+<TextView style="@style/DreamMenuText" android:text="@string/movies" /></LinearLayout>
+<LinearLayout android:id="@+id/tileSeries" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_series" />
+<TextView style="@style/DreamMenuText" android:text="@string/series" /></LinearLayout>
+<LinearLayout android:id="@+id/btnSports" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_sports" />
+<TextView style="@style/DreamMenuText" android:text="@string/sports" /></LinearLayout>
+<LinearLayout android:id="@+id/btnDownloads" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_download" />
+<TextView style="@style/DreamMenuText" android:text="@string/downloads" /></LinearLayout>
+<LinearLayout android:id="@+id/btnVoice" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_mic" />
+<TextView style="@style/DreamMenuText" android:text="@string/voice" /></LinearLayout>
+<LinearLayout android:id="@+id/btnPlaylists" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_playlists" />
+<TextView style="@style/DreamMenuText" android:text="@string/change_playlist" /></LinearLayout>
+<LinearLayout android:id="@+id/btnSettings" style="@style/DreamMenu">
+<com.mytv.player.ui.GradientImageView style="@style/DreamMenuIcon" android:src="@drawable/ic_settings" />
+<TextView style="@style/DreamMenuText" android:text="@string/settings" /></LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
+<com.mytv.player.ui.GradientImageView android:id="@+id/btnReload" style="@style/DreamRound" android:src="@drawable/ic_reload" android:contentDescription="@string/reload" />
+<com.mytv.player.ui.GradientImageView android:id="@+id/btnAccount" style="@style/DreamRound" android:src="@drawable/ic_account" android:contentDescription="@string/account_info" />
+<com.mytv.player.ui.GradientImageView android:id="@+id/btnExit" style="@style/DreamRound" android:src="@drawable/ic_exit" android:contentDescription="@string/exit" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="28dp" android:orientation="vertical">
+<include layout="@layout/home_topbar" />
+<View android:id="@+id/spacerTop" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+<LinearLayout android:id="@+id/featBox" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:tag="row" android:focusable="true" android:clickable="true" android:orientation="vertical"
+    android:padding="12dp" android:visibility="invisible">
+<TextView android:id="@+id/tvFeatTag" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:text="@string/home_new" android:tag="accent" android:textSize="13sp" android:textStyle="bold" />
+<TextView android:id="@+id/tvFeatTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:maxWidth="560dp" android:maxLines="2" android:ellipsize="end" android:layout_marginTop="2dp"
+    android:shadowColor="#CC000000" android:shadowRadius="8" android:textColor="#FFFFFFFF" android:textSize="@dimen/h_feat_title" android:textStyle="bold" />
+<TextView android:id="@+id/tvFeatInfo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:layout_marginTop="4dp" android:maxLines="1" android:shadowColor="#CC000000" android:shadowRadius="6"
+    android:textColor="#E6FFFFFF" android:textSize="14sp" />
+<TextView android:id="@+id/tvFeatPlot" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:maxWidth="520dp" android:layout_marginTop="6dp" android:maxLines="3" android:ellipsize="end"
+    android:shadowColor="#CC000000" android:shadowRadius="6" android:textColor="#C8FFFFFF" android:textSize="13sp" />
+</LinearLayout>
+<LinearLayout android:id="@+id/rowContinue" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginTop="4dp" android:orientation="vertical" android:visibility="gone">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/continue_watching"
+    android:textColor="@color/text_secondary" android:textSize="13sp" android:textStyle="bold" />
+<HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+    android:scrollbars="none" android:clipToPadding="false" android:paddingTop="5dp" android:paddingBottom="5dp" android:paddingStart="6dp" android:paddingEnd="6dp">
+<LinearLayout android:id="@+id/listContinue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+</HorizontalScrollView></LinearLayout>
+<View android:id="@+id/spacerBottom" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="0.15" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:orientation="horizontal">
+<TextView android:id="@+id/tvAccount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textColor="#80FFFFFF" android:textSize="12sp" />
+<TextView android:id="@+id/tvMac" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="24dp" android:maxLines="1" android:textColor="#80FFFFFF" android:textSize="12sp" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>

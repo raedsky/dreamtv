@@ -406,4 +406,14 @@
     <string name="voice_prompt">قل اسم قناة أو فيلم أو مسلسل… مثلاً «شغّل ام بي سي ون»</string>
     <string name="voice_not_found">ما لقيت: %1$s</string>
     <string name="voice_unsupported">الجهاز ما يدعم التعرّف على الصوت</string>
+    <string name="home_layout">شكل الشاشة الرئيسية</string>
+    <string name="layout_classic">الكلاسيكي</string>
+    <string name="layout_side">قائمة جانبية</string>
+    <string name="layout_dock">شريط سفلي</string>
+    <string name="layout_top">شريط علوي</string>
+    <string name="layout_sports">مباريات اليوم</string>
+    <string name="home_new">جديد</string>
+    <string name="home_latest_movies">أحدث الأفلام</string>
+    <string name="home_today_matches">مباريات اليوم</string>
+    <string name="home_no_matches">لا توجد مباريات اليوم</string>
 </resources>

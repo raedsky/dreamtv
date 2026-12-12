@@ -27,6 +27,8 @@ data class PanelState(
     val playlists: List<PanelPlaylist>?,
     val message: PanelMessage?,
     val theme: String? = null,
+    /** شكل الشاشة الرئيسية (classic/side/dock/top/sports) */
+    val layout: String? = null,
     val update: PanelUpdate? = null,
     val downloads: Boolean? = null,
     val drm: List<PanelDrm>? = null,

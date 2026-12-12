@@ -1,1 +1,1 @@
-• „Daten neu laden“ läuft jetzt im Hintergrund: Bereiche öffnen sofort
+• Neue Startbildschirm-Layouts: Seitenmenü, untere Leiste, obere Leiste, Spiele heute

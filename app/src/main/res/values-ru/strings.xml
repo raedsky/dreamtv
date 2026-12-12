@@ -400,4 +400,14 @@
     <string name="voice_prompt">Назовите канал, фильм или сериал… например, «Включи MBC 1»</string>
     <string name="voice_not_found">Не найдено: %1$s</string>
     <string name="voice_unsupported">Распознавание речи на этом устройстве недоступно</string>
+    <string name="home_layout">Вид главного экрана</string>
+    <string name="layout_classic">Классический</string>
+    <string name="layout_side">Боковое меню</string>
+    <string name="layout_dock">Нижняя панель</string>
+    <string name="layout_top">Верхняя панель</string>
+    <string name="layout_sports">Матчи сегодня</string>
+    <string name="home_new">НОВОЕ</string>
+    <string name="home_latest_movies">Новые фильмы</string>
+    <string name="home_today_matches">Матчи сегодня</string>
+    <string name="home_no_matches">Сегодня матчей нет</string>
 </resources>

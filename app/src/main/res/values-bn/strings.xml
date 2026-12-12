@@ -400,4 +400,14 @@
     <string name="voice_prompt">চ্যানেল, সিনেমা বা সিরিজের নাম বলুন… যেমন «MBC 1 চালাও»</string>
     <string name="voice_not_found">পাওয়া যায়নি: %1$s</string>
     <string name="voice_unsupported">এই ডিভাইসে ভয়েস শনাক্তকরণ নেই</string>
+    <string name="home_layout">হোম স্ক্রিন লেআউট</string>
+    <string name="layout_classic">ক্লাসিক</string>
+    <string name="layout_side">সাইড মেনু</string>
+    <string name="layout_dock">নিচের বার</string>
+    <string name="layout_top">উপরের বার</string>
+    <string name="layout_sports">আজকের ম্যাচ</string>
+    <string name="home_new">নতুন</string>
+    <string name="home_latest_movies">সর্বশেষ সিনেমা</string>
+    <string name="home_today_matches">আজকের ম্যাচ</string>
+    <string name="home_no_matches">আজ কোনো ম্যাচ নেই</string>
 </resources>

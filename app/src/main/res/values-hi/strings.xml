@@ -400,4 +400,14 @@
     <string name="voice_prompt">चैनल, फ़िल्म या सीरीज़ का नाम बोलें… जैसे «MBC 1 चलाओ»</string>
     <string name="voice_not_found">नहीं मिला: %1$s</string>
     <string name="voice_unsupported">इस डिवाइस पर आवाज़ पहचान उपलब्ध नहीं</string>
+    <string name="home_layout">होम स्क्रीन लेआउट</string>
+    <string name="layout_classic">क्लासिक</string>
+    <string name="layout_side">साइड मेनू</string>
+    <string name="layout_dock">नीचे की पट्टी</string>
+    <string name="layout_top">ऊपर की पट्टी</string>
+    <string name="layout_sports">आज के मैच</string>
+    <string name="home_new">नया</string>
+    <string name="home_latest_movies">नई फ़िल्में</string>
+    <string name="home_today_matches">आज के मैच</string>
+    <string name="home_no_matches">आज कोई मैच नहीं</string>
 </resources>

@@ -1,1 +1,1 @@
-• "Verileri yenile" artık arka planda: bölümler anında açılır
+• Yeni ana ekran düzenleri: yan menü, alt çubuk, üst çubuk, bugünün maçları

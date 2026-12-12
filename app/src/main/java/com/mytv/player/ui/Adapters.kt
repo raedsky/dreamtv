@@ -53,22 +53,27 @@ object Images {
             .build()
     }
 
-    fun load(view: ImageView, rawUrl: String?) {
+    fun load(view: ImageView, rawUrl: String?) = load(view, rawUrl, MAX_SIZE, null)
+
+    /** صورة كبيرة (خلفية الشاشة الرئيسية): دقة أعلى، وبدون صورة انتظار، و[done] بعد ما تظهر */
+    fun load(view: ImageView, rawUrl: String?, maxSize: Int, done: ((Boolean) -> Unit)?) {
         val url = rawUrl?.trim()?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
         view.setTag(R.id.image_url, url)
-        if (url == null) { view.setImageResource(R.drawable.ic_placeholder); return }
-        mem.get(url)?.let { view.setImageBitmap(it); return }
-        view.setImageResource(R.drawable.ic_placeholder)
+        val key = if (maxSize == MAX_SIZE) url else "$url#$maxSize"
+        if (url == null || key == null) { if (done == null) view.setImageResource(R.drawable.ic_placeholder); done?.invoke(false); return }
+        mem.get(key)?.let { view.setImageBitmap(it); done?.invoke(true); return }
+        if (done == null) view.setImageResource(R.drawable.ic_placeholder)
         exec.execute {
             // الخانة صارت لعنصر آخر قبل أن يبدأ التحميل؟ نتجاهل
             if (view.getTag(R.id.image_url) != url) return@execute
-            val bmp = runCatching { fetch(url) }.getOrNull() ?: return@execute
-            mem.put(url, bmp)
-            main.post { if (view.getTag(R.id.image_url) == url) view.setImageBitmap(bmp) }
+            val bmp = runCatching { fetch(url, maxSize) }.getOrNull()
+            if (bmp == null) { done?.let { d -> main.post { d(false) } }; return@execute }
+            mem.put(key, bmp)
+            main.post { if (view.getTag(R.id.image_url) == url) { view.setImageBitmap(bmp); done?.invoke(true) } }
         }
     }
 
-    private fun fetch(url: String): android.graphics.Bitmap? {
+    private fun fetch(url: String, maxSize: Int = MAX_SIZE): android.graphics.Bitmap? {
         val req = okhttp3.Request.Builder().url(url).build()
         val bytes = client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) return null
@@ -77,7 +82,7 @@ object Images {
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         var sample = 1
-        while (bounds.outWidth / (sample * 2) >= MAX_SIZE && bounds.outHeight / (sample * 2) >= MAX_SIZE) sample *= 2
+        while (bounds.outWidth / (sample * 2) >= maxSize && bounds.outHeight / (sample * 2) >= maxSize) sample *= 2
         val opts = android.graphics.BitmapFactory.Options().apply {
             inSampleSize = sample
             inPreferredConfig = android.graphics.Bitmap.Config.RGB_565

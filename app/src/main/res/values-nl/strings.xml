@@ -400,4 +400,14 @@
     <string name="voice_prompt">Zeg een zender, film of serie… bijv. \"Speel MBC 1\"</string>
     <string name="voice_not_found">Niet gevonden: %1$s</string>
     <string name="voice_unsupported">Spraakherkenning is niet beschikbaar op dit apparaat</string>
+    <string name="home_layout">Indeling startscherm</string>
+    <string name="layout_classic">Klassiek</string>
+    <string name="layout_side">Zijmenu</string>
+    <string name="layout_dock">Onderbalk</string>
+    <string name="layout_top">Bovenbalk</string>
+    <string name="layout_sports">Wedstrijden vandaag</string>
+    <string name="home_new">NIEUW</string>
+    <string name="home_latest_movies">Nieuwste films</string>
+    <string name="home_today_matches">Wedstrijden vandaag</string>
+    <string name="home_no_matches">Vandaag geen wedstrijden</string>
 </resources>

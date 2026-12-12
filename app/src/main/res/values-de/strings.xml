@@ -400,4 +400,14 @@
     <string name="voice_prompt">Sag einen Sender, Film oder eine Serie… z. B. „Spiel MBC 1“</string>
     <string name="voice_not_found">Nicht gefunden: %1$s</string>
     <string name="voice_unsupported">Spracherkennung ist auf diesem Gerät nicht verfügbar</string>
+    <string name="home_layout">Startbildschirm-Layout</string>
+    <string name="layout_classic">Klassisch</string>
+    <string name="layout_side">Seitenmenü</string>
+    <string name="layout_dock">Untere Leiste</string>
+    <string name="layout_top">Obere Leiste</string>
+    <string name="layout_sports">Spiele heute</string>
+    <string name="home_new">NEU</string>
+    <string name="home_latest_movies">Neueste Filme</string>
+    <string name="home_today_matches">Spiele heute</string>
+    <string name="home_no_matches">Heute keine Spiele</string>
 </resources>

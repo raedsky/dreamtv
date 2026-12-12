@@ -403,4 +403,14 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="voice_prompt">Bir kanal, film veya dizi söyleyin… örn. “MBC 1 aç”</string>
     <string name="voice_not_found">Bulunamadı: %1$s</string>
     <string name="voice_unsupported">Bu cihazda ses tanıma yok</string>
+    <string name="home_layout">Ana ekran düzeni</string>
+    <string name="layout_classic">Klasik</string>
+    <string name="layout_side">Yan menü</string>
+    <string name="layout_dock">Alt çubuk</string>
+    <string name="layout_top">Üst çubuk</string>
+    <string name="layout_sports">Bugünün maçları</string>
+    <string name="home_new">YENİ</string>
+    <string name="home_latest_movies">En yeni filmler</string>
+    <string name="home_today_matches">Bugünün maçları</string>
+    <string name="home_no_matches">Bugün maç yok</string>
 </resources>

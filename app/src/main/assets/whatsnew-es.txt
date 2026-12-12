@@ -1,1 +1,1 @@
-• "Recargar datos" ahora funciona en segundo plano: las secciones abren al instante
+• Nuevos diseños de inicio: menú lateral, barra inferior, barra superior, partidos de hoy
