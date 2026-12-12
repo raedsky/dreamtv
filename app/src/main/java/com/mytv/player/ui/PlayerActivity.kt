@@ -92,7 +92,10 @@ object Players {
         // مخزن أكبر = تقطيع أقل في البث المباشر
         // الشاشة المتعددة: مخزن أصغر لكل قناة (4 مشغلات مع بعض على أجهزة ذاكرتها قليلة)
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(if (multi) 8_000 else if (App.lowEnd) 15_000 else 40_000, if (multi) 20_000 else if (App.lowEnd) 30_000 else 90_000, 2_500, 5_000)
+            .setBufferDurationsMs(
+                if (multi) (if (App.lowEnd) 5_000 else 8_000) else if (App.lowEnd) 15_000 else 40_000,
+                if (multi) (if (App.lowEnd) 12_000 else 20_000) else if (App.lowEnd) 30_000 else 90_000,
+                if (multi && App.lowEnd) 1_500 else 2_500, if (multi && App.lowEnd) 3_000 else 5_000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         // فك الترميز: الصوت عبر FFmpeg (يحل البطء والتقطيع في ملفات mkv بصوت Dolby/DTS)،
@@ -105,8 +108,9 @@ object Players {
                 eventHandler: android.os.Handler, eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
                 allowedVideoJoiningTimeMs: Long, out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>
             ) {
+                // الشاشة المتعددة: بدون فك فيديو برمجي إطلاقاً (يخنق معالج الأجهزة الضعيفة ويعلّق كل الخانات)
                 super.buildVideoRenderers(context,
-                    if (extensionRendererMode == EXTENSION_RENDERER_MODE_OFF) extensionRendererMode else EXTENSION_RENDERER_MODE_ON,
+                    if (multi || extensionRendererMode == EXTENSION_RENDERER_MODE_OFF) EXTENSION_RENDERER_MODE_OFF else EXTENSION_RENDERER_MODE_ON,
                     mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out)
             }
         }
@@ -115,7 +119,13 @@ object Players {
             .setExtensionRendererMode(if (live) androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON
                 else androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
             .setEnableDecoderFallback(true)
-        if (preferSw) {
+        if (multi) {
+            // مفكّكات الشاشة (العتاد) فقط للفيديو؛ لو خلصت، الخانة تتوقف بدل ما تنتقل للمعالج وتعلّق الباقي
+            renderers.setMediaCodecSelector { mime, secure, tunneling ->
+                val all = androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)
+                if (!mime.startsWith("video/")) all else all.filter { !it.softwareOnly }.ifEmpty { all }
+            }
+        } else if (preferSw) {
             // آخر حل للشاشة السوداء: مفكّك الفيديو البرمجي أولاً بدل مفكّك الشاشة
             renderers.setMediaCodecSelector { mime, secure, tunneling ->
                 androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT
@@ -126,6 +136,8 @@ object Players {
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource).setDrmSessionManagerProvider(drmProvider))
             .setLoadControl(loadControl)
             .build()
+        // الشاشة المتعددة: لا نغيّر معدل تحديث الشاشة (Google TV يبدّل التردد مع كل قناة ⇒ رمشة وتعليق)
+        if (multi) player.videoChangeFrameRateStrategy = androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
         // يخلي الواي فاي والمعالج شغالين وقت التشغيل (ما ينقطع البث لما الجهاز يحاول ينام)
         player.setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
         // لغة الصوت المفضلة (الدبلجة)

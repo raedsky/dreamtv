@@ -97,19 +97,38 @@ class MultiViewActivity : BaseActivity() {
             if (player == null) makeRoom(this)
             entry = i
             val e = entries[i]
-            val p = player ?: Players.create(this@MultiViewActivity, live = true, multi = true).also { player = it; view.player = it }
+            val p = player ?: Players.create(this@MultiViewActivity, live = true, multi = true).also { np ->
+                player = np; view.player = np
+                np.addListener(object : androidx.media3.common.Player.Listener {
+                    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                        if (player !== np) return
+                        // مفكّك الجهاز ما عاد فيه مكان: نحفظ الحد ونوقف هذي الخانة بدل ما يعلّق الجهاز
+                        val decoder = error.errorCode in 4001..4006
+                        val others = cells.count { it.active && it !== this@Cell }
+                        if (decoder && others >= 1) {
+                            App.instance.prefs.multiMax = others.coerceIn(1, 3)
+                            park(getString(R.string.multiview_limit, others))
+                        } else park(getString(R.string.multiview_parked))
+                    }
+                })
+            }
             setAudio(p, frame.hasFocus())
             // 4 شاشات: نحدد أقصى دقة صغيرة (قنوات HLS بأكثر من جودة تختار الأخف)
             p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().apply {
-                if (layoutCount == 4) setMaxVideoSize(1280, 720) else clearVideoSizeConstraints()
+                // الأجهزة الضعيفة (شاومي): دقة أخف حتى مع شاشتين
+                when {
+                    layoutCount == 4 && App.lowEnd -> setMaxVideoSize(854, 480)
+                    layoutCount == 4 || App.lowEnd -> setMaxVideoSize(1280, 720)
+                    else -> clearVideoSizeConstraints()
+                }
             }.build()
             p.setMediaItem(Players.mediaItem(e.url)); p.prepare(); p.playWhenReady = true
             // 4 شاشات: إذا للقناة نسخة SD نشغّلها بدل HD (فك ترميز أخف = الخانات اللي تحت ما تبطّئ)
-            if (layoutCount == 4) {
+            if (layoutCount == 4 || App.lowEnd) {
                 val forEntry = i
                 lifecycleScope.launch {
                     val sd = com.mytv.player.data.Backup.lighter(e) ?: return@launch
-                    if (entry != forEntry || player !== p || layoutCount != 4) return@launch
+                    if (entry != forEntry || player !== p || (layoutCount != 4 && !App.lowEnd)) return@launch
                     p.setMediaItem(Players.mediaItem(sd)); p.prepare(); p.playWhenReady = true
                     label.text = e.title + "  · SD"
                 }
@@ -148,7 +167,8 @@ class MultiViewActivity : BaseActivity() {
                 .filter { Build.VERSION.SDK_INT < 29 || it.isHardwareAccelerated }
                 .maxOfOrNull { if (Build.VERSION.SDK_INT >= 23) it.getCapabilitiesForType("video/avc").maxSupportedInstances else 4 } ?: 4
         }.getOrDefault(4)
-        hw.coerceIn(1, 4)
+        // الأجهزة الضعيفة تعلن أرقام أكبر من قدرتها الفعلية
+        hw.coerceIn(1, if (App.lowEnd) 2 else 4)
     }
 
     private fun makeRoom(target: Cell) {
@@ -190,7 +210,8 @@ class MultiViewActivity : BaseActivity() {
         // أول خانة = القناة الحالية، والباقي القنوات اللي بعدها
         val start = p.second.coerceIn(0, entries.size - 1)
         cells[0].play(start)
-        if (entries.size > 1) cells[1].play((start + 1) % entries.size)
+        // الخانة الثانية بعد ما تثبت الأولى (تشغيل الاثنين مع بعض يضغط الجهاز الضعيف)
+        if (entries.size > 1) grid.postDelayed({ if (!isFinishing && cells[1].entry < 0 && layoutCount >= 2) cells[1].play((start + 1) % entries.size) }, if (App.lowEnd) 1500L else 0L)
         cells[0].frame.post { cells[0].frame.requestFocus() }
         grid.postDelayed(watchdog, 6000)
     }

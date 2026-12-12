@@ -1,3 +1,4 @@
+• Multi-écran (2 et 4) : plus léger et plus stable sur Xiaomi et Google TV
 • Meilleures performances sur Xiaomi Mi TV Stick/Box et appareils peu puissants : vidéo plus fluide, menus plus rapides
 • Test de débit dans les paramètres : ping, téléchargement, envoi et fournisseur
 • Téléchargements USB : choisissez un dossier sur la clé, fichiers nommés et visibles
