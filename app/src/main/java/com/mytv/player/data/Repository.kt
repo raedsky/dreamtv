@@ -109,10 +109,26 @@ class Repository(private val prefs: Prefs) {
 
     /** تحميل مسبق للأقسام عند فتح التطبيق، عشان تفتح بسرعة */
     fun prefetch() {
+        // الأجهزة الضعيفة (شاومي ستيك/بوكس): وحدة ورا الثانية وبعد ما تستقر الشاشة،
+        // عشان ما تنضغط الذاكرة والمعالج مع بعض (كان يسبب تعليق وقفل التطبيق)
+        if (com.mytv.player.App.lowEnd) {
+            bgScope.launch {
+                kotlinx.coroutines.delay(2500)
+                for (t in listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES)) runCatching { loadRaw(t) }
+            }
+            return
+        }
         // الأقسام الثلاثة مع بعض (كانت وحدة ورا الثانية، فالمسلسلات تنتظر المباشر والأفلام)
         for (t in listOf(ContentType.LIVE, ContentType.MOVIE, ContentType.SERIES))
             bgScope.launch { runCatching { loadRaw(t) } }
     }
+
+    /** الذاكرة على وشك تخلص: نفضّي الأقسام اللي مو ظاهرة (ترجع بسرعة من نسخة الجهاز) */
+    fun trim(keep: ContentType?) {
+        for (t in ContentType.values()) if (t != keep) cache.remove(t)
+    }
+
+    @Volatile var visible: ContentType? = null
 
     /** المحتوى + قنوات DRM من اللوحة (في المباشر فقط، وما تنحفظ على الجهاز) */
     suspend fun load(type: ContentType, force: Boolean = false): Content {

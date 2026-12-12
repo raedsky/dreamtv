@@ -1,3 +1,4 @@
+• Xiaomi Mi TV Stick/Box ve düşük RAM'li cihazlarda daha iyi performans: daha akıcı video, daha hızlı menüler
 • Ayarlarda internet hız testi: ping, indirme, yükleme ve sağlayıcı adı
 • USB indirme: flash bellekte klasör seçin, dosyalar adıyla kaydedilir
 • Maç bildirimi: göster, gizle veya sadece gol bildirimi

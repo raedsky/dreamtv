@@ -1,3 +1,4 @@
+• Mejor rendimiento en Xiaomi Mi TV Stick/Box y equipos con poca RAM: vídeo más fluido y menús más rápidos
 • Test de velocidad en Ajustes: ping, descarga, subida y tu proveedor
 • Descargas en USB: elige una carpeta del pendrive; los archivos se guardan con su nombre
 • Avisos de partidos: mostrar, ocultar o solo avisos de gol

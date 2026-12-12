@@ -28,8 +28,11 @@ object Images {
     ) {
         override fun sizeOf(key: String, value: android.graphics.Bitmap) = value.byteCount
     }
+    fun trim() = mem.evictAll()
+
+    private val threads = if (com.mytv.player.App.lowEnd) 3 else 6
     private val exec = java.util.concurrent.ThreadPoolExecutor(
-        6, 6, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
+        threads, threads, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
         object : java.util.concurrent.LinkedBlockingDeque<Runnable>() {
             override fun offer(e: Runnable): Boolean = offerFirst(e)   // LIFO
         }

@@ -66,6 +66,7 @@ object Players {
         return video.none { g -> (0 until g.length).any { g.isTrackSupported(it, false) } }
     }
 
+    @OptIn(UnstableApi::class)
     fun create(ctx: Context, live: Boolean = true, multi: Boolean = false, preferSw: Boolean = false): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
             .setDefaultRequestProperties(mapOf("User-Agent" to App.USER_AGENT))
@@ -96,7 +97,19 @@ object Players {
             .build()
         // فك الترميز: الصوت عبر FFmpeg (يحل البطء والتقطيع في ملفات mkv بصوت Dolby/DTS)،
         // وإذا فشل مفكّك الفيديو في الجهاز نجرب مفكّك ثاني بدل ما يتعطل
-        val renderers = androidx.media3.exoplayer.DefaultRenderersFactory(ctx)
+        // الفيديو دايماً بمفكّك الجهاز أولاً (FFmpeg للفيديو برمجي وثقيل: كان يقطّع على شاومي وأجهزة Amlogic)
+        val renderers = object : androidx.media3.exoplayer.DefaultRenderersFactory(ctx) {
+            override fun buildVideoRenderers(
+                context: Context, extensionRendererMode: Int,
+                mediaCodecSelector: androidx.media3.exoplayer.mediacodec.MediaCodecSelector, enableDecoderFallback: Boolean,
+                eventHandler: android.os.Handler, eventListener: androidx.media3.exoplayer.video.VideoRendererEventListener,
+                allowedVideoJoiningTimeMs: Long, out: java.util.ArrayList<androidx.media3.exoplayer.Renderer>
+            ) {
+                super.buildVideoRenderers(context,
+                    if (extensionRendererMode == EXTENSION_RENDERER_MODE_OFF) extensionRendererMode else EXTENSION_RENDERER_MODE_ON,
+                    mediaCodecSelector, enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out)
+            }
+        }
             // المباشر: مفكّك الجهاز أولاً و FFmpeg بس إذا الجهاز ما يدعم الصوت (بعض الأجهزة يعلق فيها البث مع FFmpeg).
             // الأفلام والمسلسلات (mkv بصوت Dolby/DTS): FFmpeg أولاً عشان ما يصير بطء
             .setExtensionRendererMode(if (live) androidx.media3.exoplayer.DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON

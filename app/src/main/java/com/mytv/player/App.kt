@@ -33,6 +33,15 @@ class App : Application() {
         com.mytv.player.ui.BgJob.schedule(this)
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // الجهاز يطلب ذاكرة (شاومي 1-2 جيجا): نفضي الصور والأقسام المخفية بدل ما ينقفل التطبيق
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            runCatching { com.mytv.player.ui.Images.trim() }
+            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || lowEnd) runCatching { repo.trim(repo.visible) }
+        }
+    }
+
     /** لغة واجهة التطبيق الحالية (ar / en / fr ...) */
     fun lang(): String {
         val tag = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()

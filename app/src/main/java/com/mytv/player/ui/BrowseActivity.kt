@@ -168,6 +168,7 @@ class BrowseActivity : BaseActivity() {
         tvEmpty.isVisible = false
         lifecycleScope.launch {
             try {
+                app.repo.visible = type
                 rawContent = app.repo.load(type, force)
                 // الفلترة والفهرسة والترتيب على خيط خلفي (القوائم الكبيرة كانت تعلّق الشاشة)
                 val (c, idx, lat) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {

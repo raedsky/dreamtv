@@ -32,6 +32,7 @@
     <application
         android:localeConfig="@xml/locales_config"
         android:name=".App"
+        android:largeHeap="true"
         android:allowBackup="true"
         android:banner="@drawable/banner"
         android:icon="@drawable/ic_launcher"
