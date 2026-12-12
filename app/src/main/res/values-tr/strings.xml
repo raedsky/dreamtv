@@ -381,4 +381,20 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="dl_where">Nereye indirilsin?</string>
     <string name="dl_free">boş %1$s</string>
     <string name="dl_location">İndirme yeri: %1$s (değiştirmek için dokun)</string>
+    <string name="speed_test">İnternet hız testi</string>
+    <string name="speed_ready">Hazır</string>
+    <string name="speed_ping">Ping</string>
+    <string name="speed_download">İndirme</string>
+    <string name="speed_upload">Yükleme</string>
+    <string name="speed_isp">Sağlayıcı</string>
+    <string name="speed_start">Testi başlat</string>
+    <string name="speed_again">Tekrar test et</string>
+    <string name="speed_done">Test tamamlandı</string>
+    <string name="speed_error">Test sunucusuna ulaşılamadı</string>
+    <string name="ticker_mode_show">Göster</string>
+    <string name="ticker_mode_hide">Gizle</string>
+    <string name="ticker_mode_goals">Sadece gol bildirimi</string>
+    <string name="dl_pick_folder">USB / diskte klasör seç…</string>
+    <string name="dl_pick_unsupported">Bu cihaz klasör seçmeyi desteklemiyor</string>
+    <string name="dl_location_title">İndirme konumu</string>
 </resources>

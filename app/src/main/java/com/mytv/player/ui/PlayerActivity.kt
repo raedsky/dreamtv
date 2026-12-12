@@ -812,8 +812,8 @@ class PlayerActivity : BaseActivity() {
             Toast.makeText(this, getString(R.string.controls_time) + ": " + getString(R.string.n_seconds, pr.controlsSec), Toast.LENGTH_SHORT).show()
         }
         val S = com.mytv.player.data.Scores
-        labels += (if (S.ticker) "⚽  " + getString(R.string.ticker_hide) else "⚽  " + getString(R.string.ticker_show))
-        actions += { S.ticker = !S.ticker; ticker.setSuppressed(controllerVisible) }
+        labels += "⚽  " + getString(R.string.ticker_setting) + ": " + S.modeLabel(this)
+        actions += { S.chooseMode(this) { ticker.setSuppressed(controllerVisible) } }
         AlertDialog.Builder(this).setTitle(e.title)
             .setItems(labels.toTypedArray()) { _, w -> actions[w]() }
             .show()

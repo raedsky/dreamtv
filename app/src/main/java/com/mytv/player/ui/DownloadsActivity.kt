@@ -35,10 +35,15 @@ object DownloadUi {
     fun chooseLocation(act: Activity, then: (() -> Unit)? = null) {
         val vols = Downloads.volumes(act)
         val cur = Downloads.current(act)
-        val names = vols.map { (if (it.removable) "💾  " else "📱  ") + it.label + "   (" + act.getString(R.string.dl_free, Downloads.formatSize(it.free)) + ")" }.toTypedArray()
+        val names = (vols.map {
+            (if (it.tree != null) "" else if (it.removable) "💾  " else "📱  ") + it.label +
+                (if (it.free > 0) "   (" + act.getString(R.string.dl_free, Downloads.formatSize(it.free)) + ")" else "")
+        } + ("➕  " + act.getString(R.string.dl_pick_folder))).toTypedArray()
         AlertDialog.Builder(act).setTitle(R.string.dl_where)
-            .setSingleChoiceItems(names, vols.indexOfFirst { it.dir == cur.dir }.coerceAtLeast(0)) { d, w ->
-                Downloads.choose(act, vols[w]); d.dismiss(); then?.invoke()
+            .setSingleChoiceItems(names, vols.indexOfFirst { it.id == cur.id }.coerceAtLeast(0)) { d, w ->
+                d.dismiss()
+                if (w == vols.size) TreePickActivity.open(act, then)
+                else { Downloads.choose(act, vols[w]); then?.invoke() }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -50,7 +55,7 @@ object DownloadUi {
             Toast.makeText(act, act.getString(R.string.dl_no_space, Downloads.formatSize(free)), Toast.LENGTH_LONG).show(); return
         }
         val ok = Downloads.start(act, key, title, url, poster, kind, seriesKey)
-        Toast.makeText(act, if (ok) act.getString(R.string.dl_started, Downloads.formatSize(free)) else act.getString(R.string.dl_failed), Toast.LENGTH_LONG).show()
+        Toast.makeText(act, if (ok) act.getString(R.string.dl_started, if (free > 0) Downloads.formatSize(free) else Downloads.current(act).label) else act.getString(R.string.dl_failed), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -64,9 +69,9 @@ class DownloadsActivity : BaseActivity() {
 
     private fun showHint() {
         val v = Downloads.current(this)
-        hint.text = getString(R.string.dl_hint, Downloads.formatSize(v.free))
+        hint.text = getString(R.string.dl_hint, if (v.free > 0) Downloads.formatSize(v.free) else v.label)
         locBtn.text = "📂  " + getString(R.string.dl_location, v.label)
-        locBtn.visibility = if (Downloads.volumes(this).size > 1) android.view.View.VISIBLE else android.view.View.GONE
+        locBtn.visibility = android.view.View.VISIBLE
     }
     private var items: List<Downloads.Item> = emptyList()
     private val dp get() = resources.displayMetrics.density

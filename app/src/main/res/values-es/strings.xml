@@ -381,4 +381,20 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="dl_where">¿Dónde descargar?</string>
     <string name="dl_free">libre %1$s</string>
     <string name="dl_location">Ubicación: %1$s (pulsa para cambiar)</string>
+    <string name="speed_test">Test de velocidad</string>
+    <string name="speed_ready">Listo</string>
+    <string name="speed_ping">Ping</string>
+    <string name="speed_download">Descarga</string>
+    <string name="speed_upload">Subida</string>
+    <string name="speed_isp">Proveedor</string>
+    <string name="speed_start">Iniciar prueba</string>
+    <string name="speed_again">Probar de nuevo</string>
+    <string name="speed_done">Prueba completada</string>
+    <string name="speed_error">No se pudo conectar con el servidor de prueba</string>
+    <string name="ticker_mode_show">Mostrar</string>
+    <string name="ticker_mode_hide">Ocultar</string>
+    <string name="ticker_mode_goals">Solo avisos de gol</string>
+    <string name="dl_pick_folder">Elegir carpeta en USB / disco…</string>
+    <string name="dl_pick_unsupported">Este dispositivo no permite elegir carpeta</string>
+    <string name="dl_location_title">Ubicación de descargas</string>
 </resources>

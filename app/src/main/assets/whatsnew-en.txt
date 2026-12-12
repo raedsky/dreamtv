@@ -1,3 +1,6 @@
+• Internet speed test in Settings: ping, download, upload and your provider name
+• USB downloads: choose a folder on the flash drive — files are saved by name and visible on the drive
+• Match alerts: show, hide, or goal alerts only
 • Weather: your city is detected automatically from your location; you can still pick it manually
 • Download to a USB flash drive or external hard disk: choose device or USB
 • Multi-view: each picture stays inside its own tile

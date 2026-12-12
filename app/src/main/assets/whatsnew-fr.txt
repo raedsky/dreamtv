@@ -1,3 +1,6 @@
+• Test de débit dans les paramètres : ping, téléchargement, envoi et fournisseur
+• Téléchargements USB : choisissez un dossier sur la clé, fichiers nommés et visibles
+• Alertes de match : afficher, masquer ou alertes de but uniquement
 • Météo : ville détectée automatiquement selon votre position ; choix manuel toujours possible
 • Téléchargement sur clé USB ou disque externe : choisissez appareil ou USB
 • Multi-écran : chaque image reste dans sa case

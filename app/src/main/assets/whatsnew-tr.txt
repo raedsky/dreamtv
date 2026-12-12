@@ -1,3 +1,6 @@
+• Ayarlarda internet hız testi: ping, indirme, yükleme ve sağlayıcı adı
+• USB indirme: flash bellekte klasör seçin, dosyalar adıyla kaydedilir
+• Maç bildirimi: göster, gizle veya sadece gol bildirimi
 • Hava durumu: şehir konumunuzdan otomatik bulunur; elle de seçebilirsiniz
 • USB bellek veya harici diske indirme: cihaz ya da USB seçin
 • Çoklu ekran: her görüntü kendi karesinde kalıyor

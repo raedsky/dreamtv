@@ -122,13 +122,16 @@ class SettingsActivity : BaseActivity() {
                 SubStyle.menu(this) { refresh() }
             },
             Option(R.drawable.ic_play_circle, getString(R.string.ticker_setting), {
-                getString(if (com.mytv.player.data.Scores.ticker) R.string.on else R.string.off) }) {
-                com.mytv.player.data.Scores.ticker = !com.mytv.player.data.Scores.ticker
-                refresh()
+                com.mytv.player.data.Scores.modeLabel(this) }) {
+                com.mytv.player.data.Scores.chooseMode(this) { refresh() }
             },
             Option(R.drawable.ic_play_circle, getString(R.string.my_teams), {
                 com.mytv.player.data.Scores.myTeams().size.takeIf { it > 0 }?.toString() ?: "" }) {
                 startActivity(android.content.Intent(this, SportsActivity::class.java).putExtra(SportsActivity.EXTRA_MINE, true))
+            },
+            Option(R.drawable.ic_reload, getString(R.string.speed_test)) { startActivity(Intent(this, SpeedTestActivity::class.java)) },
+            Option(R.drawable.ic_download, getString(R.string.dl_location_title), { com.mytv.player.data.Downloads.current(this).label }) {
+                DownloadUi.chooseLocation(this) { refresh() }
             },
             Option(R.drawable.ic_list, getString(R.string.support)) { SupportActivity.open(this) },
             Option(R.drawable.ic_download, getString(R.string.update_app),

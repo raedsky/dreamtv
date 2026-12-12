@@ -59,10 +59,27 @@ object Scores {
         get() = sp().getBoolean("goal_alerts", true)
         set(v) = sp().edit().putBoolean("goal_alerts", v).apply()
 
-    /** شريط النتائج فوق البث */
+    /** إشعار المباريات: 0 = إظهار الشريط دايماً، 1 = إخفاء، 2 = إشعار وقت الهدف فقط */
+    var tickerMode: Int
+        get() = sp().getInt("ticker_mode", if (sp().getBoolean("ticker", true)) 0 else 1)
+        set(v) = sp().edit().putInt("ticker_mode", v).apply()
+
+    /** شريط النتائج فوق البث (يتبدّل دايماً) */
     var ticker: Boolean
-        get() = sp().getBoolean("ticker", true)
-        set(v) = sp().edit().putBoolean("ticker", v).apply()
+        get() = tickerMode == 0
+        set(v) { tickerMode = if (v) 0 else 1 }
+
+    val goalsOnly get() = tickerMode == 2
+
+    fun modeLabel(ctx: Context) = ctx.getString(when (tickerMode) { 1 -> R.string.ticker_mode_hide; 2 -> R.string.ticker_mode_goals; else -> R.string.ticker_mode_show })
+
+    /** نافذة اختيار: إظهار / إخفاء / إشعار وقت الهدف */
+    fun chooseMode(act: android.app.Activity, done: () -> Unit) {
+        val items = arrayOf(act.getString(R.string.ticker_mode_show), act.getString(R.string.ticker_mode_hide), act.getString(R.string.ticker_mode_goals))
+        androidx.appcompat.app.AlertDialog.Builder(act).setTitle(R.string.ticker_setting)
+            .setSingleChoiceItems(items, tickerMode) { d, w -> tickerMode = w; d.dismiss(); done() }
+            .setNegativeButton(android.R.string.cancel, null).show()
+    }
 
     // ---------------- الجلب ----------------
 
@@ -91,6 +108,7 @@ object Scores {
     fun tick() {
         val now = System.currentTimeMillis() / 1000
         val needed = goalListener != null ||
+            (goalsOnly && matches.any { it.state == "in" || (it.state == "pre" && it.start - now < 15 * 60) }) ||
             (goalAlerts && myTeams().isNotEmpty() && (matches.isEmpty() || matches.any {
                 isMine(it) && (it.state == "in" || (it.state == "pre" && it.start - now < 15 * 60))
             }))
@@ -117,8 +135,8 @@ object Scores {
             goalListener?.let { l ->
                 android.os.Handler(android.os.Looper.getMainLooper()).post { l(m, "⚽ $scorer  ·  $text") }
             }
-            // تنبيه كامل لفرقي فقط (وإذا المشغّل ما عرضه في الشريط)
-            if (mine && goalAlerts && goalListener == null) {
+            // تنبيه كامل: لفرقي، أو لكل الأهداف لو المشترك اختار «إشعار وقت الهدف» (وإذا المشغّل ما عرضه في الشريط)
+            if (((mine && goalAlerts) || goalsOnly) && goalListener == null) {
                 val open = android.content.Intent(ctx, com.mytv.player.ui.SportsActivity::class.java)
                     .putExtra(com.mytv.player.ui.SportsActivity.EXTRA_CHANNEL, m.channel?.trim().orEmpty())
                 com.mytv.player.ui.Notifier.show(ctx, "⚽ " + ctx.getString(R.string.goal_title, scorer), text,

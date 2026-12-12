@@ -381,4 +381,20 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="dl_where">Où télécharger ?</string>
     <string name="dl_free">libre %1$s</string>
     <string name="dl_location">Emplacement : %1$s (appuyez pour changer)</string>
+    <string name="speed_test">Test de débit</string>
+    <string name="speed_ready">Prêt</string>
+    <string name="speed_ping">Ping</string>
+    <string name="speed_download">Téléchargement</string>
+    <string name="speed_upload">Envoi</string>
+    <string name="speed_isp">Fournisseur</string>
+    <string name="speed_start">Lancer le test</string>
+    <string name="speed_again">Refaire le test</string>
+    <string name="speed_done">Test terminé</string>
+    <string name="speed_error">Impossible de joindre le serveur de test</string>
+    <string name="ticker_mode_show">Afficher</string>
+    <string name="ticker_mode_hide">Masquer</string>
+    <string name="ticker_mode_goals">Alertes de but uniquement</string>
+    <string name="dl_pick_folder">Choisir un dossier sur USB / disque…</string>
+    <string name="dl_pick_unsupported">Cet appareil ne permet pas de choisir un dossier</string>
+    <string name="dl_location_title">Emplacement des téléchargements</string>
 </resources>

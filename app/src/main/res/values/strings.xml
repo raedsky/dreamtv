@@ -384,4 +384,20 @@
     <string name="dl_where">Where to download?</string>
     <string name="dl_free">free %1$s</string>
     <string name="dl_location">Download location: %1$s (tap to change)</string>
+    <string name="speed_test">Internet speed test</string>
+    <string name="speed_ready">Ready</string>
+    <string name="speed_ping">Ping</string>
+    <string name="speed_download">Download</string>
+    <string name="speed_upload">Upload</string>
+    <string name="speed_isp">Provider</string>
+    <string name="speed_start">Start test</string>
+    <string name="speed_again">Test again</string>
+    <string name="speed_done">Test complete</string>
+    <string name="speed_error">Couldn\'t reach the test server — check your connection</string>
+    <string name="ticker_mode_show">Show</string>
+    <string name="ticker_mode_hide">Hide</string>
+    <string name="ticker_mode_goals">Goal alerts only</string>
+    <string name="dl_pick_folder">Choose a folder on USB / hard drive…</string>
+    <string name="dl_pick_unsupported">This device doesn\'t support choosing a folder</string>
+    <string name="dl_location_title">Download location</string>
 </resources>

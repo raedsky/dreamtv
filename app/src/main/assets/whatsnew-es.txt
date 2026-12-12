@@ -1,3 +1,6 @@
+• Test de velocidad en Ajustes: ping, descarga, subida y tu proveedor
+• Descargas en USB: elige una carpeta del pendrive; los archivos se guardan con su nombre
+• Avisos de partidos: mostrar, ocultar o solo avisos de gol
 • Clima: tu ciudad se detecta automáticamente; también puedes elegirla
 • Descarga en memoria USB o disco externo: elige dispositivo o USB
 • Multivista: cada imagen se queda en su recuadro

@@ -384,4 +384,20 @@
     <string name="dl_where">وين تبي ينزل؟</string>
     <string name="dl_free">المتاح %1$s</string>
     <string name="dl_location">مكان التنزيل: %1$s (اضغط للتغيير)</string>
+    <string name="speed_test">اختبار سرعة النت</string>
+    <string name="speed_ready">جاهز</string>
+    <string name="speed_ping">البنق</string>
+    <string name="speed_download">التنزيل</string>
+    <string name="speed_upload">الرفع</string>
+    <string name="speed_isp">مزود الخدمة</string>
+    <string name="speed_start">ابدأ الاختبار</string>
+    <string name="speed_again">اختبر مرة ثانية</string>
+    <string name="speed_done">انتهى الاختبار</string>
+    <string name="speed_error">تعذر الوصول لسيرفر الاختبار — تأكد من اتصالك</string>
+    <string name="ticker_mode_show">إظهار</string>
+    <string name="ticker_mode_hide">إخفاء</string>
+    <string name="ticker_mode_goals">إشعار وقت الهدف فقط</string>
+    <string name="dl_pick_folder">اختيار مجلد في الفلاش / الهارد…</string>
+    <string name="dl_pick_unsupported">الجهاز ما يدعم اختيار مجلد</string>
+    <string name="dl_location_title">مكان التنزيل</string>
 </resources>

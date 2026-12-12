@@ -64,6 +64,8 @@
         <activity android:name=".ui.SettingsActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.SportsActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.DownloadsActivity" android:screenOrientation="sensorLandscape" />
+        <activity android:name=".ui.TreePickActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name=".ui.SpeedTestActivity" android:exported="false" />
         <activity android:name=".ui.PlaylistsActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.ActivationActivity" />
         <activity android:name=".ui.GuideActivity" android:screenOrientation="sensorLandscape" />

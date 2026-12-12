@@ -65,7 +65,7 @@ class ScoreTicker(private val act: AppCompatActivity, private val tv: TextView) 
         if (!running) return
         val mine = Scores.isMine(m)
         // الشريط مقفل: ما نعرض إلا أهداف فرقي (إذا التنبيه شغّال)
-        if (!Scores.ticker && !(mine && Scores.goalAlerts)) return
+        if (!Scores.ticker && !Scores.goalsOnly && !(mine && Scores.goalAlerts)) return
         goalUntil = System.currentTimeMillis() + 12_000
         tv.text = (if (mine) "⭐ " else "") + text
         tv.setTextColor(0xFFFFD54F.toInt())
