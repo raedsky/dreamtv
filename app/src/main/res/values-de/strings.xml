@@ -411,4 +411,17 @@
     <string name="home_today_matches">Spiele heute</string>
     <string name="home_no_matches">Heute keine Spiele</string>
     <string name="hdr_unsupported">Bildschirm unterstützt kein HDR</string>
+    <string name="replay_last">Letzte 2 Minuten wiederholen</string>
+    <string name="replay_unavailable">Wiederholung auf diesem Sender nicht verfügbar</string>
+    <string name="replay_back_hint">Wiederholung — Zurück drücken für Live</string>
+    <string name="replay_goal_hint">⚽ Tor! ⏪ oder ☰ drücken, um es zu wiederholen</string>
+    <string name="netmode_title">Modus für langsames Internet</string>
+    <string name="netmode_auto">Automatisch</string>
+    <string name="netmode_always">Immer an</string>
+    <string name="netmode_on_toast">Dein Internet ist langsam — Modus für langsames Internet aktiviert</string>
+    <string name="remote_title">Steuerung per Handy</string>
+    <string name="remote_scan">Mit dem Handy scannen (gleiches WLAN nötig)</string>
+    <string name="remote_no_network">Verbinde das Gerät zuerst mit WLAN oder Netzwerk</string>
+    <string name="remote_search_hint">Sender, Film oder Befehl eingeben…</string>
+    <string name="remote_send">Senden</string>
 </resources>

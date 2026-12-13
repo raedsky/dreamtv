@@ -91,11 +91,14 @@ object Players {
         }
         // مخزن أكبر = تقطيع أقل في البث المباشر
         // الشاشة المتعددة: مخزن أصغر لكل قناة (4 مشغلات مع بعض على أجهزة ذاكرتها قليلة)
+        // وضع النت الضعيف: نخزّن أكثر قبل التشغيل وبعد كل تقطيع (يستحمل تذبذب النت)
+        val weak = !multi && com.mytv.player.data.NetMode.active
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(
-                if (multi) (if (App.lowEnd) 5_000 else 8_000) else if (App.lowEnd) 15_000 else 40_000,
-                if (multi) (if (App.lowEnd) 12_000 else 20_000) else if (App.lowEnd) 30_000 else 90_000,
-                if (multi && App.lowEnd) 1_500 else 2_500, if (multi && App.lowEnd) 3_000 else 5_000)
+                if (multi) (if (App.lowEnd) 5_000 else 8_000) else if (weak) 50_000 else if (App.lowEnd) 15_000 else 40_000,
+                if (multi) (if (App.lowEnd) 12_000 else 20_000) else if (weak) 120_000 else if (App.lowEnd) 30_000 else 90_000,
+                if (multi && App.lowEnd) 1_500 else if (weak) 4_000 else 2_500,
+                if (multi && App.lowEnd) 3_000 else if (weak) 10_000 else 5_000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         // فك الترميز: الصوت عبر FFmpeg (يحل البطء والتقطيع في ملفات mkv بصوت Dolby/DTS)،
@@ -144,6 +147,11 @@ object Players {
         App.instance.prefs.audioLang?.let { lang ->
             player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                 .setPreferredAudioLanguage(lang).build()
+        }
+        if (weak) {
+            // جودة أقل لو السيرفر يوفر أكثر من جودة (HLS)
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setMaxVideoSize(1280, 720).setMaxVideoBitrate(2_500_000).build()
         }
         if (App.instance.prefs.sdOnly) {
             // إذا كان السيرفر يوفر أكثر من جودة نختار SD
@@ -377,6 +385,13 @@ class PlayerActivity : BaseActivity() {
         }
         btnChannels.setOnClickListener { playerView.hideController(); openChannels() }
         ticker = ScoreTicker(this, findViewById(R.id.tvScore))
+        ticker.onGoal = {
+            // هدف وأنت على قناة فيها أرشيف: نقول له كيف يعيده
+            if (canReplay(PlayQueue.current)) {
+                goalAt = System.currentTimeMillis()
+                Toast.makeText(this, R.string.replay_goal_hint, Toast.LENGTH_LONG).show()
+            }
+        }
         findViewById<View>(R.id.btnChUp).setOnClickListener { zap(-1) }
         findViewById<View>(R.id.btnChDown).setOnClickListener { zap(1) }
         if (!hasTouch) {
@@ -422,6 +437,34 @@ class PlayerActivity : BaseActivity() {
         WindowInsetsControllerCompat(window, playerView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    /** قائمة القنوات قبل «إعادة الهدف» — ترجع لما يرجع المستخدم من الإعادة */
+    private var beforeReplay: Triple<List<PlayQueue.Entry>, Int, Boolean>? = null
+    /** وقت آخر هدف (لإبراز خيار الإعادة في القائمة) */
+    private var goalAt = 0L
+
+    override fun onRestart() {
+        super.onRestart()
+        beforeReplay?.let { (l, i, lv) -> PlayQueue.set(l, i, lv) }
+        beforeReplay = null
+    }
+
+    private fun canReplay(e: PlayQueue.Entry?) = PlayQueue.live && e != null && e.archive > 0 && e.key?.startsWith("L:") == true
+
+    /** إعادة آخر دقيقتين من القناة (من أرشيف السيرفر) — لمشاهدة الهدف مرة ثانية */
+    private fun replayGoal() {
+        val e = PlayQueue.current
+        if (!canReplay(e) || e == null) { Toast.makeText(this, R.string.replay_unavailable, Toast.LENGTH_LONG).show(); return }
+        val id = e.key!!.removePrefix("L:")
+        lifecycleScope.launch {
+            val now = System.currentTimeMillis() / 1000
+            val url = App.instance.repo.timeshiftUrl(id, com.mytv.player.data.EpgEntry(e.title, now - 120, now + 2 * 3600))
+            if (url == null) { Toast.makeText(this@PlayerActivity, R.string.replay_unavailable, Toast.LENGTH_LONG).show(); return@launch }
+            beforeReplay = Triple(PlayQueue.entries.toList(), PlayQueue.index, PlayQueue.live)
+            Toast.makeText(this@PlayerActivity, R.string.replay_back_hint, Toast.LENGTH_LONG).show()
+            Playback.play(this@PlayerActivity, listOf(PlayQueue.Entry("⏪ " + e.title, url, icon = e.icon)), 0, live = false)
         }
     }
 
@@ -588,6 +631,8 @@ class PlayerActivity : BaseActivity() {
     }
 
     private var useSw = false
+    /** أوقات التقطيع الأخيرة (لاكتشاف النت الضعيف) */
+    private val stalls = ArrayList<Long>()
     /** المشغّل جا من المعاينة وهو شغّال على نفس القناة: ما نعيد التحميل */
     private var reusedUrl: String? = null
 
@@ -618,8 +663,23 @@ class PlayerActivity : BaseActivity() {
             }
             override fun onVideoCodecError(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, e: Exception) =
                 L.add("VIDEO CODEC ERROR: ${e.javaClass.simpleName}: ${e.message}")
-            override fun onPlaybackStateChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, state: Int) =
+            override fun onPlaybackStateChanged(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, state: Int) {
                 L.add("state " + when (state) { 1 -> "IDLE"; 2 -> "BUFFERING"; 3 -> "READY"; 4 -> "ENDED"; else -> "$state" })
+                // تقطيع متكرر (3 مرات خلال 3 دقائق بعد ما بدأ العرض) ⇒ نفعّل وضع النت الضعيف تلقائياً
+                if (state == 2 && frameSeen) {
+                    val now = System.currentTimeMillis()
+                    stalls.removeAll { now - it > 180_000 }
+                    stalls += now
+                    if (stalls.size >= 3 && com.mytv.player.data.NetMode.onStalls()) {
+                        L.add("weak network mode ON (stalls)")
+                        runOnUiThread {
+                            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                                .setMaxVideoSize(1280, 720).setMaxVideoBitrate(2_500_000).build()
+                            Toast.makeText(this@PlayerActivity, R.string.netmode_on_toast, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
             override fun onPlayerError(t: androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime, error: PlaybackException) {
                 var c: Throwable? = error.cause; val sb = StringBuilder("ERROR ${error.errorCodeName}: ${error.message}")
                 var n = 0
@@ -840,6 +900,8 @@ class PlayerActivity : BaseActivity() {
                 // سهم يمين = القناة التالية، سهم يسار = القناة السابقة (من الريموت مباشرة)
                 KeyEvent.KEYCODE_DPAD_RIGHT -> { zap(1); return true }
                 KeyEvent.KEYCODE_DPAD_LEFT -> { zap(-1); return true }
+                // زر الترجيع ◀◀ في الريموت = إعادة آخر دقيقتين (الهدف)
+                KeyEvent.KEYCODE_MEDIA_REWIND -> { replayGoal(); return true }
             }
         }
         // زر الترجمة في الريموت (CC أو الأصفر)
@@ -894,6 +956,10 @@ class PlayerActivity : BaseActivity() {
         if (!PlayQueue.live) { labels += "💬  " + getString(R.string.subs_button); actions += { subs.show(p) } }
         if (PlayQueue.live) {
             if (e.archive > 0 && e.key?.startsWith("L:") == true) {
+                // بعد هدف بدقائق: خيار الإعادة أول القائمة
+                val recentGoal = System.currentTimeMillis() - goalAt < 5 * 60_000
+                labels.add(if (recentGoal) 0 else labels.size, (if (recentGoal) "⚽⏪  " else "⏪  ") + getString(R.string.replay_last))
+                actions.add(if (recentGoal) 0 else actions.size, { replayGoal() })
                 labels += "⟲  " + getString(R.string.catchup); actions += { Catchup.show(this, e) }
             }
             if (PlayQueue.entries.size > 1) { labels += "☰  " + getString(R.string.channels_list); actions += { openChannels() } }

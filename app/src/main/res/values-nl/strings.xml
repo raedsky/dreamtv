@@ -411,4 +411,17 @@
     <string name="home_today_matches">Wedstrijden vandaag</string>
     <string name="home_no_matches">Vandaag geen wedstrijden</string>
     <string name="hdr_unsupported">Scherm ondersteunt geen HDR</string>
+    <string name="replay_last">Laatste 2 minuten herhalen</string>
+    <string name="replay_unavailable">Herhalen is niet beschikbaar op dit kanaal</string>
+    <string name="replay_back_hint">Herhaling — druk op Terug voor live</string>
+    <string name="replay_goal_hint">⚽ Doelpunt! Druk op ⏪ of ☰ om het te herhalen</string>
+    <string name="netmode_title">Modus traag internet</string>
+    <string name="netmode_auto">Automatisch</string>
+    <string name="netmode_always">Altijd aan</string>
+    <string name="netmode_on_toast">Je internet is traag — modus traag internet aangezet om haperen te verminderen</string>
+    <string name="remote_title">Bediening via telefoon</string>
+    <string name="remote_scan">Scan met je telefoon (zelfde wifi nodig)</string>
+    <string name="remote_no_network">Verbind het apparaat eerst met wifi of een netwerk</string>
+    <string name="remote_search_hint">Typ een kanaal, film of opdracht…</string>
+    <string name="remote_send">Versturen</string>
 </resources>

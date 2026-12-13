@@ -115,6 +115,7 @@ class SettingsActivity : BaseActivity() {
                         p.controlsSec = opts[w]; d.dismiss(); refresh()
                     }.show()
             },
+            Option(R.drawable.ic_hd, getString(R.string.netmode_title), { com.mytv.player.data.NetMode.label(this) }) { com.mytv.player.data.NetMode.choose(this) { refresh() } },
             Option(R.drawable.ic_hd, getString(R.string.sd_only_title), { getString(if (p.sdOnly) R.string.on else R.string.off) }) {
                 p.sdOnly = !p.sdOnly
                 refresh()
@@ -131,6 +132,7 @@ class SettingsActivity : BaseActivity() {
                 startActivity(android.content.Intent(this, SportsActivity::class.java).putExtra(SportsActivity.EXTRA_MINE, true))
             },
             Option(R.drawable.ic_reload, getString(R.string.speed_test)) { startActivity(Intent(this, SpeedTestActivity::class.java)) },
+            Option(R.drawable.ic_phone_remote, getString(R.string.remote_title)) { RemoteControl.show(this) },
             Option(R.drawable.ic_download, getString(R.string.dl_location_title), { com.mytv.player.data.Downloads.current(this).label }) {
                 DownloadUi.chooseLocation(this) { refresh() }
             },

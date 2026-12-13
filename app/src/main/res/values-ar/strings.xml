@@ -417,4 +417,17 @@
     <string name="home_today_matches">مباريات اليوم</string>
     <string name="home_no_matches">لا توجد مباريات اليوم</string>
     <string name="hdr_unsupported">الشاشة لا تدعم HDR</string>
+    <string name="replay_last">إعادة آخر دقيقتين</string>
+    <string name="replay_unavailable">الإعادة غير متاحة في هذي القناة</string>
+    <string name="replay_back_hint">إعادة — اضغط رجوع للعودة للبث المباشر</string>
+    <string name="replay_goal_hint">⚽ هدف! اضغط ⏪ (الترجيع) أو ☰ لإعادته</string>
+    <string name="netmode_title">وضع النت الضعيف</string>
+    <string name="netmode_auto">تلقائي</string>
+    <string name="netmode_always">مفعّل دائماً</string>
+    <string name="netmode_on_toast">النت عندك ضعيف — فعّلنا وضع النت الضعيف عشان يقل التقطيع</string>
+    <string name="remote_title">التحكم من الجوال</string>
+    <string name="remote_scan">امسح الكود بجوالك (لازم يكون على نفس شبكة الواي فاي)</string>
+    <string name="remote_no_network">وصّل الجهاز بالواي فاي أو الشبكة أولاً</string>
+    <string name="remote_search_hint">اكتب قناة أو فيلم أو أمر…</string>
+    <string name="remote_send">إرسال</string>
 </resources>

@@ -121,7 +121,8 @@ object HomeLayouts {
             val latest = items.asSequence().filter { !it.icon.isNullOrBlank() }
                 .sortedByDescending { it.added }.take(20).toList()
             act.findViewById<LinearLayout>(R.id.listPosters)?.let { fillPosters(act, it, latest) }
-            if (act.findViewById<View>(R.id.ivBackdrop) != null) rotate(act, latest.take(10))
+            // النت الضعيف: بدون صور الخلفية الكبيرة
+            if (act.findViewById<View>(R.id.ivBackdrop) != null && !com.mytv.player.data.NetMode.active) rotate(act, latest.take(10))
         }
     }
 

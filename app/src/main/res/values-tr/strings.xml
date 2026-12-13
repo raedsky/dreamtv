@@ -414,4 +414,17 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="home_today_matches">Bugünün maçları</string>
     <string name="home_no_matches">Bugün maç yok</string>
     <string name="hdr_unsupported">Ekran HDR desteklemiyor</string>
+    <string name="replay_last">Son 2 dakikayı tekrar oynat</string>
+    <string name="replay_unavailable">Bu kanalda tekrar oynatma yok</string>
+    <string name="replay_back_hint">Tekrar oynatılıyor — canlıya dönmek için Geri\'ye basın</string>
+    <string name="replay_goal_hint">⚽ Gol! Tekrar izlemek için ⏪ veya ☰ tuşuna basın</string>
+    <string name="netmode_title">Zayıf internet modu</string>
+    <string name="netmode_auto">Otomatik</string>
+    <string name="netmode_always">Her zaman açık</string>
+    <string name="netmode_on_toast">İnternetiniz yavaş — takılmaları azaltmak için zayıf internet modu açıldı</string>
+    <string name="remote_title">Telefondan kontrol</string>
+    <string name="remote_scan">Telefonunuzla tarayın (aynı Wi‑Fi\'de olmalı)</string>
+    <string name="remote_no_network">Önce cihazı Wi‑Fi\'ye veya ağa bağlayın</string>
+    <string name="remote_search_hint">Kanal, film veya komut yazın…</string>
+    <string name="remote_send">Gönder</string>
 </resources>

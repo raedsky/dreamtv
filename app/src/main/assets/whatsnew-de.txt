@@ -1,1 +1,3 @@
-• HDR-Kennzeichen im Player
+• ⏪ Tor-Wiederholung: letzte 2 Minuten
+• Automatischer Modus für langsames Internet
+• Steuerung per Handy

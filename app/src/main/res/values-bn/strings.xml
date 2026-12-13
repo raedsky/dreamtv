@@ -411,4 +411,17 @@
     <string name="home_today_matches">আজকের ম্যাচ</string>
     <string name="home_no_matches">আজ কোনো ম্যাচ নেই</string>
     <string name="hdr_unsupported">স্ক্রিন HDR সমর্থন করে না</string>
+    <string name="replay_last">শেষ 2 মিনিট আবার দেখুন</string>
+    <string name="replay_unavailable">এই চ্যানেলে রিপ্লে নেই</string>
+    <string name="replay_back_hint">রিপ্লে — লাইভে ফিরতে ব্যাক চাপুন</string>
+    <string name="replay_goal_hint">⚽ গোল! আবার দেখতে ⏪ বা ☰ চাপুন</string>
+    <string name="netmode_title">দুর্বল ইন্টারনেট মোড</string>
+    <string name="netmode_auto">স্বয়ংক্রিয়</string>
+    <string name="netmode_always">সবসময় চালু</string>
+    <string name="netmode_on_toast">আপনার ইন্টারনেট ধীর — বাফারিং কমাতে দুর্বল ইন্টারনেট মোড চালু করা হয়েছে</string>
+    <string name="remote_title">ফোন থেকে নিয়ন্ত্রণ</string>
+    <string name="remote_scan">ফোন দিয়ে স্ক্যান করুন (একই ওয়াই-ফাইতে থাকতে হবে)</string>
+    <string name="remote_no_network">আগে ডিভাইসটি ওয়াই-ফাই বা নেটওয়ার্কে যুক্ত করুন</string>
+    <string name="remote_search_hint">চ্যানেল, সিনেমা বা কমান্ড লিখুন…</string>
+    <string name="remote_send">পাঠান</string>
 </resources>

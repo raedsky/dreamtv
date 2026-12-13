@@ -411,4 +411,17 @@
     <string name="home_today_matches">Матчи сегодня</string>
     <string name="home_no_matches">Сегодня матчей нет</string>
     <string name="hdr_unsupported">Экран не поддерживает HDR</string>
+    <string name="replay_last">Повтор последних 2 минут</string>
+    <string name="replay_unavailable">Повтор недоступен на этом канале</string>
+    <string name="replay_back_hint">Повтор — нажмите «Назад», чтобы вернуться в эфир</string>
+    <string name="replay_goal_hint">⚽ Гол! Нажмите ⏪ или ☰, чтобы посмотреть повтор</string>
+    <string name="netmode_title">Режим слабого интернета</string>
+    <string name="netmode_auto">Автоматически</string>
+    <string name="netmode_always">Всегда включён</string>
+    <string name="netmode_on_toast">Интернет медленный — включён режим слабого интернета, чтобы меньше тормозило</string>
+    <string name="remote_title">Управление с телефона</string>
+    <string name="remote_scan">Отсканируйте телефоном (нужна та же сеть Wi‑Fi)</string>
+    <string name="remote_no_network">Сначала подключите устройство к Wi‑Fi или сети</string>
+    <string name="remote_search_hint">Введите канал, фильм или команду…</string>
+    <string name="remote_send">Отправить</string>
 </resources>

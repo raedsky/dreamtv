@@ -169,6 +169,7 @@ class SpeedTestActivity : BaseActivity() {
                 phase.text = "⬇  " + getString(R.string.speed_download) + "…"
                 val down = measure(DL_SEC, 4) { counter, until -> downloadLoop(counter, until) }
                 vDown.text = fmt(down)
+                com.mytv.player.data.NetMode.onSpeed(down.toDouble())
 
                 phase.text = "⬆  " + getString(R.string.speed_upload) + "…"
                 val up = measure(UL_SEC, 3) { counter, until -> uploadLoop(counter, until) }

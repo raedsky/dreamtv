@@ -414,4 +414,17 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="home_today_matches">Partidos de hoy</string>
     <string name="home_no_matches">No hay partidos hoy</string>
     <string name="hdr_unsupported">La pantalla no admite HDR</string>
+    <string name="replay_last">Repetir los últimos 2 minutos</string>
+    <string name="replay_unavailable">La repetición no está disponible en este canal</string>
+    <string name="replay_back_hint">Repitiendo — pulsa Atrás para volver al directo</string>
+    <string name="replay_goal_hint">⚽ ¡Gol! Pulsa ⏪ o ☰ para repetirlo</string>
+    <string name="netmode_title">Modo internet lento</string>
+    <string name="netmode_auto">Automático</string>
+    <string name="netmode_always">Siempre activado</string>
+    <string name="netmode_on_toast">Tu internet es lento — activamos el modo internet lento para reducir cortes</string>
+    <string name="remote_title">Controlar desde el móvil</string>
+    <string name="remote_scan">Escanea con tu móvil (debe estar en la misma Wi‑Fi)</string>
+    <string name="remote_no_network">Conecta primero el dispositivo a Wi‑Fi o a la red</string>
+    <string name="remote_search_hint">Escribe un canal, película u orden…</string>
+    <string name="remote_send">Enviar</string>
 </resources>

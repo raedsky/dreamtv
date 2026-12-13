@@ -14,6 +14,8 @@ class ScoreTicker(private val act: AppCompatActivity, private val tv: TextView) 
     private var idx = 0
     private var suppressed = false
     private var goalUntil = 0L
+    /** يُستدعى مع كل هدف يظهر (المشغّل يقترح إعادته) */
+    var onGoal: (() -> Unit)? = null
     private var running = false
     private companion object { var hintShown = false }
     private val rotate = object : Runnable {
@@ -67,6 +69,7 @@ class ScoreTicker(private val act: AppCompatActivity, private val tv: TextView) 
         // الشريط مقفل: ما نعرض إلا أهداف فرقي (إذا التنبيه شغّال)
         if (!Scores.ticker && !Scores.goalsOnly && !(mine && Scores.goalAlerts)) return
         goalUntil = System.currentTimeMillis() + 12_000
+        onGoal?.invoke()
         tv.text = (if (mine) "⭐ " else "") + text
         tv.setTextColor(0xFFFFD54F.toInt())
         tv.isVisible = true

@@ -1,1 +1,3 @@
-• HDR badge in the player: shows on HDR channels and warns if the display doesn't support it
+• ⏪ Goal replay: rewind replays the last 2 minutes on channels with archive
+• Weak internet mode: turns on automatically when buffering repeats
+• Control from phone: Settings → Control from phone

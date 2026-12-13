@@ -417,4 +417,17 @@
     <string name="home_today_matches">Today\'s matches</string>
     <string name="home_no_matches">No matches today</string>
     <string name="hdr_unsupported">Display doesn\'t support HDR</string>
+    <string name="replay_last">Replay last 2 minutes</string>
+    <string name="replay_unavailable">Replay isn\'t available on this channel</string>
+    <string name="replay_back_hint">Replaying — press Back to return to live</string>
+    <string name="replay_goal_hint">⚽ Goal! Press ⏪ (rewind) or ☰ to replay it</string>
+    <string name="netmode_title">Weak internet mode</string>
+    <string name="netmode_auto">Automatic</string>
+    <string name="netmode_always">Always on</string>
+    <string name="netmode_on_toast">Your internet is slow — switched to weak internet mode to reduce buffering</string>
+    <string name="remote_title">Control from phone</string>
+    <string name="remote_scan">Scan with your phone (it must be on the same Wi‑Fi)</string>
+    <string name="remote_no_network">Connect the TV to Wi‑Fi or a network first</string>
+    <string name="remote_search_hint">Type a channel, movie or command…</string>
+    <string name="remote_send">Send</string>
 </resources>

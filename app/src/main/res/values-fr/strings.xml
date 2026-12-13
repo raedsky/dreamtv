@@ -414,4 +414,17 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="home_today_matches">Matchs du jour</string>
     <string name="home_no_matches">Aucun match aujourd’hui</string>
     <string name="hdr_unsupported">L\'écran ne prend pas en charge le HDR</string>
+    <string name="replay_last">Revoir les 2 dernières minutes</string>
+    <string name="replay_unavailable">Le replay n’est pas disponible sur cette chaîne</string>
+    <string name="replay_back_hint">Replay — appuyez sur Retour pour revenir au direct</string>
+    <string name="replay_goal_hint">⚽ But ! Appuyez sur ⏪ ou ☰ pour le revoir</string>
+    <string name="netmode_title">Mode internet faible</string>
+    <string name="netmode_auto">Automatique</string>
+    <string name="netmode_always">Toujours activé</string>
+    <string name="netmode_on_toast">Votre connexion est lente — mode internet faible activé pour réduire les coupures</string>
+    <string name="remote_title">Contrôle depuis le téléphone</string>
+    <string name="remote_scan">Scannez avec votre téléphone (même réseau Wi‑Fi)</string>
+    <string name="remote_no_network">Connectez d’abord l’appareil au Wi‑Fi ou au réseau</string>
+    <string name="remote_search_hint">Tapez une chaîne, un film ou une commande…</string>
+    <string name="remote_send">Envoyer</string>
 </resources>

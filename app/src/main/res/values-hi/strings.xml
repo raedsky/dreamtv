@@ -411,4 +411,17 @@
     <string name="home_today_matches">आज के मैच</string>
     <string name="home_no_matches">आज कोई मैच नहीं</string>
     <string name="hdr_unsupported">स्क्रीन HDR सपोर्ट नहीं करती</string>
+    <string name="replay_last">पिछले 2 मिनट दोबारा देखें</string>
+    <string name="replay_unavailable">इस चैनल पर रीप्ले उपलब्ध नहीं है</string>
+    <string name="replay_back_hint">रीप्ले — लाइव पर लौटने के लिए बैक दबाएँ</string>
+    <string name="replay_goal_hint">⚽ गोल! दोबारा देखने के लिए ⏪ या ☰ दबाएँ</string>
+    <string name="netmode_title">कमज़ोर इंटरनेट मोड</string>
+    <string name="netmode_auto">स्वचालित</string>
+    <string name="netmode_always">हमेशा चालू</string>
+    <string name="netmode_on_toast">आपका इंटरनेट धीमा है — रुकावट कम करने के लिए कमज़ोर इंटरनेट मोड चालू किया</string>
+    <string name="remote_title">फ़ोन से नियंत्रण</string>
+    <string name="remote_scan">अपने फ़ोन से स्कैन करें (एक ही वाई-फ़ाई पर होना चाहिए)</string>
+    <string name="remote_no_network">पहले डिवाइस को वाई-फ़ाई या नेटवर्क से जोड़ें</string>
+    <string name="remote_search_hint">चैनल, फ़िल्म या कमांड लिखें…</string>
+    <string name="remote_send">भेजें</string>
 </resources>

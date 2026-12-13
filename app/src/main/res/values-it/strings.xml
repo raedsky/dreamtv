@@ -411,4 +411,17 @@
     <string name="home_today_matches">Partite di oggi</string>
     <string name="home_no_matches">Nessuna partita oggi</string>
     <string name="hdr_unsupported">Lo schermo non supporta HDR</string>
+    <string name="replay_last">Rivedi gli ultimi 2 minuti</string>
+    <string name="replay_unavailable">Il replay non è disponibile su questo canale</string>
+    <string name="replay_back_hint">Replay — premi Indietro per tornare alla diretta</string>
+    <string name="replay_goal_hint">⚽ Gol! Premi ⏪ o ☰ per rivederlo</string>
+    <string name="netmode_title">Modalità internet lento</string>
+    <string name="netmode_auto">Automatica</string>
+    <string name="netmode_always">Sempre attiva</string>
+    <string name="netmode_on_toast">Internet lento — attivata la modalità internet lento per ridurre i blocchi</string>
+    <string name="remote_title">Controllo dal telefono</string>
+    <string name="remote_scan">Scansiona con il telefono (stessa rete Wi‑Fi)</string>
+    <string name="remote_no_network">Collega prima il dispositivo al Wi‑Fi o alla rete</string>
+    <string name="remote_search_hint">Scrivi un canale, film o comando…</string>
+    <string name="remote_send">Invia</string>
 </resources>
