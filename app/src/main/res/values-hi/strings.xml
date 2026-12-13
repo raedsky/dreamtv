@@ -425,4 +425,5 @@
     <string name="remote_search_hint">चैनल, फ़िल्म या कमांड लिखें…</string>
     <string name="remote_send">भेजें</string>
     <string name="remote_short">फ़ोन</string>
+    <string name="remote_qr_label">फ़ोन से नियंत्रण के लिए स्कैन करें</string>
 </resources>

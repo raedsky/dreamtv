@@ -428,4 +428,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="remote_search_hint">Kanal, film veya komut yazın…</string>
     <string name="remote_send">Gönder</string>
     <string name="remote_short">Telefon</string>
+    <string name="remote_qr_label">Telefondan kontrol için tarayın</string>
 </resources>

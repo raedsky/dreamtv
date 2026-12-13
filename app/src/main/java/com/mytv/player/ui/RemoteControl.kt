@@ -91,6 +91,15 @@ object RemoteControl {
 
     fun stop() { runCatching { server?.close() }; server = null }
 
+    /** QR صغير للشاشة الرئيسية (يشغّل الخادم) — null لو الجهاز بدون شبكة */
+    fun homeQr(act: Activity): Bitmap? {
+        hook(act.application)
+        top = WeakReference(act)
+        val port = start() ?: return null
+        val ip = ip() ?: return null
+        return qr("http://$ip:$port/?k=$token", 300)
+    }
+
     /** نافذة الـ QR على التلفزيون */
     fun show(act: AppCompatActivity) {
         hook(act.application)

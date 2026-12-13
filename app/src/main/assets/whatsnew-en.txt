@@ -1,1 +1,2 @@
-• Back arrow ‹ in every section, and a "Phone" remote button on the home screen
+• Phone-remote QR shown on the home screen; account info moved to Settings
+• Back arrow ‹ in every section

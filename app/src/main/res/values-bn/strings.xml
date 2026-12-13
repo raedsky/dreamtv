@@ -425,4 +425,5 @@
     <string name="remote_search_hint">চ্যানেল, সিনেমা বা কমান্ড লিখুন…</string>
     <string name="remote_send">পাঠান</string>
     <string name="remote_short">ফোন</string>
+    <string name="remote_qr_label">ফোন থেকে নিয়ন্ত্রণে স্ক্যান করুন</string>
 </resources>

@@ -428,4 +428,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="remote_search_hint">Escribe un canal, película u orden…</string>
     <string name="remote_send">Enviar</string>
     <string name="remote_short">Móvil</string>
+    <string name="remote_qr_label">Escanea para controlar desde el móvil</string>
 </resources>

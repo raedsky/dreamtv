@@ -57,10 +57,11 @@ class HomeActivity : BaseActivity() {
         findViewById<View>(R.id.btnSports).setOnClickListener { startActivity(Intent(this, SportsActivity::class.java)) }
         findViewById<View>(R.id.btnSettings).setOnClickListener { settingsLauncher.launch(Intent(this, SettingsActivity::class.java)) }
         findViewById<View>(R.id.btnExit).setOnClickListener { finishAffinity() }
-        findViewById<View>(R.id.btnAccount).setOnClickListener { showAccount() }
         findViewById<View>(R.id.btnProfile).setOnClickListener { ProfilesUi.choose(this) { onProfileChanged() } }
-        // التحكم من الجوال (QR)
+        // التحكم من الجوال: QR ظاهر في الشاشة الرئيسية (الضغط عليه يكبّره)
         findViewById<View>(R.id.btnRemote)?.setOnClickListener { RemoteControl.show(this) }
+        // معلومات الحساب صارت داخل الإعدادات
+        findViewById<View>(R.id.btnAccount)?.visibility = View.GONE
         updateProfileLabel()
         handleOpenSeries(intent)
         // أكثر من ملف: «من يشاهد؟» أول ما يفتح التطبيق
@@ -71,7 +72,7 @@ class HomeActivity : BaseActivity() {
 
         // تكبير بسيط للعنصر المحدد بالريموت
         for (id in intArrayOf(R.id.tileLive, R.id.tileMovies, R.id.tileSeries,
-                R.id.btnDownloads, R.id.btnVoice, R.id.btnSports, R.id.btnPlaylists, R.id.btnAccount, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
+                R.id.btnDownloads, R.id.btnVoice, R.id.btnSports, R.id.btnPlaylists, R.id.btnReload, R.id.btnSettings, R.id.btnExit)) {
             findViewById<View>(id).setOnFocusChangeListener { v, has ->
                 val big = v.id == R.id.tileLive || v.id == R.id.tileMovies || v.id == R.id.tileSeries
                 val s = if (has) (if (big) 1.07f else 1.14f) else 1f
@@ -100,6 +101,9 @@ class HomeActivity : BaseActivity() {
         if (themeShown != null && themeShown != com.mytv.player.data.Themes.current.id) { recreate(); return }
         if (layoutShown != null && layoutShown != HomeLayouts.current) { recreate(); return }
         HomeLayouts.setup(this)
+        val qr = RemoteControl.homeQr(this)
+        findViewById<android.widget.ImageView>(R.id.ivRemoteQr)?.setImageBitmap(qr)
+        findViewById<View>(R.id.btnRemote)?.visibility = if (qr != null) View.VISIBLE else View.GONE
         themeShown = com.mytv.player.data.Themes.current.id
         refreshInfo()
         loadWeather()
@@ -244,6 +248,7 @@ class HomeActivity : BaseActivity() {
                 it.id.startsWith("panel:") && it.kind == Profile.XTREAM && it.expiry == null && expiryChecked.add(it.id)
             }?.let { p -> app.repo.fetchExpiry(p)?.let { app.prefs.saveProfile(p.copy(expiry = it)) } }
             panelDevice = device
+            AccountInfo.deviceExpires = device.expires_at
             refreshInfo()
             // ما فيه اشتراك (ولا من اللوحة) ⇒ نفتح إضافة قائمة مباشرة
             askAddPlaylist()
@@ -342,34 +347,6 @@ class HomeActivity : BaseActivity() {
         val until = if (exp != null) "  •  " + getString(R.string.device_until,
             DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(exp * 1000))) else ""
         return "MAC: $mac$until"
-    }
-
-    /** معلومات الحساب والجهاز */
-    private fun showAccount() {
-        val p = app.prefs.profile
-        val df = DateFormat.getDateInstance(DateFormat.MEDIUM)
-        val lines = mutableListOf<String>()
-        if (PanelConfig.enabled) {
-            lines += "MAC: " + Panel.deviceIds(this).first
-            panelDevice?.expires_at?.let { lines += getString(R.string.device_until, df.format(Date(it * 1000))) }
-            lines += ""
-        }
-        if (p == null) lines += getString(R.string.no_playlist)
-        else {
-            lines += getString(R.string.active_playlist, p.name.ifBlank { Prefs.defaultName(p) })
-            if (p.kind == Profile.XTREAM) {
-                lines += getString(R.string.username) + ": " + p.username
-                lines += getString(R.string.password) + ": " + p.password
-                lines += getString(R.string.expiry, p.expiry?.let { df.format(Date(it * 1000)) } ?: getString(R.string.unlimited))
-            }
-        }
-        lines += ""
-        lines += "v" + runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
-        AlertDialog.Builder(this)
-            .setTitle(R.string.account_info)
-            .setMessage(lines.joinToString("\n"))
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
     }
 
     /** "الانتهاء: غير محدود" والقيمة بلون الثيم */

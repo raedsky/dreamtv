@@ -431,4 +431,5 @@
     <string name="remote_search_hint">Type a channel, movie or command…</string>
     <string name="remote_send">Send</string>
     <string name="remote_short">Phone</string>
+    <string name="remote_qr_label">Scan to control from your phone</string>
 </resources>

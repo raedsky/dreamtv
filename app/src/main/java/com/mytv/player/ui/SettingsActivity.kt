@@ -133,6 +133,7 @@ class SettingsActivity : BaseActivity() {
             },
             Option(R.drawable.ic_reload, getString(R.string.speed_test)) { startActivity(Intent(this, SpeedTestActivity::class.java)) },
             Option(R.drawable.ic_phone_remote, getString(R.string.remote_title)) { RemoteControl.show(this) },
+            Option(R.drawable.ic_account, getString(R.string.account_info)) { AccountInfo.show(this) },
             Option(R.drawable.ic_download, getString(R.string.dl_location_title), { com.mytv.player.data.Downloads.current(this).label }) {
                 DownloadUi.chooseLocation(this) { refresh() }
             },

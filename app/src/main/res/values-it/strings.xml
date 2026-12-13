@@ -425,4 +425,5 @@
     <string name="remote_search_hint">Scrivi un canale, film o comando…</string>
     <string name="remote_send">Invia</string>
     <string name="remote_short">Telefono</string>
+    <string name="remote_qr_label">Scansiona per controllare dal telefono</string>
 </resources>
