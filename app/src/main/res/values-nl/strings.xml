@@ -424,4 +424,5 @@
     <string name="remote_no_network">Verbind het apparaat eerst met wifi of een netwerk</string>
     <string name="remote_search_hint">Typ een kanaal, film of opdracht…</string>
     <string name="remote_send">Versturen</string>
+    <string name="remote_short">Telefoon</string>
 </resources>

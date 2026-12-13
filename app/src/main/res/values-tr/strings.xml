@@ -427,4 +427,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="remote_no_network">Önce cihazı Wi‑Fi\'ye veya ağa bağlayın</string>
     <string name="remote_search_hint">Kanal, film veya komut yazın…</string>
     <string name="remote_send">Gönder</string>
+    <string name="remote_short">Telefon</string>
 </resources>

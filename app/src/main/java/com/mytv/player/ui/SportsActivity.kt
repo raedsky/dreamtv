@@ -79,6 +79,7 @@ class SportsActivity : BaseActivity() {
         }
         // العنوان
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(backButton())
         head.addView(TextView(this).apply {
             text = "⚽  " + getString(R.string.sports)
             setTextColor(Color.WHITE); textSize = 26f; setTypeface(typeface, Typeface.BOLD)

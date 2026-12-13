@@ -424,4 +424,5 @@
     <string name="remote_no_network">Collega prima il dispositivo al Wi‑Fi o alla rete</string>
     <string name="remote_search_hint">Scrivi un canale, film o comando…</string>
     <string name="remote_send">Invia</string>
+    <string name="remote_short">Telefono</string>
 </resources>

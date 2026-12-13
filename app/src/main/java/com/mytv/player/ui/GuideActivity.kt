@@ -77,9 +77,13 @@ class GuideActivity : BaseActivity() {
             background = ThemeUi.bg()
             setPadding(px(24f), px(16f), px(24f), px(10f))
         }
-        root.addView(TextView(this).apply {
-            text = "📅  " + getString(R.string.tv_guide)
-            setTextColor(Color.WHITE); textSize = 24f; setTypeface(typeface, Typeface.BOLD)
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(backButton())
+            addView(TextView(this@GuideActivity).apply {
+                text = "📅  " + getString(R.string.tv_guide)
+                setTextColor(Color.WHITE); textSize = 24f; setTypeface(typeface, Typeface.BOLD)
+            })
         })
         root.addView(TextView(this).apply {
             text = SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date())

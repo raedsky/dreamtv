@@ -124,6 +124,8 @@ class BrowseActivity : BaseActivity() {
         setContentView(R.layout.activity_browse)
 
         ThemeUi.apply(findViewById(android.R.id.content))
+        // سهم الرجوع ‹
+        findViewById<View>(R.id.btnBack)?.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         setupTabs()
         rvCategories = findViewById(R.id.rvCategories)
         rvItems = findViewById(R.id.rvItems)

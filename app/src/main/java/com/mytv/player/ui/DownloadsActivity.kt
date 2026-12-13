@@ -84,9 +84,13 @@ class DownloadsActivity : BaseActivity() {
             background = ThemeUi.bg()
             setPadding(px(28), px(18), px(28), px(12))
         }
-        root.addView(TextView(this).apply {
-            text = "⬇  " + getString(R.string.downloads)
-            setTextColor(Color.WHITE); textSize = 26f; setTypeface(typeface, Typeface.BOLD)
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            addView(backButton())
+            addView(TextView(this@DownloadsActivity).apply {
+                text = "⬇  " + getString(R.string.downloads)
+                setTextColor(Color.WHITE); textSize = 26f; setTypeface(typeface, Typeface.BOLD)
+            })
         })
         hint = TextView(this).apply {
             setTextColor(0xB3FFFFFF.toInt()); textSize = 13f

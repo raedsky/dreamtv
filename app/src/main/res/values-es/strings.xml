@@ -427,4 +427,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="remote_no_network">Conecta primero el dispositivo a Wi‑Fi o a la red</string>
     <string name="remote_search_hint">Escribe un canal, película u orden…</string>
     <string name="remote_send">Enviar</string>
+    <string name="remote_short">Móvil</string>
 </resources>

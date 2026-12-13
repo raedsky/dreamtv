@@ -424,4 +424,5 @@
     <string name="remote_no_network">पहले डिवाइस को वाई-फ़ाई या नेटवर्क से जोड़ें</string>
     <string name="remote_search_hint">चैनल, फ़िल्म या कमांड लिखें…</string>
     <string name="remote_send">भेजें</string>
+    <string name="remote_short">फ़ोन</string>
 </resources>

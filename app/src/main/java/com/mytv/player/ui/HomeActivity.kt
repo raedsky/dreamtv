@@ -59,6 +59,8 @@ class HomeActivity : BaseActivity() {
         findViewById<View>(R.id.btnExit).setOnClickListener { finishAffinity() }
         findViewById<View>(R.id.btnAccount).setOnClickListener { showAccount() }
         findViewById<View>(R.id.btnProfile).setOnClickListener { ProfilesUi.choose(this) { onProfileChanged() } }
+        // التحكم من الجوال (QR)
+        findViewById<View>(R.id.btnRemote)?.setOnClickListener { RemoteControl.show(this) }
         updateProfileLabel()
         handleOpenSeries(intent)
         // أكثر من ملف: «من يشاهد؟» أول ما يفتح التطبيق

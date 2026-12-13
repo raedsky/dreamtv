@@ -424,4 +424,5 @@
     <string name="remote_no_network">پہلے ڈیوائس کو وائی فائی یا نیٹ ورک سے جوڑیں</string>
     <string name="remote_search_hint">چینل، فلم یا کمانڈ لکھیں…</string>
     <string name="remote_send">بھیجیں</string>
+    <string name="remote_short">فون</string>
 </resources>

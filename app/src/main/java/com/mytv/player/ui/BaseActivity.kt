@@ -74,11 +74,33 @@ open class BaseActivity : AppCompatActivity() {
 
     // ===== الأوامر الصوتية (زر المايك أو زر البحث في الريموت) =====
     private val voiceLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        voiceOpen = false
         if (r.resultCode == RESULT_OK) Voice.handle(this, Voice.results(r.data))
     }
 
+    /** نافذة الأوامر الصوتية (من Google) ظاهرة فوق الشاشة */
+    var voiceOpen = false
+        private set
+
+    /** زر الرجوع ‹ لأعلى الشاشة (للأقسام اللي تنبني بالكود) */
+    fun backButton(): android.widget.ImageButton {
+        val d = resources.displayMetrics.density
+        return android.widget.ImageButton(this).apply {
+            setImageResource(com.mytv.player.R.drawable.ic_back)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            val p = (11 * d).toInt(); setPadding(p, p, p, p)
+            background = ThemeUi.circle(context)
+            contentDescription = getString(com.mytv.player.R.string.back)
+            isFocusable = true
+            setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+            layoutParams = android.widget.LinearLayout.LayoutParams((44 * d).toInt(), (44 * d).toInt()).apply { marginEnd = (12 * d).toInt() }
+        }
+    }
+
     fun startVoice() {
+        voiceOpen = true
         try { voiceLauncher.launch(Voice.intent(this)) } catch (_: Exception) {
+            voiceOpen = false
             android.widget.Toast.makeText(this, com.mytv.player.R.string.voice_unsupported, android.widget.Toast.LENGTH_LONG).show()
         }
     }
@@ -103,6 +125,7 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        voiceOpen = false
         applyImmersive()
     }
 

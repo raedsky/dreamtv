@@ -424,4 +424,5 @@
     <string name="remote_no_network">Verbinde das Gerät zuerst mit WLAN oder Netzwerk</string>
     <string name="remote_search_hint">Sender, Film oder Befehl eingeben…</string>
     <string name="remote_send">Senden</string>
+    <string name="remote_short">Handy</string>
 </resources>

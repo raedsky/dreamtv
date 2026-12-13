@@ -427,4 +427,5 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="remote_no_network">Connectez d’abord l’appareil au Wi‑Fi ou au réseau</string>
     <string name="remote_search_hint">Tapez une chaîne, un film ou une commande…</string>
     <string name="remote_send">Envoyer</string>
+    <string name="remote_short">Téléphone</string>
 </resources>

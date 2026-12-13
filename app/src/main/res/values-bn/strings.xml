@@ -424,4 +424,5 @@
     <string name="remote_no_network">আগে ডিভাইসটি ওয়াই-ফাই বা নেটওয়ার্কে যুক্ত করুন</string>
     <string name="remote_search_hint">চ্যানেল, সিনেমা বা কমান্ড লিখুন…</string>
     <string name="remote_send">পাঠান</string>
+    <string name="remote_short">ফোন</string>
 </resources>

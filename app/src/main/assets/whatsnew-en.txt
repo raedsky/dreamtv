@@ -1,3 +1,1 @@
-• ⏪ Goal replay: rewind replays the last 2 minutes on channels with archive
-• Weak internet mode: turns on automatically when buffering repeats
-• Control from phone: Settings → Control from phone
+• Back arrow ‹ in every section, and a "Phone" remote button on the home screen

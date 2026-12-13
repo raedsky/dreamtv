@@ -430,4 +430,5 @@
     <string name="remote_no_network">Connect the TV to Wi‑Fi or a network first</string>
     <string name="remote_search_hint">Type a channel, movie or command…</string>
     <string name="remote_send">Send</string>
+    <string name="remote_short">Phone</string>
 </resources>

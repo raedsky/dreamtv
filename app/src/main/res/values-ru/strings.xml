@@ -424,4 +424,5 @@
     <string name="remote_no_network">Сначала подключите устройство к Wi‑Fi или сети</string>
     <string name="remote_search_hint">Введите канал, фильм или команду…</string>
     <string name="remote_send">Отправить</string>
+    <string name="remote_short">Телефон</string>
 </resources>

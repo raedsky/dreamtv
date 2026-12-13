@@ -164,7 +164,15 @@ object RemoteControl {
             "chup" -> KeyEvent.KEYCODE_CHANNEL_UP; "chdn" -> KeyEvent.KEYCODE_CHANNEL_DOWN
             else -> null
         }
-        if (key != null) return runCatching { Instrumentation().sendKeyDownUpSync(key) }.isSuccess
+        if (key != null) {
+            // نافذة الأوامر الصوتية (تطبيق Google) فوق الشاشة: ما نقدر نرسل لها أزرار ⇒ الرجوع يقفلها
+            val a = top?.get()
+            if (c == "back" && a is BaseActivity && a.voiceOpen) { closeOverlay(a); return true }
+            val ok = runCatching { Instrumentation().sendKeyDownUpSync(key) }.isSuccess
+            // فشل الإرسال = فيه نافذة لتطبيق ثاني فوقنا (مثل المايك) ⇒ الرجوع يرجّع شاشتنا
+            if (!ok && c == "back" && a != null) { closeOverlay(a); return true }
+            return ok
+        }
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         when (c) {
             "volup" -> am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
@@ -180,6 +188,16 @@ object RemoteControl {
             else -> return false
         }
         return true
+    }
+
+    /** يقفل أي نافذة فوق شاشتنا (مثل نافذة المايك) ويرجّع الشاشة نفسها */
+    private fun closeOverlay(a: Activity) {
+        main.post {
+            runCatching {
+                a.startActivity(Intent(a, a.javaClass)
+                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            }
+        }
     }
 
     private fun reply(s: Socket, code: Int, type: String, body: String) {
