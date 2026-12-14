@@ -1,0 +1,57 @@
+name: Build Windows
+
+on:
+  push:
+    paths:
+      - 'windows/**'
+      - 'source.tgz'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack source (if uploaded as source.tgz)
+        shell: bash
+        run: |
+          if [ -f source.tgz ]; then tar xzf source.tgz; fi
+          if [ ! -f windows/DreamTV.Win/DreamTV.Win.csproj ]; then echo "no windows project"; exit 1; fi
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        shell: bash
+        run: |
+          V="1.0.$GITHUB_RUN_NUMBER"
+          echo "WIN_V=$V" >> "$GITHUB_ENV"
+          dotnet publish windows/DreamTV.Win/DreamTV.Win.csproj -c Release -r win-x64 --self-contained true -p:Version=$V -o out/app
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=$env:WIN_V" "/DSrcDir=$pwd\out\app" "/O$pwd\out" windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Compress-Archive -Path out\app\* -DestinationPath out\DreamTV-Windows-Portable.zip
+
+      - name: Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete windows-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create windows-latest out/DreamTV-Setup.exe out/DreamTV-Windows-Portable.zip \
+            --title "DreamTV Windows $WIN_V" --notes "DreamTV for Windows $WIN_V" --latest=false
