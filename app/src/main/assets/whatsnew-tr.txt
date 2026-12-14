@@ -1,2 +1,3 @@
+• "Send to TV" now finds the TV even when the router blocks auto-discovery
 • Güvenlik: güncellemeler kurulmadan önce doğrulanır, giriş bilgileriniz yedeklere dahil edilmez
 • Bazı kanallar açılırken nadir çökmeler düzeltildi

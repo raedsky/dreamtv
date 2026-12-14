@@ -1,2 +1,3 @@
+• "Send to TV" now finds the TV even when the router blocks auto-discovery
 • Security: updates are verified before install, and your login is excluded from backups
 • Fixed rare crashes when opening some channels

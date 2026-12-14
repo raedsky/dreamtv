@@ -31,6 +31,8 @@ import java.net.URL
  */
 object Cast {
     private const val TYPE = "_dreamtv._tcp."
+    /** منفذ ثابت للشاشة: لو الراوتر يحجب البحث التلقائي (mDNS) نلقاها بفحص الشبكة مباشرة */
+    private const val PORT = 8766
     private val main = Handler(Looper.getMainLooper())
     private val gson = Gson()
 
@@ -60,7 +62,7 @@ object Cast {
         try {
             val ss = ServerSocket()
             ss.reuseAddress = true
-            ss.bind(InetSocketAddress(0))
+            try { ss.bind(InetSocketAddress(PORT)) } catch (_: Throwable) { ss.close(); return startReceiverAny(app) }
             server = ss
             Thread({ acceptLoop(app, ss) }, "cast-srv").apply { isDaemon = true }.start()
             val info = NsdServiceInfo().apply {
@@ -79,6 +81,27 @@ object Cast {
                 .registerService(info, NsdManager.PROTOCOL_DNS_SD, l)
             reg = l
         } catch (_: Throwable) { stopReceiver(ctx) }
+    }
+
+    /** المنفذ الثابت مشغول: نشتغل على أي منفذ (البحث التلقائي بس) */
+    private fun startReceiverAny(app: Context) {
+        try {
+            val ss = ServerSocket(); ss.reuseAddress = true; ss.bind(InetSocketAddress(0))
+            server = ss
+            Thread({ acceptLoop(app, ss) }, "cast-srv").apply { isDaemon = true }.start()
+            val info = NsdServiceInfo().apply {
+                serviceName = myName(); serviceType = TYPE; port = ss.localPort
+                try { setAttribute("id", myId(app)) } catch (_: Throwable) {}
+            }
+            val l = object : NsdManager.RegistrationListener {
+                override fun onServiceRegistered(i: NsdServiceInfo) {}
+                override fun onRegistrationFailed(i: NsdServiceInfo, e: Int) {}
+                override fun onServiceUnregistered(i: NsdServiceInfo) {}
+                override fun onUnregistrationFailed(i: NsdServiceInfo, e: Int) {}
+            }
+            (app.getSystemService(Context.NSD_SERVICE) as NsdManager).registerService(info, NsdManager.PROTOCOL_DNS_SD, l)
+            reg = l
+        } catch (_: Throwable) { stopReceiver(app) }
     }
 
     @Synchronized
@@ -234,12 +257,53 @@ object Cast {
             override fun onServiceLost(s: NsdServiceInfo) {}
         }
         try { nsd.discoverServices(TYPE, NsdManager.PROTOCOL_DNS_SD, l) } catch (_: Throwable) {}
+        // بنفس الوقت: نفحص أجهزة الشبكة على المنفذ الثابت (يشتغل حتى لو الراوتر يحجب mDNS)
+        scan(me, timeoutMs - 400) { t -> main.post { if (!finished && found.values.none { it.host == t.host }) found[t.id] = t } }
         main.postDelayed({
             finished = true
             try { nsd.stopServiceDiscovery(l) } catch (_: Throwable) {}
             try { lock?.release() } catch (_: Throwable) {}
             done(found.values.toList())
         }, timeoutMs)
+    }
+
+    private fun lanIps(): List<java.net.Inet4Address> = try {
+        java.net.NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .flatMap { it.inetAddresses.toList() }.filterIsInstance<java.net.Inet4Address>().filter { it.isSiteLocalAddress }
+    } catch (_: Throwable) { emptyList() }
+
+    /** يفحص 254 عنوان بالشبكة المحلية (/24) على منفذ الشاشة ويسأل /hello */
+    private fun scan(me: String, budgetMs: Long, hit: (Target) -> Unit) {
+        val mine = lanIps()
+        if (mine.isEmpty()) return
+        Thread {
+            val pool = java.util.concurrent.Executors.newFixedThreadPool(48)
+            val end = System.currentTimeMillis() + budgetMs
+            for (a in mine.take(2)) {
+                val b = a.address
+                val own = (b[3].toInt() and 0xff)
+                for (i in 1..254) {
+                    if (i == own) continue
+                    val host = "${b[0].toInt() and 0xff}.${b[1].toInt() and 0xff}.${b[2].toInt() and 0xff}.$i"
+                    pool.execute {
+                        if (System.currentTimeMillis() > end) return@execute
+                        try {
+                            Socket().use { so -> so.connect(InetSocketAddress(host, PORT), 400) }
+                            val c = URL("http://$host:$PORT/hello").openConnection() as HttpURLConnection
+                            c.connectTimeout = 600; c.readTimeout = 1200
+                            val txt = c.inputStream.bufferedReader().use { it.readText() }
+                            c.disconnect()
+                            @Suppress("UNCHECKED_CAST")
+                            val m = gson.fromJson(txt, Map::class.java) as Map<String, Any?>
+                            val id = m["id"]?.toString().orEmpty()
+                            if (m["ok"] == true && id.isNotEmpty() && id != me)
+                                hit(Target(m["name"]?.toString() ?: host, host, PORT, id))
+                        } catch (_: Throwable) {}
+                    }
+                }
+            }
+            pool.shutdown()
+        }.apply { isDaemon = true }.start()
     }
 
     /** يرسل للشاشة في خيط جانبي؛ النتيجة: null = فشل، true = ينتظر الموافقة، false = بدأ التشغيل */
@@ -265,7 +329,7 @@ object Cast {
     fun pickAndSend(act: PlayerActivity, positionMs: Long, onSent: () -> Unit) {
         val wait = AlertDialog.Builder(act).setTitle(R.string.cast_title)
             .setMessage(R.string.cast_searching).setNegativeButton(android.R.string.cancel, null).show()
-        discover(act, 4000) { list ->
+        discover(act, 5000) { list ->
             if (!wait.isShowing || act.isFinishing) return@discover
             wait.dismiss()
             if (list.isEmpty()) {

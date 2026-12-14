@@ -1,2 +1,3 @@
+• "Send to TV" now finds the TV even when the router blocks auto-discovery
 • নিরাপত্তা: ইনস্টলের আগে আপডেট যাচাই করা হয়, এবং আপনার লগইন তথ্য ব্যাকআপে যায় না
 • কিছু চ্যানেল খোলার সময় বিরল ক্র্যাশ ঠিক করা হয়েছে
