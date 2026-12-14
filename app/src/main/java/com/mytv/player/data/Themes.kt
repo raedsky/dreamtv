@@ -31,7 +31,21 @@ object Themes {
         AppTheme("crimson", "Crimson", c(0xFF0A0003), c(0xFF1C030A),
             intArrayOf(c(0x99E11D48), c(0xAA7F1D1D), c(0x88FB7185)), c(0xFFFB7185), c(0xFFE11D48), c(0xFFE11D48)),
         AppTheme("ibo", "IBO", c(0xFF0E1525), c(0xFF2A1450),
-            intArrayOf(c(0x553B5BFF), c(0x557B2FF7), c(0x4400C6FF)), c(0xFF00C6FF), c(0xFF8E2DE2), c(0xFFFFB300))
+            intArrayOf(c(0x553B5BFF), c(0x557B2FF7), c(0x4400C6FF)), c(0xFF00C6FF), c(0xFF8E2DE2), c(0xFFFFB300)),
+        AppTheme("sky", "Sky", c(0xFF000510), c(0xFF021433),
+            intArrayOf(c(0x991D4ED8), c(0xAA22D3EE), c(0x8838BDF8)), c(0xFF22D3EE), c(0xFF1D4ED8), c(0xFF0EA5E9)),
+        AppTheme("mono", "Black & White", c(0xFF000000), c(0xFF141414),
+            intArrayOf(c(0x55FFFFFF), c(0x44A1A1AA), c(0x44E4E4E7)), c(0xFFFFFFFF), c(0xFFA1A1AA), c(0xFF52525B)),
+        AppTheme("royal", "Royal", c(0xFF02040F), c(0xFF0A1433),
+            intArrayOf(c(0x991E3A8A), c(0x88EAB308), c(0x883B82F6)), c(0xFFFDE047), c(0xFF3B82F6), c(0xFF1E40AF)),
+        AppTheme("rose", "Rose", c(0xFF0A0208), c(0xFF1F0718),
+            intArrayOf(c(0x99EC4899), c(0xAABE185D), c(0x88F9A8D4)), c(0xFFF9A8D4), c(0xFFEC4899), c(0xFFDB2777)),
+        AppTheme("mint", "Mint", c(0xFF000A0A), c(0xFF03201E),
+            intArrayOf(c(0x9914B8A6), c(0xAA0F766E), c(0x885EEAD4)), c(0xFF5EEAD4), c(0xFF14B8A6), c(0xFF0D9488)),
+        AppTheme("violet", "Violet", c(0xFF05020F), c(0xFF160A33),
+            intArrayOf(c(0x996D28D9), c(0xAA4338CA), c(0x88A78BFA)), c(0xFFA78BFA), c(0xFF6366F1), c(0xFF7C3AED)),
+        AppTheme("carbon", "Carbon", c(0xFF0A0A0A), c(0xFF1C1C1C),
+            intArrayOf(c(0x77F97316), c(0xAA525252), c(0x66FB923C)), c(0xFFFB923C), c(0xFFF97316), c(0xFFEA580C))
     )
 
     var current: AppTheme = all[0]
