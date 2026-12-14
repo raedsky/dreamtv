@@ -96,22 +96,25 @@ def fetch_image(url):
     from PIL import Image
     import time
     last = ''
-    for attempt in range(4):
+    agents = ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+              'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36',
+              'curl/8.5.0']
+    for attempt in range(8):
         data = b''
         try:
             req = urllib.request.Request(url + ('&' if '?' in url else '?') + 't=' + str(int(time.time())) + str(attempt), headers={
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
-                'Accept': 'image/avif,image/webp,image/png,image/*,*/*;q=0.8'})
+                'User-Agent': agents[attempt % len(agents)],
+                'Accept': '*/*'})
             data = urllib.request.urlopen(req, timeout=60).read()
             if len(data) > 5 * 1024 * 1024:
                 die('image too large')
             return Image.open(io.BytesIO(data)).convert('RGBA')
         except Exception as e:
             last = f'{e} | first bytes: {data[:120]!r}'
-            time.sleep(3 * (attempt + 1))
-    # ما قدرنا نجيب الصورة: نكمل البناء بالشعار الافتراضي بدل ما يفشل كامل
-    print(f'::warning::could not load image {url}: {last}')
-    return None
+            # الاستضافة أحياناً تحجب طلبات متتالية من نفس الـIP (HTTP 415): ننتظر أطول كل مرة
+            time.sleep(min(10 * (attempt + 1), 45))
+    # ما قدرنا نجيب الصورة: نوقف البناء بدل ما يطلع التطبيق بشعار دريم بدل شعار الموزع
+    die(f'could not load image {url}: {last}')
 
 
 nodpi = os.path.join(RES, 'drawable-nodpi')
