@@ -254,6 +254,60 @@ public partial class MainWindow : Window
         LoginCancel.Visibility = Settings.Current.Profiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         LoginOverlay.Visibility = Visibility.Visible;
         UserBox.Focus();
+        _ = RunPair();
+    }
+
+    // ===================== أضف من جوالك (QR) =====================
+
+    int pairToken;
+
+    async Task RunPair()
+    {
+        var token = ++pairToken;
+        QrTitle.Text = L.S("qr_title");
+        while (token == pairToken && LoginOverlay.Visibility == Visibility.Visible)
+        {
+            string code; int exp;
+            try { (code, exp) = await Pair.New(); } catch { code = null; exp = 0; }
+            if (token != pairToken) return;
+            if (string.IsNullOrEmpty(code))
+            {
+                QrImg.Source = null; QrCode.Text = ""; QrHint.Text = L.S("qr_offline");
+                await Task.Delay(15000);
+                continue;
+            }
+            QrImg.Source = Pair.QrImage(Pair.Link(code));
+            QrCode.Text = code.Length == 8 ? code[..4] + "-" + code[4..] : code;
+            QrHint.Text = L.S("qr_hint");
+            var until = DateTime.Now.AddSeconds(Math.Max(30, exp - 15));
+            while (token == pairToken && DateTime.Now < until && LoginOverlay.Visibility == Visibility.Visible)
+            {
+                await Task.Delay(3000);
+                if (token != pairToken) return;
+                (string Status, Profile Data) r;
+                try { r = await Pair.Poll(code); } catch { continue; }
+                if (r.Status == "expired") break;
+                if (r.Status == "done" && r.Data != null)
+                {
+                    ShowToast(L.S("qr_received"));
+                    if (r.Data.Kind == "m3u" && !string.IsNullOrWhiteSpace(r.Data.Url)) M3uBox.Text = r.Data.Url;
+                    else
+                    {
+                        M3uBox.Text = "";
+                        UserBox.Text = r.Data.Username;
+                        PassBox.Password = r.Data.Password;
+                        if (!string.IsNullOrWhiteSpace(r.Data.Server))
+                        {
+                            ServerList.SelectedIndex = ServerList.Items.Count - 1;   // «سيرفر آخر»
+                            CustomServer.Text = r.Data.Server;
+                        }
+                    }
+                    pairToken++;
+                    Login_Click(this, new RoutedEventArgs());
+                    return;
+                }
+            }
+        }
     }
 
     void ServerList_SelectionChanged(object sender, SelectionChangedEventArgs e)

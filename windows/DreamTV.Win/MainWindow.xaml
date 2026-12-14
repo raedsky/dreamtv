@@ -236,8 +236,9 @@
 
         <!-- إضافة اشتراك -->
         <Grid x:Name="LoginOverlay" Grid.RowSpan="2" Background="#F2010614" Visibility="Collapsed">
-            <Border Width="480" Background="#0D1A33" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="20" Padding="28" VerticalAlignment="Center">
-                <StackPanel>
+            <Border Background="#0D1A33" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="20" Padding="28" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal">
+                <StackPanel Width="440">
                     <TextBlock x:Name="LoginTitle" FontSize="24" FontWeight="Bold" Margin="0,0,0,16" />
                     <TextBlock x:Name="ServerLabel" Foreground="{StaticResource Muted}" Margin="0,0,0,6" />
                     <ListBox x:Name="ServerList" ItemContainerStyle="{StaticResource RowItem}" MaxHeight="150" SelectionChanged="ServerList_SelectionChanged" Margin="0,0,0,8" />
@@ -254,6 +255,18 @@
                         <Button x:Name="LoginCancel" Style="{StaticResource Ghost}" Click="LoginCancel_Click" />
                     </StackPanel>
                 </StackPanel>
+                <!-- أضف من جوالك (QR) -->
+                <Border x:Name="QrBox" Width="260" Margin="28,0,0,0" Padding="18" CornerRadius="16" Background="#12FFFFFF" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock x:Name="QrTitle" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                        <Border Background="White" CornerRadius="10" Padding="8" Width="200" Height="200" HorizontalAlignment="Center">
+                            <Image x:Name="QrImg" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        </Border>
+                        <TextBlock x:Name="QrCode" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" FlowDirection="LeftToRight" Margin="0,12,0,4" Foreground="{DynamicResource Accent}" />
+                        <TextBlock x:Name="QrHint" FontSize="13" Foreground="{StaticResource Muted}" TextWrapping="Wrap" TextAlignment="Center" />
+                    </StackPanel>
+                </Border>
+              </StackPanel>
             </Border>
         </Grid>
 
