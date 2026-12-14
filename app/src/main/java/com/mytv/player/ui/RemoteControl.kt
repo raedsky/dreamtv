@@ -218,11 +218,43 @@ object RemoteControl {
     }
 
     /** ضغطة زر داخل الشاشة: لو الشاشة ما استخدمته (أسهم/OK) نحرّك التركيز بأنفسنا */
+    /** كل نوافذ التطبيق المفتوحة (الشاشة + أي قائمة أو نافذة منبثقة فوقها) */
+    private fun windowRoots(): List<android.view.View> = runCatching {
+        val c = Class.forName("android.view.WindowManagerGlobal")
+        val g = c.getMethod("getInstance").invoke(null)
+        val f = c.getDeclaredField("mViews").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (f.get(g) as? List<android.view.View>).orEmpty().toList()
+    }.getOrDefault(emptyList())
+
+    /**
+     * النافذة اللي المفروض تستقبل الزر: لو فيه قائمة أو نافذة (مثل قائمة الخيارات في المشغّل)
+     * مفتوحة فوق الشاشة، الأزرار تروح لها هي — مو للشاشة اللي تحتها.
+     */
+    private fun targetRoot(a: Activity): android.view.View {
+        val roots = windowRoots().filter { it.isAttachedToWindow && it.isShown }
+        return roots.lastOrNull { it.hasWindowFocus() } ?: roots.lastOrNull { it.context.let { c ->
+            c === a || (c as? android.content.ContextWrapper)?.baseContext === a } } ?: a.window.decorView
+    }
+
     private fun press(a: Activity, code: Int) {
         if (a.isFinishing) return
+        val root = targetRoot(a)
+        // الجوال/التابلت يكون «وضع اللمس» فما يبين التحديد: نطلع منه عشان الأسهم تحرّك التحديد
+        val isArrowOrOk = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN ||
+            code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_DPAD_CENTER
+        if (isArrowOrOk && root.isInTouchMode) {
+            val f = root.findFocus()
+                ?: (root as? android.view.ViewGroup)?.getFocusables(android.view.View.FOCUS_DOWN)?.firstOrNull()
+            if (f != null) {
+                f.requestFocusFromTouch()
+                // أول ضغطة سهم في وضع اللمس تكفي لإظهار التحديد
+                if (code != KeyEvent.KEYCODE_DPAD_CENTER && root.findFocus() != null && f is android.widget.AbsListView) return
+            }
+        }
         val t = android.os.SystemClock.uptimeMillis()
-        val handled = a.dispatchKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0))
-        a.dispatchKeyEvent(KeyEvent(t, android.os.SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
+        val handled = root.dispatchKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0))
+        root.dispatchKeyEvent(KeyEvent(t, android.os.SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
         if (handled) return
         val dir = when (code) {
             KeyEvent.KEYCODE_DPAD_UP -> android.view.View.FOCUS_UP
@@ -231,16 +263,16 @@ object RemoteControl {
             KeyEvent.KEYCODE_DPAD_RIGHT -> android.view.View.FOCUS_RIGHT
             else -> null
         }
-        val cur = a.currentFocus
+        val cur = root.findFocus()
         when {
             dir != null -> {
-                val next = if (cur == null || cur.isInTouchMode && !cur.isFocused) {
-                    (a.window.decorView as? android.view.ViewGroup)?.getFocusables(android.view.View.FOCUS_DOWN)?.firstOrNull()
-                } else cur.focusSearch(dir)
+                val next = cur?.focusSearch(dir)
+                    ?: if (cur == null) (root as? android.view.ViewGroup)?.getFocusables(android.view.View.FOCUS_DOWN)?.firstOrNull() else null
                 next?.requestFocusFromTouch()
             }
             code == KeyEvent.KEYCODE_DPAD_CENTER -> cur?.performClick()
-            code == KeyEvent.KEYCODE_BACK -> (a as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+            code == KeyEvent.KEYCODE_BACK && root === a.window.decorView ->
+                (a as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
         }
     }
 

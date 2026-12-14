@@ -289,7 +289,7 @@ class SettingsActivity : BaseActivity() {
         "bn" to "বাংলা", "de" to "Deutsch", "it" to "Italiano", "ru" to "Русский", "nl" to "Nederlands"
     )
 
-    private fun currentTag() = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+    private fun currentTag() = com.mytv.player.data.Digits.plainTag()
         .substringBefore(',').substringBefore('-')
 
     private fun currentLanguageName(): String {
@@ -305,8 +305,13 @@ class SettingsActivity : BaseActivity() {
             .setSingleChoiceItems(names, checked) { d, which ->
                 d.dismiss()
                 val code = languages[which].first
+                // الأرقام تبقى إنجليزية بكل اللغات
+                val sysLang = androidx.core.os.ConfigurationCompat.getLocales(android.content.res.Resources.getSystem().configuration)[0] ?: java.util.Locale.getDefault()
+                val tag = if (code.isEmpty()) {
+                    if (sysLang.language in setOf("ar", "ur", "fa", "bn")) com.mytv.player.data.Digits.latn(sysLang).toLanguageTag() else ""
+                } else com.mytv.player.data.Digits.tag(code)
                 AppCompatDelegate.setApplicationLocales(
-                    if (code.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(code))
+                    if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag))
             }
             .show()
     }

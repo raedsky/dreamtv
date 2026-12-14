@@ -1,3 +1,2 @@
-• "Send to TV" now finds the TV even when the router blocks auto-discovery
-• सुरक्षा: अपडेट इंस्टॉल से पहले जाँचे जाते हैं, और आपकी लॉगिन जानकारी बैकअप में शामिल नहीं होती
-• कुछ चैनल खोलते समय दुर्लभ क्रैश ठीक किए गए
+• Phone remote now controls pop-up menus (like the player options menu)
+• Numbers are now always shown in Western digits

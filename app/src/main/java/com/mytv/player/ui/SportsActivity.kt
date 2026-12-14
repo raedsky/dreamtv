@@ -185,7 +185,7 @@ class SportsActivity : BaseActivity() {
         val c = Calendar.getInstance().apply { timeInMillis = ts * 1000 }
         val today = Calendar.getInstance()
         val diff = ((startOfDay(c) - startOfDay(today)) / 86_400_000L).toInt()
-        val date = SimpleDateFormat("EEEE  d/M", Locale(App.instance.lang())).format(c.time)
+        val date = SimpleDateFormat("EEEE  d/M", com.mytv.player.data.Digits.latn(Locale(App.instance.lang()))).format(c.time)
         return when (diff) {
             0 -> getString(R.string.sports_today) + "  ·  " + date
             1 -> getString(R.string.sports_tomorrow) + "  ·  " + date

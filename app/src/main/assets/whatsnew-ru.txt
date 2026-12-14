@@ -1,3 +1,2 @@
-• "Send to TV" now finds the TV even when the router blocks auto-discovery
-• Безопасность: обновления проверяются перед установкой, а данные входа не попадают в резервные копии
-• Исправлены редкие сбои при открытии некоторых каналов
+• Phone remote now controls pop-up menus (like the player options menu)
+• Numbers are now always shown in Western digits
