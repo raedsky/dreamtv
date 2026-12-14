@@ -1,2 +1,1 @@
-• Phone-remote QR shown on the home screen; account info moved to Settings
-• Back arrow ‹ in every section
+• Phone remote now also works on tablets and phones (arrows, OK, back)

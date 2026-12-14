@@ -2,7 +2,6 @@ package com.mytv.player.ui
 
 import android.app.Activity
 import android.app.Application
-import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -177,10 +176,10 @@ object RemoteControl {
             // نافذة الأوامر الصوتية (تطبيق Google) فوق الشاشة: ما نقدر نرسل لها أزرار ⇒ الرجوع يقفلها
             val a = top?.get()
             if (c == "back" && a is BaseActivity && a.voiceOpen) { closeOverlay(a); return true }
-            val ok = runCatching { Instrumentation().sendKeyDownUpSync(key) }.isSuccess
-            // فشل الإرسال = فيه نافذة لتطبيق ثاني فوقنا (مثل المايك) ⇒ الرجوع يرجّع شاشتنا
-            if (!ok && c == "back" && a != null) { closeOverlay(a); return true }
-            return ok
+            if (a == null) return false
+            // نرسل الزر للشاشة مباشرة (يشتغل في التلفزيون والتابلت والجوال، بدون صلاحيات خاصة)
+            main.post { press(a, key) }
+            return true
         }
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         when (c) {
@@ -197,6 +196,33 @@ object RemoteControl {
             else -> return false
         }
         return true
+    }
+
+    /** ضغطة زر داخل الشاشة: لو الشاشة ما استخدمته (أسهم/OK) نحرّك التركيز بأنفسنا */
+    private fun press(a: Activity, code: Int) {
+        if (a.isFinishing) return
+        val t = android.os.SystemClock.uptimeMillis()
+        val handled = a.dispatchKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0))
+        a.dispatchKeyEvent(KeyEvent(t, android.os.SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
+        if (handled) return
+        val dir = when (code) {
+            KeyEvent.KEYCODE_DPAD_UP -> android.view.View.FOCUS_UP
+            KeyEvent.KEYCODE_DPAD_DOWN -> android.view.View.FOCUS_DOWN
+            KeyEvent.KEYCODE_DPAD_LEFT -> android.view.View.FOCUS_LEFT
+            KeyEvent.KEYCODE_DPAD_RIGHT -> android.view.View.FOCUS_RIGHT
+            else -> null
+        }
+        val cur = a.currentFocus
+        when {
+            dir != null -> {
+                val next = if (cur == null || cur.isInTouchMode && !cur.isFocused) {
+                    (a.window.decorView as? android.view.ViewGroup)?.getFocusables(android.view.View.FOCUS_DOWN)?.firstOrNull()
+                } else cur.focusSearch(dir)
+                next?.requestFocusFromTouch()
+            }
+            code == KeyEvent.KEYCODE_DPAD_CENTER -> cur?.performClick()
+            code == KeyEvent.KEYCODE_BACK -> (a as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+        }
     }
 
     /** يقفل أي نافذة فوق شاشتنا (مثل نافذة المايك) ويرجّع الشاشة نفسها */
