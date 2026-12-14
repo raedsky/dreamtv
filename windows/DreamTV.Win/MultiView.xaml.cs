@@ -5,6 +5,7 @@ using System.Windows.Media;
 using DreamTV.Core;
 using LibVLCSharp.Shared;
 using LibVLCSharp.WPF;
+using MediaPlayer = LibVLCSharp.Shared.MediaPlayer;
 
 namespace DreamTV;
 
