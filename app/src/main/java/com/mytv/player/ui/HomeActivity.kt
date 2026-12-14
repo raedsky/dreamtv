@@ -290,7 +290,7 @@ class HomeActivity : BaseActivity() {
                     sp.edit().putString("srv_seen", seenKey).apply()
                     AlertDialog.Builder(this@HomeActivity)
                         .setTitle(if (state == "down") R.string.srv_down else R.string.srv_warn)
-                        .setMessage(s.m?.takeIf { it.isNotBlank() } ?: getString(R.string.srv_default))
+                        .setMessage(s.text()?.takeIf { it.isNotBlank() } ?: getString(R.string.srv_default))
                         .setPositiveButton(android.R.string.ok, null)
                         .show()
                 }

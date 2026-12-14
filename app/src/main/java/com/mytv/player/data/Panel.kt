@@ -22,7 +22,11 @@ data class PanelPlaylist(
 data class PanelMove(val from: String?, val to: String?)
 data class PanelMessage(val id: Long, val title: String?, val body: String?)
 /** حالة السيرفر من اللوحة: s = ok / warn / down، m = الرسالة، at = وقت آخر تحديث */
-data class PanelSrv(val s: String?, val m: String?, val at: Long? = null)
+data class PanelSrv(val s: String?, val m: String?, val at: Long? = null,
+                    @com.google.gson.annotations.SerializedName("m_en") val mEn: String? = null) {
+    /** الرسالة بلغة التطبيق (العربي للعربي، والإنجليزي لباقي اللغات لو موجود) */
+    fun text(): String? = if (com.mytv.player.App.instance.lang() != "ar" && !mEn.isNullOrBlank()) mEn else m
+}
 data class PanelState(
     val device: PanelDevice?,
     val dns: List<PanelDns>?,
