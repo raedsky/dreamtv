@@ -30,6 +30,22 @@ import okhttp3.Request
  * والتطبيق يستلمها ويضيف الاشتراك تلقائياً.
  */
 class QrPair(private val act: BaseActivity, private val onData: (server: String, user: String, pass: String, name: String) -> Unit) {
+
+    companion object {
+        /** الكود ما له فايدة على الجوال (ما ينمسح من نفس الجهاز) */
+        fun usable(act: android.app.Activity): Boolean {
+            if (!PanelConfig.enabled) return false
+            val pm = act.packageManager
+            val isTv = (act.getSystemService(android.content.Context.UI_MODE_SERVICE) as? android.app.UiModeManager)?.currentModeType ==
+                android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
+                pm.hasSystemFeature("android.software.leanback") || !pm.hasSystemFeature("android.hardware.touchscreen")
+            return when (DeviceMode.get(act)) {
+                DeviceMode.PHONE -> false
+                DeviceMode.TV, DeviceMode.TABLET -> true
+                else -> isTv || act.resources.configuration.smallestScreenWidthDp >= 600
+            }
+        }
+    }
     private data class NewResp(val ok: Boolean = false, val code: String? = null, val expires: Int = 600)
     private data class Data(val kind: String? = null, val server: String? = null, val user: String? = null, val pass: String? = null, val name: String? = null)
     private data class PollResp(val ok: Boolean = false, val status: String? = null, val data: Data? = null)

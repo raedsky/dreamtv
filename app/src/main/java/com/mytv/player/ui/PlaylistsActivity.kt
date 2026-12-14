@@ -60,9 +60,41 @@ class PlaylistsActivity : BaseActivity() {
             "v" + runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
     }
 
+    private var qr: QrPair? = null
+
+    /** ما فيه ولا قائمة: نعرض كود «أضف من جوالك» مباشرة (مثل شاشة الإضافة) */
+    private fun updateQr() {
+        val holder = findViewById<android.widget.FrameLayout>(R.id.qrHolder)
+        val empty = app.prefs.profiles().isEmpty()
+        if (!empty || !QrPair.usable(this)) {
+            qr?.stop(); qr = null
+            holder.removeAllViews(); holder.isVisible = false
+            return
+        }
+        if (qr == null) {
+            val q = QrPair(this) { server, user, pass, name ->
+                LoginActivity.addFromPhone(this, server, user, pass, name)
+            }
+            val box = q.view()
+            holder.removeAllViews()
+            holder.addView(box, android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER_HORIZONTAL))
+            ThemeUi.apply(box)
+            qr = q
+        }
+        holder.isVisible = true
+        qr?.start()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        qr?.stop()
+    }
+
     override fun onResume() {
         super.onResume()
         adapter.reload()
+        updateQr()
         findViewById<RecyclerView>(R.id.rvPlaylists).post {
             findViewById<RecyclerView>(R.id.rvPlaylists).getChildAt(0)?.requestFocus()
         }

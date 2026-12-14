@@ -29,6 +29,15 @@ class LoginActivity : BaseActivity() {
     companion object {
         private const val EXTRA_ID = "id"
         fun add(ctx: Context) = ctx.startActivity(Intent(ctx, LoginActivity::class.java))
+        private const val EXTRA_QR_SERVER = "qr_server"
+        private const val EXTRA_QR_USER = "qr_user"
+        private const val EXTRA_QR_PASS = "qr_pass"
+        private const val EXTRA_QR_NAME = "qr_name"
+        /** بيانات وصلت من الجوال (QR في شاشة القوائم): نعبّيها ونتصل مباشرة */
+        fun addFromPhone(ctx: Context, server: String, user: String, pass: String, name: String) =
+            ctx.startActivity(Intent(ctx, LoginActivity::class.java)
+                .putExtra(EXTRA_QR_SERVER, server).putExtra(EXTRA_QR_USER, user)
+                .putExtra(EXTRA_QR_PASS, pass).putExtra(EXTRA_QR_NAME, name))
         fun edit(ctx: Context, id: String) =
             ctx.startActivity(Intent(ctx, LoginActivity::class.java).putExtra(EXTRA_ID, id))
     }
@@ -110,6 +119,18 @@ class LoginActivity : BaseActivity() {
 
         btnConnect.setOnClickListener { connect() }
         if (etName.text.isBlank()) etName.requestFocus() else etUser.requestFocus()
+        val qrUser = intent.getStringExtra(EXTRA_QR_USER)
+        if (editingId == null && !qrUser.isNullOrBlank()) {
+            // وصلت البيانات من الجوال قبل ما تنفتح الشاشة
+            intent.getStringExtra(EXTRA_QR_NAME)?.takeIf { it.isNotBlank() }?.let { etName.setText(it) }
+            overrideServer = intent.getStringExtra(EXTRA_QR_SERVER)?.takeIf { it.isNotBlank() }
+            etUser.setText(qrUser)
+            etPass.setText(intent.getStringExtra(EXTRA_QR_PASS).orEmpty())
+            intent.removeExtra(EXTRA_QR_USER)
+            Toast.makeText(this, R.string.qr_received, Toast.LENGTH_LONG).show()
+            connect()
+            return
+        }
         setupQr()
     }
 
