@@ -426,4 +426,5 @@
     <string name="remote_send">পাঠান</string>
     <string name="remote_short">ফোন</string>
     <string name="remote_qr_label">ফোন থেকে নিয়ন্ত্রণে স্ক্যান করুন</string>
+    <string name="update_bad_file">ডাউনলোড করা ফাইলটি আসল আপডেট নয় এবং মুছে ফেলা হয়েছে</string>
 </resources>

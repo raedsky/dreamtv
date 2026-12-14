@@ -202,7 +202,7 @@ class GuideActivity : BaseActivity() {
         val now = System.currentTimeMillis() / 1000
         val opts = ArrayList<String>(); val acts = ArrayList<() -> Unit>()
         opts += "📺  " + getString(R.string.watch_channel); acts += { play(i) }
-        if (p != null && p.end <= now && e.archive > 0) {
+        if (p != null && p.end <= now && e.archive > 0 && e.key != null) {
             opts += "⟲  " + getString(R.string.catchup_watch)
             acts += { Catchup.play(this, e, e.key!!.removePrefix("L:"), p) }
         }

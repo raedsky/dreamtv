@@ -311,8 +311,8 @@ class SportsActivity : BaseActivity() {
                 Toast.makeText(this@SportsActivity, getString(R.string.sports_channel_missing, ch), Toast.LENGTH_LONG).show()
                 return@launch
             }
-            val sameCat = items.filter { it.categoryId == hit.categoryId }
-            Playback.play(this@SportsActivity, sameCat.map { PlayQueue.Entry(it.name, it.url!!, key = it.key, icon = it.icon, archive = it.archive) },
+            val sameCat = items.filter { it.categoryId == hit.categoryId && it.url != null }.ifEmpty { listOf(hit) }
+            Playback.play(this@SportsActivity, sameCat.map { PlayQueue.Entry(it.name, it.url.orEmpty(), key = it.key, icon = it.icon, archive = it.archive) },
                 sameCat.indexOf(hit).coerceAtLeast(0), live = true)
         }
     }

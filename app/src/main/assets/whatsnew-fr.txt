@@ -1,3 +1,2 @@
-• ⏪ Revoir le but : les 2 dernières minutes
-• Mode internet faible automatique
-• Contrôle depuis le téléphone
+• Sécurité : les mises à jour sont vérifiées avant installation et vos identifiants sont exclus des sauvegardes
+• Correction de rares plantages à l'ouverture de certaines chaînes

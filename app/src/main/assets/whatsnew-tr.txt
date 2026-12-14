@@ -1,3 +1,2 @@
-• ⏪ Gol tekrarı: son 2 dakika
-• Otomatik zayıf internet modu
-• Telefondan kontrol
+• Güvenlik: güncellemeler kurulmadan önce doğrulanır, giriş bilgileriniz yedeklere dahil edilmez
+• Bazı kanallar açılırken nadir çökmeler düzeltildi

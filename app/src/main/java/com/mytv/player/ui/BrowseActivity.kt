@@ -605,6 +605,7 @@ class BrowseActivity : BaseActivity() {
         val playable = list.filter { it.url != null }
         val start = playable.indexOf(item)
         if (start < 0) {
+            if (item.url.isNullOrBlank()) return   // قناة بدون رابط: ما نفتح المشغل على شي فاضي
             Playback.play(this, listOf(entryOf(item)), 0, live = true)
         } else {
             Playback.play(this, playable.map { entryOf(it) }, start, live = true)
@@ -639,7 +640,7 @@ class BrowseActivity : BaseActivity() {
 
     /** عنصر تشغيل للمباشر (مع الأرشيف للإعادة) */
     private fun entryOf(it: StreamItem) =
-        PlayQueue.Entry(it.name, it.url!!, key = it.key, icon = it.icon, archive = it.archive)
+        PlayQueue.Entry(it.name, it.url.orEmpty(), key = it.key, icon = it.icon, archive = it.archive)
 
     /** قنوات القائمة الحالية كعناصر تشغيل + موقع القناة المحددة */
     private fun liveQueue(item: StreamItem?): Pair<List<PlayQueue.Entry>, Int> {

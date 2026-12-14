@@ -429,4 +429,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="remote_send">Gönder</string>
     <string name="remote_short">Telefon</string>
     <string name="remote_qr_label">Telefondan kontrol için tarayın</string>
+    <string name="update_bad_file">İndirilen dosya orijinal bir güncelleme değil ve silindi</string>
 </resources>

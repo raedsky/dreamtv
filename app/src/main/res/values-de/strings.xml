@@ -426,4 +426,5 @@
     <string name="remote_send">Senden</string>
     <string name="remote_short">Handy</string>
     <string name="remote_qr_label">Scannen zur Steuerung per Handy</string>
+    <string name="update_bad_file">Die heruntergeladene Datei ist kein echtes Update und wurde gelöscht</string>
 </resources>

@@ -429,4 +429,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="remote_send">Enviar</string>
     <string name="remote_short">Móvil</string>
     <string name="remote_qr_label">Escanea para controlar desde el móvil</string>
+    <string name="update_bad_file">El archivo descargado no es una actualización auténtica y se eliminó</string>
 </resources>

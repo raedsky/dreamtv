@@ -201,7 +201,7 @@ object Voice {
                 // القنوات اللي في نفس التصنيف عشان يقدر يقلّب بعدها
                 val all = runCatching { App.instance.repo.load(ContentType.LIVE).items }.getOrDefault(emptyList())
                 val list = all.filter { it.categoryId == item.categoryId && it.url != null }.ifEmpty { listOf(item) }
-                val entries = list.map { PlayQueue.Entry(it.name, it.url!!, key = it.key, icon = it.icon, archive = it.archive) }
+                val entries = list.map { PlayQueue.Entry(it.name, it.url.orEmpty(), key = it.key, icon = it.icon, archive = it.archive) }
                 App.instance.groups.addRecent(ContentType.LIVE, item.key)
                 Playback.play(act, entries, list.indexOfFirst { it.key == item.key }.coerceAtLeast(0), live = true)
             }

@@ -13,6 +13,9 @@ object Integrity {
     /** بصمة التوقيع الحالي (فارغ إذا تعذّرت القراءة) */
     fun sig(ctx: Context): String = all(ctx).firstOrNull().orEmpty()
 
+    /** كل بصمات توقيع التطبيق المثبت (للتأكد من ملفات التحديث) */
+    fun sigs(ctx: Context): List<String> = all(ctx)
+
     private fun all(ctx: Context): List<String> {
         cached?.let { return it }
         val v = runCatching {

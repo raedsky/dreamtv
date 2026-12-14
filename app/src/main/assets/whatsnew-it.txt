@@ -1,3 +1,2 @@
-• ⏪ Replay del gol: ultimi 2 minuti
-• Modalità internet lento automatica
-• Controllo dal telefono
+• Sicurezza: gli aggiornamenti vengono verificati prima dell'installazione e i tuoi dati di accesso sono esclusi dai backup
+• Risolti rari arresti all'apertura di alcuni canali

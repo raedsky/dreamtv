@@ -426,4 +426,5 @@
     <string name="remote_send">Отправить</string>
     <string name="remote_short">Телефон</string>
     <string name="remote_qr_label">Сканируйте для управления с телефона</string>
+    <string name="update_bad_file">Загруженный файл не является подлинным обновлением и был удалён</string>
 </resources>

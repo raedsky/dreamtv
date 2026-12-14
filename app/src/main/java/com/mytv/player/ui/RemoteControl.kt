@@ -43,10 +43,16 @@ object RemoteControl {
     private var server: ServerSocket? = null
     private var top: WeakReference<Activity>? = null
     private var started = 0
-    private val token: String by lazy {
+    // رمز سري عشوائي داخل الـQR: بدونه الخادم يرفض أي أمر (10 خانات ≈ 50 بت)
+    @Volatile private var token: String = newToken()
+    private fun newToken(): String {
         val a = "abcdefghjkmnpqrstuvwxyz23456789"; val r = SecureRandom()
-        (1..8).map { a[r.nextInt(a.length)] }.joinToString("")
+        return (1..10).map { a[r.nextInt(a.length)] }.joinToString("")
     }
+    /** محاولات برمز غلط: بعد 20 محاولة نغيّر الرمز (أي أحد يخمّن يرجع من الصفر) */
+    private val badTries = java.util.concurrent.atomic.AtomicInteger(0)
+    /** أقصى عدد اتصالات بنفس الوقت (حماية من إغراق الجهاز بالطلبات) */
+    private val active = java.util.concurrent.atomic.AtomicInteger(0)
     private var hooked = false
 
     /** نتابع الشاشة الظاهرة (الأوامر تروح لها)، ونقفل الخادم لما التطبيق يروح للخلفية */
@@ -76,13 +82,18 @@ object RemoteControl {
 
     private fun start(): Int? {
         server?.let { if (!it.isClosed) return it.localPort }
-        val ss = runCatching { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(PORT)) } }.getOrNull()
-            ?: runCatching { ServerSocket(0) }.getOrNull() ?: return null
+        // نسمع على عنوان الشبكة المنزلية فقط (مو على كل الواجهات)
+        val lan = runCatching { java.net.InetAddress.getByName(ip() ?: return null) }.getOrNull() ?: return null
+        val ss = runCatching { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(lan, PORT)) } }.getOrNull()
+            ?: runCatching { ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(lan, 0)) } }.getOrNull() ?: return null
         server = ss
         thread(name = "remote-http", isDaemon = true) {
             while (!ss.isClosed) {
                 val s = runCatching { ss.accept() }.getOrNull() ?: break
-                thread(isDaemon = true) { runCatching { handle(s) }; runCatching { s.close() } }
+                if (active.incrementAndGet() > 8) { active.decrementAndGet(); runCatching { s.close() }; continue }
+                thread(isDaemon = true) {
+                    try { runCatching { handle(s) }; runCatching { s.close() } } finally { active.decrementAndGet() }
+                }
             }
         }
         return ss.localPort
@@ -142,12 +153,20 @@ object RemoteControl {
         s.soTimeout = 8000
         val inp = BufferedInputStream(s.getInputStream())
         val line = readLine(inp) ?: return
-        while (true) { val h = readLine(inp) ?: break; if (h.isEmpty()) break }
+        var hdrs = 0
+        while (true) { val h = readLine(inp) ?: break; if (h.isEmpty() || ++hdrs > 60) break }
         val target = line.split(' ').getOrNull(1) ?: "/"
         val path = target.substringBefore('?')
         val q = target.substringAfter('?', "").split('&').filter { it.contains('=') }
             .associate { it.substringBefore('=') to runCatching { URLDecoder.decode(it.substringAfter('='), "UTF-8") }.getOrDefault("") }
-        if (q["k"] != token) { reply(s, 403, "text/plain", "forbidden"); return }
+        if (!java.security.MessageDigest.isEqual((q["k"] ?: "").toByteArray(), token.toByteArray())) {
+            if (badTries.incrementAndGet() >= 20) {
+                badTries.set(0); token = newToken()   // QR الجديد يطلع أول ما ترجع للرئيسية
+            }
+            runCatching { Thread.sleep(400) }   // يبطّئ التخمين
+            reply(s, 403, "text/plain", "forbidden"); return
+        }
+        badTries.set(0)
         when (path) {
             "/" -> reply(s, 200, "text/html; charset=utf-8", page())
             "/k" -> { val ok = command(q["c"].orEmpty()); reply(s, 200, "application/json", if (ok) "{\"ok\":true}" else "{\"ok\":false}") }

@@ -1,3 +1,2 @@
-• ⏪ Tor-Wiederholung: letzte 2 Minuten
-• Automatischer Modus für langsames Internet
-• Steuerung per Handy
+• Sicherheit: Updates werden vor der Installation geprüft, Ihre Zugangsdaten sind von Backups ausgeschlossen
+• Seltene Abstürze beim Öffnen einiger Sender behoben

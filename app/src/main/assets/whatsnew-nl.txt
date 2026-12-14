@@ -1,3 +1,2 @@
-• ⏪ Doelpunt herhalen: laatste 2 minuten
-• Automatische modus traag internet
-• Bediening via telefoon
+• Beveiliging: updates worden vóór installatie gecontroleerd en je inloggegevens worden niet meegenomen in back-ups
+• Zeldzame crashes bij het openen van sommige zenders opgelost

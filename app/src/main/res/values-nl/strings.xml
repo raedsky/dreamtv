@@ -426,4 +426,5 @@
     <string name="remote_send">Versturen</string>
     <string name="remote_short">Telefoon</string>
     <string name="remote_qr_label">Scan om met je telefoon te bedienen</string>
+    <string name="update_bad_file">Het gedownloade bestand is geen echte update en is verwijderd</string>
 </resources>

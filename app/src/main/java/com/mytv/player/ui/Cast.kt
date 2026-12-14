@@ -114,7 +114,10 @@ object Cast {
                     path.startsWith("/play") && len in 1..2_000_000 -> {
                         val buf = ByteArray(len); var off = 0
                         while (off < len) { val n = inp.read(buf, off, len - off); if (n < 0) break; off += n }
-                        val p = gson.fromJson(String(buf, 0, off, Charsets.UTF_8), Payload::class.java)
+                        val raw = gson.fromJson(String(buf, 0, off, Charsets.UTF_8), Payload::class.java)
+                        // نقبل روابط البث فقط (http/https) — ما نسمح بفتح ملفات الجهاز أو روابط غريبة
+                        val ok = raw?.list.orEmpty().filter { safeUrl(it.url) }.take(5000)
+                        val p = raw?.copy(list = ok, index = raw.index.coerceIn(0, (ok.size - 1).coerceAtLeast(0)))
                         if (p == null || p.list.isEmpty()) gson.toJson(mapOf("ok" to false))
                         else gson.toJson(mapOf("ok" to true, "pending" to receive(app, p)))
                     }
@@ -140,8 +143,16 @@ object Cast {
         }
     }
 
+    private fun safeUrl(u: String?): Boolean {
+        val l = u?.trim()?.lowercase() ?: return false
+        return l.startsWith("http://") || l.startsWith("https://")
+    }
+
+    /** نافذة سماح وحدة بس بنفس الوقت (ما نخلي أحد يغرق الشاشة بالنوافذ) */
+    @Volatile private var asking = false
+
     private fun allowed(app: Context): MutableSet<String> =
-        app.getSharedPreferences("cast", Context.MODE_PRIVATE).getStringSet("ok", emptySet())!!.toMutableSet()
+        app.getSharedPreferences("cast", Context.MODE_PRIVATE).getStringSet("ok", emptySet()).orEmpty().toMutableSet()
 
     /** يرجّع true إذا ينتظر موافقة صاحب الشاشة */
     private fun receive(app: Context, p: Payload): Boolean {
@@ -149,9 +160,11 @@ object Cast {
         main.post {
             val act = App.instance.resumed
             if (ok) { play(app, act, p); return@post }
-            if (act == null || act.isFinishing) return@post
+            if (act == null || act.isFinishing || asking) return@post
+            asking = true
             val title = p.list.getOrNull(p.index)?.title ?: ""
             AlertDialog.Builder(act)
+                .setOnDismissListener { asking = false }
                 .setTitle(R.string.cast_allow_title)
                 .setMessage(act.getString(R.string.cast_allow_msg, p.fromName.ifBlank { "📱" }, title))
                 .setPositiveButton(R.string.cast_allow) { _, _ ->

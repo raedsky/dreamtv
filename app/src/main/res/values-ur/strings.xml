@@ -426,4 +426,5 @@
     <string name="remote_send">بھیجیں</string>
     <string name="remote_short">فون</string>
     <string name="remote_qr_label">فون سے کنٹرول کے لیے اسکین کریں</string>
+    <string name="update_bad_file">ڈاؤن لوڈ کی گئی فائل اصل اپ ڈیٹ نہیں ہے اور حذف کر دی گئی</string>
 </resources>

@@ -432,4 +432,5 @@
     <string name="remote_send">Send</string>
     <string name="remote_short">Phone</string>
     <string name="remote_qr_label">Scan to control from your phone</string>
+    <string name="update_bad_file">The downloaded file is not a genuine update and was deleted</string>
 </resources>

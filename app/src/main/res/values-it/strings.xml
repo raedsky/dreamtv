@@ -426,4 +426,5 @@
     <string name="remote_send">Invia</string>
     <string name="remote_short">Telefono</string>
     <string name="remote_qr_label">Scansiona per controllare dal telefono</string>
+    <string name="update_bad_file">Il file scaricato non è un aggiornamento autentico ed è stato eliminato</string>
 </resources>

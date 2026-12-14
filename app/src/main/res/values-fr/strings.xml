@@ -429,4 +429,5 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="remote_send">Envoyer</string>
     <string name="remote_short">Téléphone</string>
     <string name="remote_qr_label">Scannez pour contrôler depuis le téléphone</string>
+    <string name="update_bad_file">Le fichier téléchargé n\'est pas une mise à jour authentique et a été supprimé</string>
 </resources>
