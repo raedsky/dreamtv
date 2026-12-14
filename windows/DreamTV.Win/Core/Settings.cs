@@ -7,6 +7,9 @@ namespace DreamTV.Core;
 public class Settings
 {
     public string Lang { get; set; } = "ar";
+    /** الثيم: اختيار المستخدم (فاضي = حسب اللوحة) */
+    public string Theme { get; set; }
+    public string PanelTheme { get; set; }
     public string FallbackId { get; set; } = Guid.NewGuid().ToString("N");
     public List<Profile> Profiles { get; set; } = new();
     public string CurrentProfile { get; set; }

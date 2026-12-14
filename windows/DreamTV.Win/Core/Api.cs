@@ -47,6 +47,7 @@ public class PanelState
     public List<Profile> Playlists = new();
     public string MessageTitle, MessageBody;
     public string PayUrl;
+    public string Theme;
     public string Error;
 }
 
@@ -121,6 +122,7 @@ public static class SkyPanel
                 st.MessageBody = m.Str("body");
             }
             st.PayUrl = root.Str("pay_url");
+            st.Theme = root.Str("theme");
         }
         catch { st.Error = "bad_response"; }
         return st;
@@ -270,6 +272,23 @@ public class Xtream
         return si;
     }
 
+    /** البرنامج الحالي والتالي (دليل البرامج المختصر) */
+    public async Task<List<(string Title, DateTime Start, DateTime End)>> ShortEpg(string streamId)
+    {
+        var list = new List<(string, DateTime, DateTime)>();
+        using var doc = await Get(Api("get_short_epg", "&stream_id=" + Net.E(streamId) + "&limit=3"));
+        if (!doc.RootElement.TryGetProperty("epg_listings", out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
+        foreach (var e in arr.EnumerateArray())
+        {
+            var t = e.Str("title") ?? "";
+            try { t = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(t)); } catch { }
+            var st = e.Long("start_timestamp"); var en = e.Long("stop_timestamp");
+            if (st <= 0 || en <= 0) continue;
+            list.Add((t.Trim(), DateTimeOffset.FromUnixTimeSeconds(st).LocalDateTime, DateTimeOffset.FromUnixTimeSeconds(en).LocalDateTime));
+        }
+        return list;
+    }
+
     public string UrlFor(Item it) => it.Url ?? (it.Kind switch
     {
         Kind.Live => $"{host}/live/{user}/{pass}/{it.Id}.ts",
@@ -335,5 +354,53 @@ public static class M3u
             else if (s[i] == ',' && !q) return i;
         }
         return -1;
+    }
+}
+
+// ===================== الرياضة (من لوحة سكاي) =====================
+
+public class Match
+{
+    public string League { get; set; } = "";
+    public long Start { get; set; }
+    public string Home { get; set; } = "";
+    public string Away { get; set; } = "";
+    public string HomeLogo { get; set; }
+    public string AwayLogo { get; set; }
+    public string HomeScore { get; set; }
+    public string AwayScore { get; set; }
+    public string State { get; set; } = "";
+    public string Detail { get; set; } = "";
+    public string Channel { get; set; } = "";
+    public bool IsLive => State == "in";
+    public string Mid => State == "pre"
+        ? DateTimeOffset.FromUnixTimeSeconds(Start).LocalDateTime.ToString("HH:mm")
+        : $"{HomeScore ?? "0"} - {AwayScore ?? "0"}";
+    public string Sub => (IsLive ? "🔴 " : "") + Detail + (string.IsNullOrWhiteSpace(Channel) ? "" : "  ·  📺 " + Channel);
+    public string Day => DateTimeOffset.FromUnixTimeSeconds(Start).LocalDateTime.ToString("ddd dd/MM");
+}
+
+public static class Sports
+{
+    public static async Task<List<Match>> Load()
+    {
+        var url = SkyPanel.ApiUrl.Replace("api.php", "sports_api.php") + "?lang=" + (L.Ar ? "ar" : "en") + "&mac=" + Net.E(Device.Mac)
+                  + "&t=" + DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 30;
+        var list = new List<Match>();
+        using var doc = JsonDocument.Parse(await Net.Http.GetStringAsync(url));
+        if (!doc.RootElement.TryGetProperty("matches", out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
+        foreach (var x in arr.EnumerateArray())
+            list.Add(new Match
+            {
+                League = x.Str("league_name") ?? "", Start = x.Long("start"),
+                Home = x.Str("home") ?? "", Away = x.Str("away") ?? "",
+                HomeLogo = x.Str("home_logo"), AwayLogo = x.Str("away_logo"),
+                HomeScore = x.Str("home_score"), AwayScore = x.Str("away_score"),
+                State = x.Str("state") ?? "", Detail = x.Str("detail") ?? "",
+                Channel = x.Str("channel_label") ?? x.Str("channel") ?? ""
+            });
+        // الشغالة أولاً، ثم القادمة، ثم المنتهية
+        return list.OrderBy(m => m.State == "in" ? 0 : m.State == "pre" ? 1 : 2)
+                   .ThenBy(m => m.State == "post" ? -m.Start : m.Start).ToList();
     }
 }

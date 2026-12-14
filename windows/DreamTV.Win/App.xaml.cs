@@ -10,6 +10,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        DreamTV.Core.Theme.Apply(Resources);
         LibVLCSharp.Shared.Core.Initialize();
         Vlc = new LibVLC("--network-caching=3000", "--live-caching=3000", "--http-reconnect", "--no-video-title-show");
         DispatcherUnhandledException += (_, ev) => { ev.Handled = true; };

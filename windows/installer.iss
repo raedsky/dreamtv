@@ -41,3 +41,5 @@ Name: "{autodesktop}\DreamTV"; Filename: "{app}\DreamTV.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\DreamTV.exe"; Description: "{cm:LaunchProgram,DreamTV}"; Flags: nowait postinstall skipifsilent
+; بعد التحديث الصامت من داخل البرنامج: نفتحه من جديد
+Filename: "{app}\DreamTV.exe"; Flags: nowait skipifnotsilent

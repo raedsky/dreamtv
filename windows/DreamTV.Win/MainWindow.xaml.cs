@@ -31,6 +31,10 @@ public partial class MainWindow : Window
     readonly DispatcherTimer ping = new() { Interval = TimeSpan.FromSeconds(60) };
     readonly DispatcherTimer search = new() { Interval = TimeSpan.FromMilliseconds(350) };
     readonly DispatcherTimer toast = new() { Interval = TimeSpan.FromSeconds(2.5) };
+    readonly DispatcherTimer sportsTimer = new() { Interval = TimeSpan.FromSeconds(60) };
+    PlayerView player;
+    MultiView multi;
+    Version newVersion;
 
     public MainWindow()
     {
@@ -39,6 +43,14 @@ public partial class MainWindow : Window
         ping.Tick += async (_, _) => await SkyPanel.Ping();
         search.Tick += (_, _) => { search.Stop(); RunSearch(); };
         toast.Tick += (_, _) => { toast.Stop(); Toast.Visibility = Visibility.Collapsed; };
+        sportsTimer.Tick += async (_, _) => { if (section == "sports" && player == null) await LoadSports(); };
+        // الكيبورد للمشغّل لما يكون مفتوح
+        PreviewKeyDown += (_, e) =>
+        {
+            if (player != null) player.HandleKey(e);
+            else if (multi != null && e.Key == Key.Escape) { CloseMulti(); e.Handled = true; }
+        };
+        Closing += (_, _) => { player?.Stop(); multi?.Stop(); };
         Loaded += async (_, _) =>
         {
             ClockText.Text = DateTime.Now.ToString("HH:mm");
@@ -46,6 +58,7 @@ public partial class MainWindow : Window
             ApplyLang();
             MacText.Text = Device.Mac;
             await Start();
+            await CheckUpdate(false);
         };
     }
 
@@ -58,6 +71,12 @@ public partial class MainWindow : Window
         NavMoviesText.Text = L.S("movies");
         NavSeriesText.Text = L.S("series");
         NavFavText.Text = L.S("favorites");
+        NavSportsText.Text = L.S("sports");
+        MultiBtn.Content = "⊞  " + L.S("multiview");
+        SetThemeTitle.Text = L.S("theme");
+        SetUpdateTitle.Text = L.S("update");
+        UpdateBtn.Content = L.S("check_update");
+        UpdateBadge.Content = "⬆  " + L.S("update_available");
         NavSettingsText.Text = L.S("settings");
         SearchHint.Text = L.S("search");
         MacLabel.Text = L.S("device");
@@ -122,6 +141,13 @@ public partial class MainWindow : Window
         }
         ActOverlay.Visibility = Visibility.Collapsed;
         ping.Start();
+        // ثيم اللوحة (إذا المستخدم ما اختار ثيم بنفسه)
+        if (!string.IsNullOrWhiteSpace(panel.Theme) && panel.Theme != Settings.Current.PanelTheme)
+        {
+            Settings.Current.PanelTheme = panel.Theme;
+            Settings.Save();
+            if (string.IsNullOrWhiteSpace(Settings.Current.Theme)) Theme.Apply(Application.Current.Resources);
+        }
         UpdateExpiry(null);
 
         // القوائم المضافة من اللوحة لهذا الجهاز
@@ -307,7 +333,8 @@ public partial class MainWindow : Window
 
     async void Nav_Checked(object sender, RoutedEventArgs e)
     {
-        var s = sender == NavLive ? "live" : sender == NavMovies ? "movies" : sender == NavSeries ? "series" : sender == NavFav ? "fav" : "settings";
+        var s = sender == NavLive ? "live" : sender == NavMovies ? "movies" : sender == NavSeries ? "series"
+            : sender == NavSports ? "sports" : sender == NavFav ? "fav" : "settings";
         await ShowSection(s);
     }
 
@@ -316,7 +343,10 @@ public partial class MainWindow : Window
         section = s;
         SearchBox.Text = "";
         HideContent();
+        MultiBtn.Visibility = s == "live" ? Visibility.Visible : Visibility.Collapsed;
         if (s == "settings") { ShowSettings(); return; }
+        if (s == "sports") { CatPanel.Visibility = Visibility.Collapsed; await LoadSports(); sportsTimer.Start(); return; }
+        sportsTimer.Stop();
         if (current == null) { ShowLogin(); return; }
         CatPanel.Visibility = Visibility.Visible;
         var token = ++loadToken;
@@ -419,7 +449,7 @@ public partial class MainWindow : Window
 
     async void RunSearch()
     {
-        if (section is "settings" or "fav" || current == null) return;
+        if (section is "settings" or "fav" or "sports" || current == null) return;
         var q = SearchBox.Text.Trim();
         if (q.Length == 0)
         {
@@ -474,13 +504,13 @@ public partial class MainWindow : Window
             // القائمة كلها عشان التنقل بين القنوات بالأسهم
             var list = shown.Where(x => x.Kind == Kind.Live).ToList();
             var idx = Math.Max(0, list.IndexOf(it));
-            var entries = list.Select(x => new PlayEntry { Title = x.Name, Url = UrlFor(x), Key = x.Key, Kind = "live" }).ToList();
+            var entries = list.Select(x => new PlayEntry { Title = x.Name, Url = UrlFor(x), Key = x.Key, Kind = "live", StreamId = m3uMode ? null : x.Id, Icon = x.Icon }).ToList();
             Settings.Current.LastLive = it.Key;
-            new PlayerWindow(entries, idx, true) { Owner = this }.Show();
+            OpenPlayer(entries, idx, true);
             return;
         }
-        var e = new PlayEntry { Title = it.Name, Url = UrlFor(it), Key = it.Key, Kind = "movie" };
-        new PlayerWindow(new List<PlayEntry> { e }, 0, false) { Owner = this }.Show();
+        var e = new PlayEntry { Title = it.Name, Url = UrlFor(it), Key = it.Key, Kind = "movie", Icon = it.Icon };
+        OpenPlayer(new List<PlayEntry> { e }, 0, false);
     }
 
     async Task OpenSeries(Item s)
@@ -531,7 +561,7 @@ public partial class MainWindow : Window
         if (EpisodeList.ItemsSource is not List<Episode> eps) return;
         var title = openSeries?.Name ?? "";
         var entries = eps.Select(x => new PlayEntry { Title = $"{title} — S{x.Season:00}E{x.Number:00}", Url = x.Url, Key = "E:" + x.Id, Kind = "series" }).ToList();
-        new PlayerWindow(entries, Math.Max(0, eps.IndexOf(ep)), false) { Owner = this }.Show();
+        OpenPlayer(entries, Math.Max(0, eps.IndexOf(ep)), false);
     }
 
     void SeriesBack_Click(object sender, RoutedEventArgs e)
@@ -557,6 +587,8 @@ public partial class MainWindow : Window
             (current?.Kind == "xtream" ? L.S("username") + ": " + current.Username + "\n" : "") +
             L.S("expiry") + ": " + (exp is long t ? DateTimeOffset.FromUnixTimeSeconds(t).LocalDateTime.ToString("yyyy/MM/dd") : L.S("unlimited")) + "\n" +
             L.S("version") + ": " + SkyPanel.Version;
+        BuildThemes();
+        if (newVersion == null && string.IsNullOrEmpty(UpdateText.Text)) UpdateText.Text = L.S("version") + " " + SkyPanel.Version;
         SettingsPanel.Visibility = Visibility.Visible;
     }
 
@@ -584,6 +616,180 @@ public partial class MainWindow : Window
         if (current != null) await UseProfile(current, false);
     }
 
+    // ===================== المشغّل داخل البرنامج =====================
+
+    void OpenPlayer(List<PlayEntry> entries, int index, bool live)
+    {
+        ClosePlayer();
+        CloseMulti();
+        player = new PlayerView(entries, index, live)
+        {
+            Epg = EpgFor,
+            SetFullscreen = SetFullscreen
+        };
+        player.Closed += ClosePlayer;
+        PlayerHost.Children.Add(player);
+        PlayerHost.Visibility = Visibility.Visible;
+    }
+
+    void ClosePlayer()
+    {
+        if (player == null) return;
+        var p = player;
+        player = null;
+        p.Stop();
+        if (p.IsFull) SetFullscreen(false);
+        PlayerHost.Children.Remove(p);
+        if (multi == null) PlayerHost.Visibility = Visibility.Collapsed;
+        // الرجوع: التحديد على آخر قناة
+        Activate();
+    }
+
+    void Multi_Click(object sender, RoutedEventArgs e)
+    {
+        var list = shown.Where(x => x.Kind == Kind.Live).ToList();
+        if (list.Count == 0) return;
+        ClosePlayer();
+        CloseMulti();
+        var entries = list.Select(x => new PlayEntry { Title = x.Name, Url = UrlFor(x), Key = x.Key, Kind = "live", Icon = x.Icon }).ToList();
+        multi = new MultiView(entries);
+        multi.Closed += CloseMulti;
+        PlayerHost.Children.Add(multi);
+        PlayerHost.Visibility = Visibility.Visible;
+        SkyPanel.NowTitle = L.S("multiview"); SkyPanel.NowKind = "live";
+    }
+
+    void CloseMulti()
+    {
+        if (multi == null) return;
+        var m = multi;
+        multi = null;
+        m.Stop();
+        PlayerHost.Children.Remove(m);
+        if (player == null) PlayerHost.Visibility = Visibility.Collapsed;
+        SkyPanel.NowTitle = null; SkyPanel.NowKind = null;
+    }
+
+    WindowState preFullState;
+    void SetFullscreen(bool on)
+    {
+        if (on)
+        {
+            preFullState = WindowState;
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            if (WindowState == WindowState.Maximized) WindowState = WindowState.Normal;
+            WindowState = WindowState.Maximized;
+        }
+        else
+        {
+            WindowStyle = WindowStyle.SingleBorderWindow;
+            ResizeMode = ResizeMode.CanResize;
+            WindowState = preFullState;
+        }
+    }
+
+    /** البرنامج الحالي والتالي للقناة */
+    async Task<string> EpgFor(PlayEntry e)
+    {
+        if (xt == null || string.IsNullOrEmpty(e.StreamId)) return null;
+        var list = await xt.ShortEpg(e.StreamId);
+        var now = DateTime.Now;
+        var cur = list.FirstOrDefault(x => x.Start <= now && x.End > now);
+        var next = list.FirstOrDefault(x => x.Start >= (cur.Title != null ? cur.End : now));
+        var parts = new List<string>();
+        if (cur.Title != null) parts.Add(L.S("now") + ": " + cur.Title + $"  ({cur.Start:HH:mm}–{cur.End:HH:mm})");
+        if (next.Title != null) parts.Add(L.S("next") + ": " + next.Title + $"  ({next.Start:HH:mm})");
+        return string.Join("\n", parts);
+    }
+
+    // ===================== الرياضة =====================
+
+    async Task LoadSports()
+    {
+        if (SportsList.Items.Count == 0) Status(L.S("loading"));
+        try
+        {
+            var list = await Sports.Load();
+            if (section != "sports") return;
+            SportsList.ItemsSource = list;
+            SportsList.Visibility = Visibility.Visible;
+            StatusText.Text = list.Count == 0 ? L.S("no_matches") : "";
+        }
+        catch { if (section == "sports" && SportsList.Items.Count == 0) Status(L.S("load_fail")); }
+    }
+
+    /** دبل كليك على مباراة: نفتح البث المباشر ونبحث عن قناتها */
+    async void SportsList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (SportsList.SelectedItem is not Match m || string.IsNullOrWhiteSpace(m.Channel)) return;
+        NavLive.IsChecked = true;
+        await Task.Delay(300);
+        SearchBox.Text = m.Channel.Split(' ').FirstOrDefault() ?? m.Channel;
+    }
+
+    // ===================== الثيم + التحديث =====================
+
+    void BuildThemes()
+    {
+        ThemePanel.Children.Clear();
+        var cur = Theme.Current.Id;
+        foreach (var t in Theme.All)
+        {
+            var b = new Button
+            {
+                Content = (t.Id == cur ? "✓ " : "") + t.Name,
+                Style = (Style)FindResource(t.Id == cur ? "Btn" : "Ghost"),
+                Margin = new Thickness(0, 0, 8, 8),
+                Tag = t.Id
+            };
+            b.Click += (_, _) =>
+            {
+                Settings.Current.Theme = (string)b.Tag;
+                Settings.Save();
+                Theme.Apply(Application.Current.Resources);
+                BuildThemes();
+            };
+            ThemePanel.Children.Add(b);
+        }
+    }
+
+    async Task CheckUpdate(bool manual)
+    {
+        if (manual) UpdateText.Text = L.S("loading");
+        newVersion = await Updater.Check();
+        UpdateBadge.Visibility = newVersion != null ? Visibility.Visible : Visibility.Collapsed;
+        if (newVersion != null)
+        {
+            UpdateText.Text = L.S("update_available") + ": " + newVersion;
+            UpdateBtn.Content = L.S("update_now");
+        }
+        else if (manual) UpdateText.Text = L.S("update_none") + " (" + SkyPanel.Version + ")";
+    }
+
+    async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        if (newVersion == null) { await CheckUpdate(true); return; }
+        await RunUpdate();
+    }
+
+    async void UpdateBadge_Click(object sender, RoutedEventArgs e)
+    {
+        NavSettings.IsChecked = true;
+        await RunUpdate();
+    }
+
+    async Task RunUpdate()
+    {
+        UpdateBtn.IsEnabled = false; UpdateBadge.IsEnabled = false;
+        var prog = new Progress<int>(p => { UpdateText.Text = L.S("updating") + " " + p + "%"; UpdateBadge.Content = "⬆  " + p + "%"; });
+        player?.Stop(); multi?.Stop();
+        var ok = await Updater.DownloadAndRun(prog);
+        if (ok) { Settings.Save(); Application.Current.Shutdown(); return; }
+        UpdateText.Text = L.S("load_fail");
+        UpdateBtn.IsEnabled = true; UpdateBadge.IsEnabled = true;
+    }
+
     // ===================== أدوات =====================
 
     void HideContent()
@@ -592,6 +798,7 @@ public partial class MainWindow : Window
         PosterList.Visibility = Visibility.Collapsed;
         SeriesPanel.Visibility = Visibility.Collapsed;
         SettingsPanel.Visibility = Visibility.Collapsed;
+        SportsList.Visibility = Visibility.Collapsed;
     }
 
     void HideAll()

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DreamTV" Width="1320" Height="800" MinWidth="1000" MinHeight="620"
         WindowStartupLocation="CenterScreen" Icon="app.ico"
-        Background="{StaticResource WindowBg}" Foreground="White" FontFamily="Segoe UI"
+        Background="{DynamicResource WindowBg}" Foreground="White" FontFamily="Segoe UI"
         FlowDirection="RightToLeft">
     <Grid>
         <Grid.RowDefinitions>
@@ -26,10 +26,14 @@
                 </Border>
                 <TextBlock Text="DreamTV" FontSize="26" FontWeight="Bold" Margin="14,0" VerticalAlignment="Center" FlowDirection="LeftToRight" />
             </StackPanel>
-            <Grid Grid.Column="1" Width="380" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" />
-                <TextBlock x:Name="SearchHint" IsHitTestVisible="False" Foreground="{StaticResource Muted}" FontSize="15" Margin="14,0" VerticalAlignment="Center" />
-            </Grid>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid Width="380">
+                    <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" />
+                    <TextBlock x:Name="SearchHint" IsHitTestVisible="False" Foreground="{StaticResource Muted}" FontSize="15" Margin="14,0" VerticalAlignment="Center" />
+                </Grid>
+                <Button x:Name="MultiBtn" Style="{StaticResource Ghost}" Click="Multi_Click" Margin="12,0,0,0" Visibility="Collapsed" />
+                <Button x:Name="UpdateBadge" Style="{StaticResource Btn}" Click="UpdateBadge_Click" Margin="12,0,0,0" Padding="14,8" Visibility="Collapsed" />
+            </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock x:Name="ExpiryText" Foreground="{StaticResource Muted}" FontSize="14" VerticalAlignment="Center" Margin="0,0,18,0" />
                 <TextBlock x:Name="ClockText" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" FlowDirection="LeftToRight" />
@@ -59,6 +63,9 @@
                     </RadioButton>
                     <RadioButton x:Name="NavSeries" GroupName="nav" Style="{StaticResource NavButton}" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0" /><TextBlock x:Name="NavSeriesText" /></StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavSports" GroupName="nav" Style="{StaticResource NavButton}" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="⚽" FontSize="17" VerticalAlignment="Center" Margin="0,0,12,0" /><TextBlock x:Name="NavSportsText" /></StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavFav" GroupName="nav" Style="{StaticResource NavButton}" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0" /><TextBlock x:Name="NavFavText" /></StackPanel>
@@ -100,6 +107,36 @@
                                     <Image Source="{Binding Icon, Converter={StaticResource ImgSmall}}" Stretch="Uniform" Margin="4" />
                                 </Border>
                                 <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- المباريات -->
+                <ListBox x:Name="SportsList" ItemContainerStyle="{StaticResource RowItem}" Visibility="Collapsed"
+                         VirtualizingPanel.IsVirtualizing="True" MouseDoubleClick="SportsList_MouseDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Height="62">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="{Binding Home}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                <Image Grid.Column="1" Source="{Binding HomeLogo, Converter={StaticResource ImgSmall}}" Width="30" Height="30" />
+                                <TextBlock Grid.Column="2" Text="{Binding Mid}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FlowDirection="LeftToRight" />
+                                <Image Grid.Column="3" Source="{Binding AwayLogo, Converter={StaticResource ImgSmall}}" Width="30" Height="30" />
+                                <TextBlock Grid.Column="4" Text="{Binding Away}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0,0,0" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="5" HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding League, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Sub, Mode=OneWay}" />
+                                </TextBlock>
                             </Grid>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -167,6 +204,8 @@
                             <Button Style="{StaticResource Ghost}" Content="العربية" Click="LangAr_Click" Margin="0,0,10,0" />
                             <Button Style="{StaticResource Ghost}" Content="English" Click="LangEn_Click" />
                         </StackPanel>
+                        <TextBlock x:Name="SetThemeTitle" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" />
+                        <WrapPanel x:Name="ThemePanel" Margin="0,0,0,24" />
                         <TextBlock x:Name="SetPlTitle" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" />
                         <ListBox x:Name="ProfileList" ItemContainerStyle="{StaticResource RowItem}" MaxHeight="220" Margin="0,0,0,10" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
@@ -177,6 +216,11 @@
                         <Button x:Name="ReloadBtn" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Click="Reload_Click" Margin="0,0,0,24" />
                         <TextBlock x:Name="SetAccountTitle" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" />
                         <TextBlock x:Name="AccountInfo" FontSize="14" Foreground="#DDE6F5" TextWrapping="Wrap" LineHeight="24" />
+                        <TextBlock x:Name="SetUpdateTitle" FontSize="18" FontWeight="Bold" Margin="0,24,0,10" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,30">
+                            <Button x:Name="UpdateBtn" Style="{StaticResource Btn}" Click="Update_Click" Margin="0,0,14,0" />
+                            <TextBlock x:Name="UpdateText" FontSize="14" Foreground="#DDE6F5" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -185,7 +229,7 @@
         </Grid>
 
         <!-- تنبيه صغير -->
-        <Border x:Name="Toast" Grid.Row="1" Visibility="Collapsed" Background="#E6101A33" BorderBrush="{StaticResource Accent}" BorderThickness="1"
+        <Border x:Name="Toast" Grid.Row="1" Visibility="Collapsed" Background="#E6101A33" BorderBrush="{DynamicResource Accent}" BorderThickness="1"
                 CornerRadius="12" Padding="18,10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,26">
             <TextBlock x:Name="ToastText" FontSize="15" />
         </Border>
@@ -213,6 +257,9 @@
             </Border>
         </Grid>
 
+        <!-- المشغّل داخل البرنامج -->
+        <Grid x:Name="PlayerHost" Grid.RowSpan="2" Visibility="Collapsed" Background="Black" />
+
         <!-- تفعيل الجهاز -->
         <Grid x:Name="ActOverlay" Grid.RowSpan="2" Background="#F2010614" Visibility="Collapsed">
             <Border Width="560" Background="#0D1A33" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="20" Padding="32" VerticalAlignment="Center">
@@ -223,7 +270,7 @@
                     <TextBlock x:Name="ActTitle" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" />
                     <TextBlock x:Name="ActMsg" FontSize="15" Foreground="#DDE6F5" TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,18" />
                     <TextBlock x:Name="ActMacLabel" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" />
-                    <TextBlock x:Name="ActMac" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" FlowDirection="LeftToRight" Margin="0,4,0,18" Foreground="{StaticResource Accent}" />
+                    <TextBlock x:Name="ActMac" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" FlowDirection="LeftToRight" Margin="0,4,0,18" Foreground="{DynamicResource Accent}" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button x:Name="ActRetry" Style="{StaticResource Btn}" Click="ActRetry_Click" Margin="0,0,10,0" />
                         <Button x:Name="ActCopy" Style="{StaticResource Ghost}" Click="ActCopy_Click" Margin="0,0,10,0" />

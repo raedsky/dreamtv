@@ -23,6 +23,13 @@
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" />
   </ItemGroup>
 
+  <!-- نافذة المشغّل القديمة (صار المشغّل داخل البرنامج) -->
+  <ItemGroup>
+    <Page Remove="PlayerWindow.xaml" />
+    <Compile Remove="PlayerWindow.xaml.cs" />
+    <None Remove="PlayerWindow.xaml" />
+  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="logo.jpg" />
     <Resource Include="app.ico" />
