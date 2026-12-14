@@ -1,0 +1,96 @@
+using System.Globalization;
+using System.Windows.Data;
+using System.Windows.Media.Imaging;
+
+namespace DreamTV.Core;
+
+/** نصوص الواجهة (عربي / إنجليزي) */
+public static class L
+{
+    public static bool Ar => Settings.Current.Lang != "en";
+
+    static readonly Dictionary<string, (string ar, string en)> T = new()
+    {
+        ["live"] = ("البث المباشر", "Live TV"),
+        ["movies"] = ("الأفلام", "Movies"),
+        ["series"] = ("المسلسلات", "Series"),
+        ["favorites"] = ("المفضلة", "Favorites"),
+        ["continue"] = ("تكملة المشاهدة", "Continue watching"),
+        ["settings"] = ("الإعدادات", "Settings"),
+        ["search"] = ("بحث…", "Search…"),
+        ["all"] = ("الكل", "All"),
+        ["loading"] = ("جاري التحميل…", "Loading…"),
+        ["load_fail"] = ("تعذّر تحميل المحتوى. تأكد من النت أو من بيانات الاشتراك.", "Couldn't load content. Check your internet or subscription."),
+        ["empty"] = ("لا يوجد محتوى هنا", "Nothing here"),
+        ["expiry"] = ("الانتهاء", "Expires"),
+        ["unlimited"] = ("غير محدود", "Unlimited"),
+        ["login_title"] = ("أضف اشتراكك", "Add your subscription"),
+        ["server"] = ("السيرفر", "Server"),
+        ["username"] = ("اسم المستخدم", "Username"),
+        ["password"] = ("كلمة المرور", "Password"),
+        ["m3u_link"] = ("أو رابط M3U", "Or an M3U link"),
+        ["login"] = ("دخول", "Sign in"),
+        ["login_fail"] = ("بيانات الدخول غير صحيحة أو الاشتراك منتهي.", "Wrong details or the subscription has expired."),
+        ["custom_server"] = ("سيرفر آخر (اكتب الرابط)", "Other server (type the URL)"),
+        ["act_title"] = ("تفعيل الجهاز", "Device activation"),
+        ["act_pending"] = ("الجهاز بانتظار التفعيل. أرسل رقم الجهاز (MAC) لموزعك أو للدعم.", "This device is waiting for activation. Send the device MAC to your reseller or support."),
+        ["act_expired"] = ("انتهى اشتراك هذا الجهاز. جدّد عند موزعك.", "This device's subscription has ended. Renew with your reseller."),
+        ["act_blocked"] = ("تم إيقاف هذا الجهاز. تواصل مع موزعك.", "This device has been blocked. Contact your reseller."),
+        ["act_offline"] = ("تعذّر الاتصال بالسيرفر. تأكد من النت وحاول مرة ثانية.", "Couldn't reach the server. Check your internet and try again."),
+        ["retry"] = ("إعادة المحاولة", "Try again"),
+        ["renew"] = ("التجديد أونلاين", "Renew online"),
+        ["device"] = ("رقم الجهاز (MAC)", "Device (MAC)"),
+        ["copy"] = ("نسخ", "Copy"),
+        ["copied"] = ("تم النسخ", "Copied"),
+        ["language"] = ("اللغة", "Language"),
+        ["playlists"] = ("قوائم التشغيل", "Playlists"),
+        ["add_playlist"] = ("إضافة قائمة", "Add playlist"),
+        ["remove"] = ("حذف", "Remove"),
+        ["use"] = ("استخدام", "Use"),
+        ["reload"] = ("تحديث المحتوى", "Reload content"),
+        ["version"] = ("الإصدار", "Version"),
+        ["seasons"] = ("الموسم", "Season"),
+        ["play"] = ("تشغيل", "Play"),
+        ["resume"] = ("استكمال", "Resume"),
+        ["back"] = ("رجوع", "Back"),
+        ["fav_add"] = ("أضف للمفضلة", "Add to favorites"),
+        ["fav_del"] = ("إزالة من المفضلة", "Remove from favorites"),
+        ["audio"] = ("الصوت", "Audio"),
+        ["subs"] = ("الترجمة", "Subtitles"),
+        ["off"] = ("إيقاف", "Off"),
+        ["play_error"] = ("تعذّر تشغيل هذا المحتوى", "Couldn't play this"),
+        ["trial"] = ("تجربة", "Trial"),
+        ["account"] = ("الحساب", "Account"),
+        ["keys_hint"] = ("المسافة: إيقاف/تشغيل · F: ملء الشاشة · ↑↓: القنوات · ←→: تقديم/ترجيع · Esc: رجوع",
+                          "Space: pause · F: fullscreen · ↑↓: channels · ←→: seek · Esc: back"),
+    };
+
+    public static string S(string key) => T.TryGetValue(key, out var v) ? (Ar ? v.ar : v.en) : key;
+}
+
+/** صورة من رابط بدقة مناسبة (بدون ما تثقل الذاكرة) */
+public class UrlImageConverter : IValueConverter
+{
+    public int Width { get; set; } = 220;
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var url = value as string;
+        if (string.IsNullOrWhiteSpace(url) || !(url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            return null;
+        try
+        {
+            var b = new BitmapImage();
+            b.BeginInit();
+            b.UriSource = new Uri(url);
+            b.DecodePixelWidth = Width;
+            b.CacheOption = BitmapCacheOption.OnLoad;
+            b.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
+            b.EndInit();
+            return b;
+        }
+        catch { return null; }
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}

@@ -1,0 +1,612 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using DreamTV.Core;
+
+namespace DreamTV;
+
+public partial class MainWindow : Window
+{
+    PanelState panel;
+    Profile current;
+    Xtream xt;
+    bool m3uMode;
+    List<Category> m3uCats = new();
+    List<Item> m3uItems = new();
+    readonly Dictionary<Kind, (List<Category> cats, List<Item> items)> cache = new();
+
+    string section = "live";
+    Kind kind = Kind.Live;
+    List<Item> shown = new();
+    Item openSeries;
+    SeriesInfo seriesInfo;
+    int loadToken;
+
+    const string CatAll = "__all", CatFav = "__fav", CatCont = "__cont";
+
+    readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(15) };
+    readonly DispatcherTimer ping = new() { Interval = TimeSpan.FromSeconds(60) };
+    readonly DispatcherTimer search = new() { Interval = TimeSpan.FromMilliseconds(350) };
+    readonly DispatcherTimer toast = new() { Interval = TimeSpan.FromSeconds(2.5) };
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        clock.Tick += (_, _) => ClockText.Text = DateTime.Now.ToString("HH:mm");
+        ping.Tick += async (_, _) => await SkyPanel.Ping();
+        search.Tick += (_, _) => { search.Stop(); RunSearch(); };
+        toast.Tick += (_, _) => { toast.Stop(); Toast.Visibility = Visibility.Collapsed; };
+        Loaded += async (_, _) =>
+        {
+            ClockText.Text = DateTime.Now.ToString("HH:mm");
+            clock.Start();
+            ApplyLang();
+            MacText.Text = Device.Mac;
+            await Start();
+        };
+    }
+
+    // ===================== اللغة =====================
+
+    void ApplyLang()
+    {
+        FlowDirection = L.Ar ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        NavLiveText.Text = L.S("live");
+        NavMoviesText.Text = L.S("movies");
+        NavSeriesText.Text = L.S("series");
+        NavFavText.Text = L.S("favorites");
+        NavSettingsText.Text = L.S("settings");
+        SearchHint.Text = L.S("search");
+        MacLabel.Text = L.S("device");
+        SeriesBack.Content = "‹  " + L.S("back");
+        SetLangTitle.Text = L.S("language");
+        SetPlTitle.Text = L.S("playlists");
+        UseProfileBtn.Content = L.S("use");
+        AddProfileBtn.Content = "+  " + L.S("add_playlist");
+        RemoveProfileBtn.Content = L.S("remove");
+        ReloadBtn.Content = "⟳  " + L.S("reload");
+        SetAccountTitle.Text = L.S("account");
+        LoginTitle.Text = L.S("login_title");
+        ServerLabel.Text = L.S("server");
+        UserLabel.Text = L.S("username");
+        PassLabel.Text = L.S("password");
+        M3uLabel.Text = L.S("m3u_link");
+        LoginBtn.Content = L.S("login");
+        LoginCancel.Content = L.S("back");
+        ActTitle.Text = L.S("act_title");
+        ActMacLabel.Text = L.S("device");
+        ActRetry.Content = L.S("retry");
+        ActCopy.Content = L.S("copy");
+        ActRenew.Content = L.S("renew");
+        UpdateSearchHint();
+        UpdateExpiry(null);
+    }
+
+    void UpdateSearchHint() => SearchHint.Visibility = string.IsNullOrEmpty(SearchBox.Text) ? Visibility.Visible : Visibility.Collapsed;
+
+    long? subExpiry;
+    void UpdateExpiry(long? exp)
+    {
+        if (exp != null) subExpiry = exp;
+        var e = subExpiry ?? panel?.ExpiresAt;
+        ExpiryText.Text = L.S("expiry") + ": " + (e is long t
+            ? DateTimeOffset.FromUnixTimeSeconds(t).LocalDateTime.ToString("yyyy/MM/dd")
+            : L.S("unlimited"));
+    }
+
+    // ===================== البداية =====================
+
+    async Task Start()
+    {
+        HideAll();
+        Status(L.S("loading"));
+        panel = await SkyPanel.Sync();
+        if (!panel.Ok)
+        {
+            ShowActivation(panel.Error == "network" ? L.S("act_offline") : panel.Error ?? L.S("act_offline"), false);
+            return;
+        }
+        if (!panel.Allowed)
+        {
+            var msg = panel.Status switch
+            {
+                "expired" => L.S("act_expired"),
+                "blocked" => L.S("act_blocked"),
+                _ => L.S("act_pending")
+            };
+            ShowActivation(msg, true);
+            return;
+        }
+        ActOverlay.Visibility = Visibility.Collapsed;
+        ping.Start();
+        UpdateExpiry(null);
+
+        // القوائم المضافة من اللوحة لهذا الجهاز
+        var s = Settings.Current;
+        s.Profiles.RemoveAll(p => p.FromPanel && panel.Playlists.All(x => x.Id != p.Id));
+        foreach (var pl in panel.Playlists)
+        {
+            var old = s.Profiles.FirstOrDefault(p => p.Id == pl.Id);
+            if (old != null) s.Profiles.Remove(old);
+            s.Profiles.Insert(0, pl);
+        }
+        Settings.Save();
+
+        // رسالة من اللوحة (مرة وحدة لكل رسالة)
+        if (!string.IsNullOrWhiteSpace(panel.MessageBody))
+        {
+            var sig = (panel.MessageTitle ?? "") + "|" + panel.MessageBody;
+            if (s.LastMessage != sig)
+            {
+                s.LastMessage = sig; Settings.Save();
+                MessageBox.Show(this, panel.MessageBody, string.IsNullOrWhiteSpace(panel.MessageTitle) ? "DreamTV" : panel.MessageTitle);
+            }
+        }
+
+        if (s.Active == null) { ShowLogin(); return; }
+        await UseProfile(s.Active, false);
+    }
+
+    void ShowActivation(string msg, bool showRenew)
+    {
+        HideAll();
+        StatusText.Text = "";
+        ActMsg.Text = msg;
+        ActMac.Text = Device.Mac;
+        ActRenew.Visibility = showRenew && !string.IsNullOrWhiteSpace(panel?.PayUrl) ? Visibility.Visible : Visibility.Collapsed;
+        ActOverlay.Visibility = Visibility.Visible;
+    }
+
+    async void ActRetry_Click(object sender, RoutedEventArgs e) { ActOverlay.Visibility = Visibility.Collapsed; await Start(); }
+
+    void ActCopy_Click(object sender, RoutedEventArgs e)
+    {
+        try { Clipboard.SetText(Device.Mac); ShowToast(L.S("copied")); } catch { }
+    }
+
+    void ActRenew_Click(object sender, RoutedEventArgs e) => OpenUrl(panel?.PayUrl);
+
+    static void OpenUrl(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+    }
+
+    // ===================== الاشتراك =====================
+
+    async Task<bool> UseProfile(Profile p, bool fromLogin)
+    {
+        current = p;
+        cache.Clear();
+        m3uCats.Clear(); m3uItems.Clear();
+        subExpiry = null;
+        Status(L.S("loading"));
+        try
+        {
+            if (p.Kind == "m3u")
+            {
+                m3uMode = true; xt = null;
+                var (c, i) = await M3u.Load(p.Url);
+                m3uCats = c; m3uItems = i;
+                if (i.Count == 0) throw new Exception("empty");
+            }
+            else
+            {
+                m3uMode = false;
+                xt = new Xtream(p);
+                var exp = await xt.Login();
+                UpdateExpiry(exp);
+                if (exp == null) { subExpiry = null; ExpiryText.Text = L.S("expiry") + ": " + L.S("unlimited"); }
+            }
+        }
+        catch
+        {
+            if (fromLogin) return false;
+            Status(L.S("load_fail"));
+            NavSettings.IsChecked = true;
+            return false;
+        }
+        Settings.Current.CurrentProfile = p.Id;
+        Settings.Save();
+        if (NavLive.IsChecked == true) await ShowSection("live"); else NavLive.IsChecked = true;
+        return true;
+    }
+
+    void ShowLogin()
+    {
+        HideAll();
+        StatusText.Text = "";
+        LoginError.Visibility = Visibility.Collapsed;
+        ServerList.Items.Clear();
+        foreach (var d in panel?.Dns ?? new()) ServerList.Items.Add(new ListBoxItem { Content = d.Name, Tag = d.Url, Style = (Style)FindResource("RowItem") });
+        ServerList.Items.Add(new ListBoxItem { Content = L.S("custom_server"), Tag = "", Style = (Style)FindResource("RowItem") });
+        ServerList.SelectedIndex = 0;
+        UserBox.Text = ""; PassBox.Password = ""; M3uBox.Text = "";
+        LoginCancel.Visibility = Settings.Current.Profiles.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        LoginOverlay.Visibility = Visibility.Visible;
+        UserBox.Focus();
+    }
+
+    void ServerList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        var tag = (ServerList.SelectedItem as ListBoxItem)?.Tag as string;
+        CustomServer.Visibility = tag == "" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    async void Login_Click(object sender, RoutedEventArgs e)
+    {
+        LoginError.Visibility = Visibility.Collapsed;
+        LoginBtn.IsEnabled = false;
+        try
+        {
+            Profile p;
+            if (!string.IsNullOrWhiteSpace(M3uBox.Text))
+            {
+                p = new Profile { Kind = "m3u", Url = M3uBox.Text.Trim(), Name = "M3U" };
+            }
+            else
+            {
+                var item = ServerList.SelectedItem as ListBoxItem;
+                var server = (item?.Tag as string) is string t && t != "" ? t : CustomServer.Text.Trim();
+                if (server == "" || UserBox.Text.Trim() == "" || PassBox.Password.Trim() == "") { LoginFail(); return; }
+                p = new Profile
+                {
+                    Kind = "xtream", Server = server, Username = UserBox.Text.Trim(), Password = PassBox.Password.Trim(),
+                    Name = (item?.Tag as string) is string t2 && t2 != "" ? item.Content as string : Xtream.NormalizeHost(server)
+                };
+            }
+            if (!await UseProfile(p, true)) { LoginFail(); return; }
+            Settings.Current.Profiles.RemoveAll(x => !x.FromPanel && x.Kind == p.Kind && x.Server == p.Server && x.Username == p.Username && x.Url == p.Url);
+            Settings.Current.Profiles.Add(p);
+            Settings.Current.CurrentProfile = p.Id;
+            Settings.Save();
+            LoginOverlay.Visibility = Visibility.Collapsed;
+        }
+        finally { LoginBtn.IsEnabled = true; }
+    }
+
+    void LoginFail()
+    {
+        LoginError.Text = L.S("login_fail");
+        LoginError.Visibility = Visibility.Visible;
+        StatusText.Text = "";
+    }
+
+    async void LoginCancel_Click(object sender, RoutedEventArgs e)
+    {
+        LoginOverlay.Visibility = Visibility.Collapsed;
+        if (current == null && Settings.Current.Active != null) await UseProfile(Settings.Current.Active, false);
+    }
+
+    // ===================== المحتوى =====================
+
+    async Task<(List<Category> cats, List<Item> items)> GetKind(Kind k)
+    {
+        if (cache.TryGetValue(k, out var v)) return v;
+        if (m3uMode)
+        {
+            var prefix = k == Kind.Live ? "L|" : "M|";
+            v = k == Kind.Series
+                ? (new List<Category>(), new List<Item>())
+                : (m3uCats.Where(c => c.Id.StartsWith(prefix)).ToList(), m3uItems.Where(i => i.Kind == k).ToList());
+        }
+        else
+        {
+            if (xt == null) return (new(), new());
+            var ct = xt.Categories(k);
+            var st = xt.Streams(k);
+            await Task.WhenAll(ct, st);
+            v = (ct.Result, st.Result);
+        }
+        cache[k] = v;
+        return v;
+    }
+
+    async void Nav_Checked(object sender, RoutedEventArgs e)
+    {
+        var s = sender == NavLive ? "live" : sender == NavMovies ? "movies" : sender == NavSeries ? "series" : sender == NavFav ? "fav" : "settings";
+        await ShowSection(s);
+    }
+
+    async Task ShowSection(string s)
+    {
+        section = s;
+        SearchBox.Text = "";
+        HideContent();
+        if (s == "settings") { ShowSettings(); return; }
+        if (current == null) { ShowLogin(); return; }
+        CatPanel.Visibility = Visibility.Visible;
+        var token = ++loadToken;
+        Status(L.S("loading"));
+        CatList.ItemsSource = null;
+        try
+        {
+            var cats = new List<Category>();
+            if (s == "fav")
+            {
+                cats.Add(new Category { Id = "fav:" + Kind.Live, Name = L.S("live") });
+                cats.Add(new Category { Id = "fav:" + Kind.Movie, Name = L.S("movies") });
+                if (!m3uMode) cats.Add(new Category { Id = "fav:" + Kind.Series, Name = L.S("series") });
+            }
+            else
+            {
+                kind = s == "live" ? Kind.Live : s == "movies" ? Kind.Movie : Kind.Series;
+                var (c, items) = await GetKind(kind);
+                if (token != loadToken) return;
+                if (kind == Kind.Live) cats.Add(new Category { Id = CatAll, Name = L.S("all") });
+                cats.Add(new Category { Id = CatFav, Name = "★  " + L.S("favorites") });
+                if (kind == Kind.Movie && Settings.Current.Resume.Keys.Any(k => k.StartsWith("M:")))
+                    cats.Add(new Category { Id = CatCont, Name = "⏯  " + L.S("continue") });
+                cats.AddRange(c);
+            }
+            CatList.ItemsSource = cats;
+            StatusText.Text = "";
+            // أول قسم فيه محتوى
+            int idx = 0;
+            if (s != "fav" && kind != Kind.Live) idx = cats.FindIndex(x => !x.Id.StartsWith("__"));
+            CatList.SelectedIndex = Math.Max(0, idx);
+        }
+        catch
+        {
+            if (token == loadToken) Status(L.S("load_fail"));
+        }
+    }
+
+    async void CatList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (CatList.SelectedItem is not Category c) return;
+        SearchBox.Text = "";
+        await ShowCategory(c);
+    }
+
+    async Task ShowCategory(Category c)
+    {
+        SeriesPanel.Visibility = Visibility.Collapsed;
+        List<Item> list;
+        Kind k = kind;
+        if (c.Id.StartsWith("fav:"))
+        {
+            k = Enum.Parse<Kind>(c.Id[4..]);
+            var (_, items) = await GetKind(k);
+            list = items.Where(i => Settings.Current.Favorites.Contains(i.Key)).ToList();
+        }
+        else
+        {
+            var (_, items) = await GetKind(kind);
+            list = c.Id switch
+            {
+                CatAll => items,
+                CatFav => items.Where(i => Settings.Current.Favorites.Contains(i.Key)).ToList(),
+                CatCont => items.Where(i => Settings.Current.Resume.ContainsKey(i.Key)).ToList(),
+                _ => items.Where(i => i.CategoryId == c.Id).ToList()
+            };
+        }
+        ShowItems(list, k);
+    }
+
+    void ShowItems(List<Item> list, Kind k)
+    {
+        shown = list;
+        if (k == Kind.Live)
+        {
+            PosterList.Visibility = Visibility.Collapsed;
+            PosterList.ItemsSource = null;
+            LiveList.ItemsSource = list;
+            LiveList.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            LiveList.Visibility = Visibility.Collapsed;
+            LiveList.ItemsSource = null;
+            // البوسترات بدون «virtualization»: نعرض أول 600 بس (الباقي بالبحث)
+            PosterList.ItemsSource = list.Count > 600 ? list.Take(600).ToList() : list;
+            PosterList.Visibility = Visibility.Visible;
+        }
+        StatusText.Text = list.Count == 0 ? L.S("empty") : "";
+    }
+
+    // ===================== البحث =====================
+
+    void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        UpdateSearchHint();
+        search.Stop();
+        search.Start();
+    }
+
+    async void RunSearch()
+    {
+        if (section is "settings" or "fav" || current == null) return;
+        var q = SearchBox.Text.Trim();
+        if (q.Length == 0)
+        {
+            if (CatList.SelectedItem is Category c) await ShowCategory(c);
+            return;
+        }
+        var (_, items) = await GetKind(kind);
+        var res = items.Where(i => i.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(400).ToList();
+        SeriesPanel.Visibility = Visibility.Collapsed;
+        ShowItems(res, kind);
+    }
+
+    // ===================== التشغيل =====================
+
+    Item ItemFrom(object src) => (src as FrameworkElement)?.DataContext as Item;
+
+    void List_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        var it = ItemFrom(e.OriginalSource);
+        if (it != null) Open(it);
+    }
+
+    void PosterList_Click(object sender, MouseButtonEventArgs e)
+    {
+        var it = ItemFrom(e.OriginalSource);
+        if (it != null) Open(it);
+    }
+
+    void List_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        if ((sender as ListBox)?.SelectedItem is Item it) { Open(it); e.Handled = true; }
+    }
+
+    void List_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        var it = ItemFrom(e.OriginalSource);
+        if (it == null) return;
+        var fav = Settings.Current.Favorites;
+        if (!fav.Remove(it.Key)) { fav.Add(it.Key); ShowToast("★  " + L.S("fav_add") + ": " + it.Name); }
+        else ShowToast(L.S("fav_del") + ": " + it.Name);
+        Settings.Save();
+    }
+
+    string UrlFor(Item it) => m3uMode ? it.Url : xt?.UrlFor(it);
+
+    void Open(Item it)
+    {
+        if (it.Kind == Kind.Series) { _ = OpenSeries(it); return; }
+        if (it.Kind == Kind.Live)
+        {
+            // القائمة كلها عشان التنقل بين القنوات بالأسهم
+            var list = shown.Where(x => x.Kind == Kind.Live).ToList();
+            var idx = Math.Max(0, list.IndexOf(it));
+            var entries = list.Select(x => new PlayEntry { Title = x.Name, Url = UrlFor(x), Key = x.Key, Kind = "live" }).ToList();
+            Settings.Current.LastLive = it.Key;
+            new PlayerWindow(entries, idx, true) { Owner = this }.Show();
+            return;
+        }
+        var e = new PlayEntry { Title = it.Name, Url = UrlFor(it), Key = it.Key, Kind = "movie" };
+        new PlayerWindow(new List<PlayEntry> { e }, 0, false) { Owner = this }.Show();
+    }
+
+    async Task OpenSeries(Item s)
+    {
+        if (xt == null) return;
+        openSeries = s;
+        Status(L.S("loading"));
+        try
+        {
+            seriesInfo = await xt.Series(s.Id);
+        }
+        catch { Status(L.S("load_fail")); return; }
+        if (openSeries != s) return;
+        StatusText.Text = "";
+        PosterList.Visibility = Visibility.Collapsed;
+        SeriesTitle.Text = s.Name;
+        SeriesMeta.Text = string.Join("  •  ", new[] { seriesInfo.Year, s.RatingText, seriesInfo.Genre }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        SeriesPlot.Text = seriesInfo.Plot ?? "";
+        var cover = seriesInfo.Cover ?? s.Icon;
+        SeriesPoster.Source = new UrlImageConverter { Width = 300 }.Convert(cover, typeof(BitmapImage), null, null) as BitmapImage;
+        var seasons = seriesInfo.Episodes.Select(x => x.Season).Distinct().OrderBy(x => x).ToList();
+        SeasonList.ItemsSource = seasons.Select(x => L.S("seasons") + " " + x).ToList();
+        SeasonList.Tag = seasons;
+        SeriesPanel.Visibility = Visibility.Visible;
+        SeasonList.SelectedIndex = seasons.Count > 0 ? 0 : -1;
+        if (seasons.Count == 0) EpisodeList.ItemsSource = seriesInfo.Episodes;
+    }
+
+    void SeasonList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (SeasonList.Tag is not List<int> seasons || SeasonList.SelectedIndex < 0 || seriesInfo == null) return;
+        var sn = seasons[SeasonList.SelectedIndex];
+        EpisodeList.ItemsSource = seriesInfo.Episodes.Where(x => x.Season == sn).ToList();
+    }
+
+    void EpisodeList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if ((e.OriginalSource as FrameworkElement)?.DataContext is Episode ep) PlayEpisode(ep);
+    }
+
+    void EpisodeList_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && EpisodeList.SelectedItem is Episode ep) { PlayEpisode(ep); e.Handled = true; }
+    }
+
+    void PlayEpisode(Episode ep)
+    {
+        if (EpisodeList.ItemsSource is not List<Episode> eps) return;
+        var title = openSeries?.Name ?? "";
+        var entries = eps.Select(x => new PlayEntry { Title = $"{title} — S{x.Season:00}E{x.Number:00}", Url = x.Url, Key = "E:" + x.Id, Kind = "series" }).ToList();
+        new PlayerWindow(entries, Math.Max(0, eps.IndexOf(ep)), false) { Owner = this }.Show();
+    }
+
+    void SeriesBack_Click(object sender, RoutedEventArgs e)
+    {
+        SeriesPanel.Visibility = Visibility.Collapsed;
+        PosterList.Visibility = Visibility.Visible;
+        openSeries = null;
+    }
+
+    // ===================== الإعدادات =====================
+
+    void ShowSettings()
+    {
+        CatPanel.Visibility = Visibility.Collapsed;
+        StatusText.Text = "";
+        ProfileList.ItemsSource = null;
+        ProfileList.ItemsSource = Settings.Current.Profiles.ToList();
+        ProfileList.SelectedItem = Settings.Current.Profiles.FirstOrDefault(p => p.Id == current?.Id);
+        var exp = subExpiry ?? panel?.ExpiresAt;
+        AccountInfo.Text =
+            L.S("device") + ": " + Device.Mac + "\n" +
+            (current != null ? L.S("playlists") + ": " + current + "\n" : "") +
+            (current?.Kind == "xtream" ? L.S("username") + ": " + current.Username + "\n" : "") +
+            L.S("expiry") + ": " + (exp is long t ? DateTimeOffset.FromUnixTimeSeconds(t).LocalDateTime.ToString("yyyy/MM/dd") : L.S("unlimited")) + "\n" +
+            L.S("version") + ": " + SkyPanel.Version;
+        SettingsPanel.Visibility = Visibility.Visible;
+    }
+
+    void LangAr_Click(object sender, RoutedEventArgs e) { Settings.Current.Lang = "ar"; Settings.Save(); ApplyLang(); _ = ShowSection(section); }
+    void LangEn_Click(object sender, RoutedEventArgs e) { Settings.Current.Lang = "en"; Settings.Save(); ApplyLang(); _ = ShowSection(section); }
+
+    async void UseProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfileList.SelectedItem is Profile p) await UseProfile(p, false);
+    }
+
+    void AddProfile_Click(object sender, RoutedEventArgs e) => ShowLogin();
+
+    void RemoveProfile_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfileList.SelectedItem is not Profile p || p.FromPanel) return;
+        Settings.Current.Profiles.Remove(p);
+        if (Settings.Current.CurrentProfile == p.Id) Settings.Current.CurrentProfile = null;
+        Settings.Save();
+        ShowSettings();
+    }
+
+    async void Reload_Click(object sender, RoutedEventArgs e)
+    {
+        if (current != null) await UseProfile(current, false);
+    }
+
+    // ===================== أدوات =====================
+
+    void HideContent()
+    {
+        LiveList.Visibility = Visibility.Collapsed;
+        PosterList.Visibility = Visibility.Collapsed;
+        SeriesPanel.Visibility = Visibility.Collapsed;
+        SettingsPanel.Visibility = Visibility.Collapsed;
+    }
+
+    void HideAll()
+    {
+        HideContent();
+        LoginOverlay.Visibility = Visibility.Collapsed;
+        ActOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    void Status(string s) => StatusText.Text = s;
+
+    public void ShowToast(string s)
+    {
+        ToastText.Text = s;
+        Toast.Visibility = Visibility.Visible;
+        toast.Stop(); toast.Start();
+    }
+}
