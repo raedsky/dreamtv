@@ -49,6 +49,9 @@ public class PanelState
     public string PayUrl;
     public string Theme;
     public string Error;
+    /** حالة السيرفر: ok / warn / down */
+    public string SrvState, SrvMsg, SrvMsgEn;
+    public long SrvAt;
 }
 
 public static class SkyPanel
@@ -123,6 +126,10 @@ public static class SkyPanel
             }
             st.PayUrl = root.Str("pay_url");
             st.Theme = root.Str("theme");
+            if (root.TryGetProperty("srv", out var sv) && sv.ValueKind == JsonValueKind.Object)
+            {
+                st.SrvState = sv.Str("s"); st.SrvMsg = sv.Str("m"); st.SrvMsgEn = sv.Str("m_en"); st.SrvAt = sv.Long("at");
+            }
         }
         catch { st.Error = "bad_response"; }
         return st;
@@ -145,6 +152,9 @@ public static class SkyPanel
 public class Xtream
 {
     readonly string host, user, pass;
+    public string Host => host;
+    public string User => user;
+    public string Pass => pass;
 
     public Xtream(Profile p)
     {

@@ -22,6 +22,10 @@ public class Settings
     public string PanelCache { get; set; }
     /** آخر رسالة من اللوحة انعرضت (عشان ما تتكرر) */
     public string LastMessage { get; set; }
+    /** قفل الأطفال: بصمة الرمز السري (فاضي = بدون قفل) */
+    public string ParentalPin { get; set; }
+    /** آخر تنبيه حالة سيرفر انعرض */
+    public string LastSrv { get; set; }
 
     static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DreamTV");
     static readonly string FilePath = Path.Combine(Dir, "settings.json");

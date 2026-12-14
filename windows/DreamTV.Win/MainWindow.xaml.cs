@@ -25,7 +25,8 @@ public partial class MainWindow : Window
     SeriesInfo seriesInfo;
     int loadToken;
 
-    const string CatAll = "__all", CatFav = "__fav", CatCont = "__cont";
+    const string CatAll = "__all", CatFav = "__fav", CatCont = "__cont", CatLock = "__lock";
+    HashSet<string> hiddenCats = new();
 
     readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(15) };
     readonly DispatcherTimer ping = new() { Interval = TimeSpan.FromSeconds(60) };
@@ -172,6 +173,18 @@ public partial class MainWindow : Window
             }
         }
 
+        // حالة السيرفر (عطل / صيانة): تنبيه مرة وحدة لكل تحديث
+        if (!string.IsNullOrEmpty(panel.SrvState) && panel.SrvState != "ok")
+        {
+            var key = panel.SrvState + ":" + panel.SrvAt;
+            if (s.LastSrv != key)
+            {
+                s.LastSrv = key; Settings.Save();
+                var m = !L.Ar && !string.IsNullOrWhiteSpace(panel.SrvMsgEn) ? panel.SrvMsgEn : panel.SrvMsg;
+                MessageBox.Show(this, string.IsNullOrWhiteSpace(m) ? L.S("srv_default") : m, L.S(panel.SrvState == "down" ? "srv_down" : "srv_warn"));
+            }
+        }
+
         if (s.Active == null) { ShowLogin(); return; }
         await UseProfile(s.Active, false);
     }
@@ -215,7 +228,7 @@ public partial class MainWindow : Window
             if (p.Kind == "m3u")
             {
                 m3uMode = true; xt = null;
-                var (c, i) = await M3u.Load(p.Url);
+                var (c, i) = await Task.Run(() => M3u.Load(p.Url));
                 m3uCats = c; m3uItems = i;
                 if (i.Count == 0) throw new Exception("empty");
             }
@@ -376,8 +389,10 @@ public partial class MainWindow : Window
         else
         {
             if (xt == null) return (new(), new());
-            var ct = xt.Categories(k);
-            var st = xt.Streams(k);
+            // التحميل وقراءة الـJSON (ممكن عشرات الآلاف) في خيط جانبي عشان الواجهة ما تعلّق
+            var x = xt;
+            var ct = Task.Run(() => x.Categories(k));
+            var st = Task.Run(() => x.Streams(k));
             await Task.WhenAll(ct, st);
             v = (ct.Result, st.Result);
         }
@@ -424,7 +439,10 @@ public partial class MainWindow : Window
                 cats.Add(new Category { Id = CatFav, Name = "★  " + L.S("favorites") });
                 if (kind == Kind.Movie && Settings.Current.Resume.Keys.Any(k => k.StartsWith("M:")))
                     cats.Add(new Category { Id = CatCont, Name = "⏯  " + L.S("continue") });
-                cats.AddRange(c);
+                // قفل الأطفال: أقسام الكبار مخفية لين يُفتح القفل
+                hiddenCats = c.Where(x => Parental.Hidden(x.Name)).Select(x => x.Id).ToHashSet();
+                cats.AddRange(c.Where(x => !hiddenCats.Contains(x.Id)));
+                if (hiddenCats.Count > 0) cats.Add(new Category { Id = CatLock, Name = "🔒  " + L.S("parental_unlock") });
             }
             CatList.ItemsSource = cats;
             StatusText.Text = "";
@@ -442,6 +460,11 @@ public partial class MainWindow : Window
     async void CatList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (CatList.SelectedItem is not Category c) return;
+        if (c.Id == CatLock)
+        {
+            if (Parental.Unlock(this)) await ShowSection(section);
+            return;
+        }
         SearchBox.Text = "";
         await ShowCategory(c);
     }
@@ -460,13 +483,14 @@ public partial class MainWindow : Window
         else
         {
             var (_, items) = await GetKind(kind);
-            list = c.Id switch
+            var favs = Settings.Current.Favorites; var res = Settings.Current.Resume; var cid = c.Id; var hid = hiddenCats;
+            list = await Task.Run(() => cid switch
             {
-                CatAll => items,
-                CatFav => items.Where(i => Settings.Current.Favorites.Contains(i.Key)).ToList(),
-                CatCont => items.Where(i => Settings.Current.Resume.ContainsKey(i.Key)).ToList(),
-                _ => items.Where(i => i.CategoryId == c.Id).ToList()
-            };
+                CatAll => hid.Count == 0 ? items : items.Where(i => !hid.Contains(i.CategoryId)).ToList(),
+                CatFav => items.Where(i => favs.Contains(i.Key)).ToList(),
+                CatCont => items.Where(i => res.ContainsKey(i.Key)).ToList(),
+                _ => items.Where(i => i.CategoryId == cid).ToList()
+            });
         }
         ShowItems(list, k);
     }
@@ -485,11 +509,50 @@ public partial class MainWindow : Window
         {
             LiveList.Visibility = Visibility.Collapsed;
             LiveList.ItemsSource = null;
-            // البوسترات بدون «virtualization»: نعرض أول 600 بس (الباقي بالبحث)
-            PosterList.ItemsSource = list.Count > 600 ? list.Take(600).ToList() : list;
+            // البوسترات: نعرض 60 60 مع النزول (بدل مئات الصور مرة وحدة اللي تعلّق البرنامج)
+            posterAll = list;
+            posterShown = new System.Collections.ObjectModel.ObservableCollection<Item>(list.Take(PosterPage));
+            PosterList.ItemsSource = posterShown;
             PosterList.Visibility = Visibility.Visible;
+            HookPosterScroll();
         }
         StatusText.Text = list.Count == 0 ? L.S("empty") : "";
+    }
+
+    const int PosterPage = 60;
+    List<Item> posterAll = new();
+    System.Collections.ObjectModel.ObservableCollection<Item> posterShown = new();
+    bool posterHooked;
+
+    void HookPosterScroll()
+    {
+        if (posterHooked) return;
+        PosterList.ApplyTemplate();
+        var sv = FindChild<ScrollViewer>(PosterList);
+        if (sv == null) { PosterList.Dispatcher.BeginInvoke(new Action(HookPosterScroll), DispatcherPriority.Loaded); return; }
+        posterHooked = true;
+        sv.ScrollChanged += (_, e) =>
+        {
+            if (sv.ScrollableHeight - sv.VerticalOffset < 600) MorePosters();
+        };
+    }
+
+    void MorePosters()
+    {
+        if (posterShown.Count >= posterAll.Count) return;
+        foreach (var it in posterAll.Skip(posterShown.Count).Take(PosterPage)) posterShown.Add(it);
+    }
+
+    static T FindChild<T>(DependencyObject d) where T : DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
+            if (c is T t) return t;
+            var r = FindChild<T>(c);
+            if (r != null) return r;
+        }
+        return null;
     }
 
     // ===================== البحث =====================
@@ -511,7 +574,9 @@ public partial class MainWindow : Window
             return;
         }
         var (_, items) = await GetKind(kind);
-        var res = items.Where(i => i.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(400).ToList();
+        var hid = hiddenCats;
+        var res = await Task.Run(() => items.Where(i => !hid.Contains(i.CategoryId) && i.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).Take(400).ToList());
+        if (q != SearchBox.Text.Trim()) return;   // المستخدم كمّل كتابة
         SeriesPanel.Visibility = Visibility.Collapsed;
         ShowItems(res, kind);
     }
@@ -642,6 +707,8 @@ public partial class MainWindow : Window
             L.S("expiry") + ": " + (exp is long t ? DateTimeOffset.FromUnixTimeSeconds(t).LocalDateTime.ToString("yyyy/MM/dd") : L.S("unlimited")) + "\n" +
             L.S("version") + ": " + SkyPanel.Version;
         BuildThemes();
+        SupportBtn.Content = "🎧  " + L.S("support");
+        UpdateParentalBtn();
         if (newVersion == null && string.IsNullOrEmpty(UpdateText.Text)) UpdateText.Text = L.S("version") + " " + SkyPanel.Version;
         SettingsPanel.Visibility = Visibility.Visible;
     }
@@ -655,6 +722,18 @@ public partial class MainWindow : Window
     }
 
     void AddProfile_Click(object sender, RoutedEventArgs e) => ShowLogin();
+
+    void Support_Click(object sender, RoutedEventArgs e) => Support.Show(this);
+
+    async void Parental_Click(object sender, RoutedEventArgs e)
+    {
+        Parental.Manage(this);
+        UpdateParentalBtn();
+        if (section != "settings") await ShowSection(section);
+    }
+
+    void UpdateParentalBtn() =>
+        ParentalBtn.Content = "🔒  " + L.S("parental") + ": " + (Parental.HasPin ? L.S("on") : L.S("off"));
 
     void RemoveProfile_Click(object sender, RoutedEventArgs e)
     {
@@ -679,11 +758,35 @@ public partial class MainWindow : Window
         player = new PlayerView(entries, index, live)
         {
             Epg = EpgFor,
-            SetFullscreen = SetFullscreen
+            SetFullscreen = SetFullscreen,
+            Catchup = e => _ = OpenCatchup(e)
         };
         player.Closed += ClosePlayer;
         PlayerHost.Children.Add(player);
         PlayerHost.Visibility = Visibility.Visible;
+    }
+
+    /** إعادة البرامج: قائمة البرامج اللي انعرضت ونشغّل اللي يختاره من الأرشيف */
+    async Task OpenCatchup(PlayEntry e)
+    {
+        if (xt == null || string.IsNullOrEmpty(e.StreamId)) { player?.Toast2(L.S("catchup_none")); return; }
+        player?.Toast2(L.S("loading"));
+        List<Catchup.Prog> progs;
+        int offset;
+        try
+        {
+            progs = await Catchup.Programs(xt.Host, xt.User, xt.Pass, e.StreamId);
+            offset = await Catchup.ServerOffset(xt.Host, xt.User, xt.Pass);
+        }
+        catch { player?.Toast2(L.S("catchup_none")); return; }
+        var cutoff = DateTimeOffset.UtcNow.AddDays(-7).ToUnixTimeSeconds();
+        progs = progs.Where(p => p.End > cutoff).ToList();
+        var labels = progs.Select(p => DateTimeOffset.FromUnixTimeSeconds(p.Start).LocalDateTime.ToString("ddd dd/MM  HH:mm") + "   " + p.Title).ToList();
+        var pick = Ui.Pick(this, "⟲  " + L.S("catchup") + " — " + e.Title, labels, L.S("catchup_none"));
+        if (pick < 0) return;
+        var pr = progs[pick];
+        var url = Catchup.Url(xt.Host, xt.User, xt.Pass, e.StreamId, pr.Start, pr.End, offset);
+        OpenPlayer(new List<PlayEntry> { new PlayEntry { Title = e.Title + " — " + pr.Title, Url = url, Key = "C:" + e.StreamId + ":" + pr.Start, Kind = "movie", Icon = e.Icon } }, 0, false);
     }
 
     void ClosePlayer()

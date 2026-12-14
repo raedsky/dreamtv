@@ -96,6 +96,7 @@
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                             <TextBlock Text="🔊" FontSize="16" VerticalAlignment="Center" Margin="0,0,6,0" />
                             <Slider x:Name="Vol" Width="110" Minimum="0" Maximum="120" VerticalAlignment="Center" ValueChanged="Vol_ValueChanged" Margin="0,0,12,0" />
+                            <Button x:Name="CatchBtn" Style="{StaticResource Ghost}" Content="⟲" ToolTip="R" Click="Catch_Click" Margin="0,0,8,0" />
                             <Button x:Name="AudioBtn" Style="{StaticResource Ghost}" Click="Audio_Click" Margin="0,0,8,0" />
                             <Button x:Name="SubsBtn" Style="{StaticResource Ghost}" Click="Subs_Click" Margin="0,0,8,0" />
                             <Button Style="{StaticResource Ghost}" Content="⛶" Click="Full_Click" />

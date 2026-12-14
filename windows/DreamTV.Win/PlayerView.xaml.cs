@@ -39,6 +39,8 @@ public partial class PlayerView : UserControl
     /** ملء الشاشة (تتحكم فيه النافذة الرئيسية) */
     public Action<bool> SetFullscreen { get; set; }
     public bool IsFull { get; set; }
+    /** إعادة البرامج للقناة الحالية (من MainWindow) */
+    public Action<PlayEntry> Catchup { get; set; }
 
     public PlayerView(List<PlayEntry> entries, int start, bool isLive)
     {
@@ -57,6 +59,8 @@ public partial class PlayerView : UserControl
         Back10Btn.Visibility = Fwd10Btn.Visibility = live ? Visibility.Collapsed : Visibility.Visible;
         PrevBtn.Visibility = NextBtn.Visibility = list.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         ChanBtn.Visibility = live && list.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        CatchBtn.Visibility = live ? Visibility.Visible : Visibility.Collapsed;
+        CatchBtn.Content = "⟲  " + L.S("catchup");
         BackBtnTop.Content = "‹  " + L.S("back");
         ChanBtn.Content = "☰  " + L.S("channels");
         ChanTitle.Text = L.S("channels");
@@ -176,6 +180,13 @@ public partial class PlayerView : UserControl
 
     void Close() { Stop(); Closed?.Invoke(); }
 
+    public void Toast2(string t) => ShowToast(t);
+
+    void Catch_Click(object sender, RoutedEventArgs e)
+    {
+        if (live && Catchup != null && index < list.Count) Catchup(list[index]);
+    }
+
     // ===================== الواجهة =====================
 
     void UpdateUi()
@@ -285,6 +296,9 @@ public partial class PlayerView : UserControl
                 break;
             case Key.Right:
                 if (live) PlayAt(index + 1); else Jump(10);
+                break;
+            case Key.R:
+                if (live && Catchup != null && index < list.Count) Catchup(list[index]);
                 break;
             case Key.M:
                 mp.Mute = !mp.Mute;

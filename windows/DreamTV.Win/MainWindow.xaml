@@ -213,7 +213,11 @@
                             <Button x:Name="AddProfileBtn" Style="{StaticResource Ghost}" Click="AddProfile_Click" Margin="0,0,10,0" />
                             <Button x:Name="RemoveProfileBtn" Style="{StaticResource Ghost}" Click="RemoveProfile_Click" />
                         </StackPanel>
-                        <Button x:Name="ReloadBtn" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Click="Reload_Click" Margin="0,0,0,24" />
+                        <Button x:Name="ReloadBtn" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Click="Reload_Click" Margin="0,0,0,16" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                            <Button x:Name="SupportBtn" Style="{StaticResource Ghost}" Click="Support_Click" Margin="0,0,10,0" />
+                            <Button x:Name="ParentalBtn" Style="{StaticResource Ghost}" Click="Parental_Click" />
+                        </StackPanel>
                         <TextBlock x:Name="SetAccountTitle" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" />
                         <TextBlock x:Name="AccountInfo" FontSize="14" Foreground="#DDE6F5" TextWrapping="Wrap" LineHeight="24" />
                         <TextBlock x:Name="SetUpdateTitle" FontSize="18" FontWeight="Bold" Margin="0,24,0,10" />
