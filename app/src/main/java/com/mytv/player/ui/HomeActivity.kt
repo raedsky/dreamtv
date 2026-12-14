@@ -282,6 +282,19 @@ class HomeActivity : BaseActivity() {
                     com.mytv.player.data.Panel.reportMsg(this@HomeActivity, m.id, seen = true)
                 }
             }
+            // حالة السيرفر: فيه عطل أو صيانة ⇒ ننبّه المشترك مرة وحدة لكل تحديث
+            st.srv?.let { s ->
+                val state = s.s ?: "ok"
+                val seenKey = state + ":" + (s.at ?: 0)
+                if (state != "ok" && seenKey != sp.getString("srv_seen", null)) {
+                    sp.edit().putString("srv_seen", seenKey).apply()
+                    AlertDialog.Builder(this@HomeActivity)
+                        .setTitle(if (state == "down") R.string.srv_down else R.string.srv_warn)
+                        .setMessage(s.m?.takeIf { it.isNotBlank() } ?: getString(R.string.srv_default))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+            }
         }
     }
 

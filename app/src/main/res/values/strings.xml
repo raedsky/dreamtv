@@ -433,4 +433,19 @@
     <string name="remote_short">Phone</string>
     <string name="remote_qr_label">Scan to control from your phone</string>
     <string name="update_bad_file">The downloaded file is not a genuine update and was deleted</string>
+    <string name="rec_start">Record</string>
+    <string name="rec_stop">Stop recording</string>
+    <string name="rec_how_long">Recording length</string>
+    <string name="rec_until_stop">Until I stop it</string>
+    <string name="rec_minutes">%1$d minutes</string>
+    <string name="rec_started">Recording started — find it in Downloads</string>
+    <string name="rec_stopped">Recording saved to Downloads</string>
+    <string name="rec_running">Recording</string>
+    <string name="rec_note">Note: some subscriptions allow only one connection, so playback may stop while recording.</string>
+    <string name="rec_failed">Couldn\'t start recording</string>
+    <string name="pip">Picture-in-picture</string>
+    <string name="pip_auto">Auto picture-in-picture</string>
+    <string name="srv_warn">Service notice</string>
+    <string name="srv_down">Service outage</string>
+    <string name="srv_default">There is a temporary issue with the service. We are working on it.</string>
 </resources>

@@ -427,4 +427,19 @@
     <string name="remote_short">फ़ोन</string>
     <string name="remote_qr_label">फ़ोन से नियंत्रण के लिए स्कैन करें</string>
     <string name="update_bad_file">डाउनलोड की गई फ़ाइल असली अपडेट नहीं है और हटा दी गई</string>
+    <string name="rec_start">रिकॉर्ड</string>
+    <string name="rec_stop">रिकॉर्डिंग रोकें</string>
+    <string name="rec_how_long">रिकॉर्डिंग अवधि</string>
+    <string name="rec_until_stop">जब तक मैं न रोकूँ</string>
+    <string name="rec_minutes">%1$d मिनट</string>
+    <string name="rec_started">रिकॉर्डिंग शुरू — डाउनलोड में देखें</string>
+    <string name="rec_stopped">रिकॉर्डिंग डाउनलोड में सेव हुई</string>
+    <string name="rec_running">रिकॉर्ड हो रहा है</string>
+    <string name="rec_note">नोट: कुछ सब्सक्रिप्शन केवल एक कनेक्शन देते हैं, रिकॉर्डिंग के दौरान प्लेबैक रुक सकता है।</string>
+    <string name="rec_failed">रिकॉर्डिंग शुरू नहीं हो सकी</string>
+    <string name="pip">पिक्चर-इन-पिक्चर</string>
+    <string name="pip_auto">ऑटो पिक्चर-इन-पिक्चर</string>
+    <string name="srv_warn">सेवा सूचना</string>
+    <string name="srv_down">सेवा बाधित</string>
+    <string name="srv_default">सेवा में अस्थायी समस्या है। हम इस पर काम कर रहे हैं।</string>
 </resources>

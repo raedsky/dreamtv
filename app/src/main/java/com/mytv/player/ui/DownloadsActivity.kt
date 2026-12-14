@@ -138,6 +138,14 @@ class DownloadsActivity : BaseActivity() {
     }
 
     private fun menu(it: Downloads.Item) {
+        if (it.key == Downloads.recKey && Downloads.isRecording(this)) {
+            AlertDialog.Builder(this).setTitle(it.title)
+                .setItems(arrayOf("⏹  " + getString(R.string.rec_stop))) { _, _ ->
+                    Downloads.stopRecording()
+                    Toast.makeText(this, R.string.rec_stopped, Toast.LENGTH_LONG).show()
+                }.show()
+            return
+        }
         AlertDialog.Builder(this)
             .setTitle(it.title)
             .setItems(arrayOf("▶  " + getString(R.string.play), "🗑  " + getString(R.string.dl_delete))) { _, w ->
@@ -188,6 +196,10 @@ class DownloadsActivity : BaseActivity() {
                 st == null -> { sub.text = getString(R.string.dl_failed_short); bar.visibility = android.view.View.GONE }
                 st.finished -> { sub.text = "✔ " + getString(R.string.dl_done) + "  •  " + Downloads.formatSize(st.total); bar.visibility = android.view.View.GONE }
                 st.failed -> { sub.text = "✖ " + getString(R.string.dl_failed_short); bar.visibility = android.view.View.GONE }
+                it.kind == "rec" -> {
+                    bar.visibility = android.view.View.GONE
+                    sub.text = "⏺ " + getString(R.string.rec_running) + "  •  " + Downloads.formatSize(st.done)
+                }
                 else -> {
                     bar.visibility = android.view.View.VISIBLE
                     bar.progress = st.percent

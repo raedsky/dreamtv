@@ -427,4 +427,19 @@
     <string name="remote_short">ফোন</string>
     <string name="remote_qr_label">ফোন থেকে নিয়ন্ত্রণে স্ক্যান করুন</string>
     <string name="update_bad_file">ডাউনলোড করা ফাইলটি আসল আপডেট নয় এবং মুছে ফেলা হয়েছে</string>
+    <string name="rec_start">রেকর্ড</string>
+    <string name="rec_stop">রেকর্ডিং বন্ধ করুন</string>
+    <string name="rec_how_long">রেকর্ডিংয়ের সময়</string>
+    <string name="rec_until_stop">আমি বন্ধ না করা পর্যন্ত</string>
+    <string name="rec_minutes">%1$d মিনিট</string>
+    <string name="rec_started">রেকর্ডিং শুরু — ডাউনলোডে পাবেন</string>
+    <string name="rec_stopped">রেকর্ডিং ডাউনলোডে সেভ হয়েছে</string>
+    <string name="rec_running">রেকর্ড হচ্ছে</string>
+    <string name="rec_note">নোট: কিছু সাবস্ক্রিপশনে একটি সংযোগই চলে, রেকর্ডিংয়ের সময় প্লেব্যাক থামতে পারে।</string>
+    <string name="rec_failed">রেকর্ডিং শুরু করা যায়নি</string>
+    <string name="pip">পিকচার-ইন-পিকচার</string>
+    <string name="pip_auto">স্বয়ংক্রিয় পিকচার-ইন-পিকচার</string>
+    <string name="srv_warn">সেবা নোটিশ</string>
+    <string name="srv_down">সেবা বিভ্রাট</string>
+    <string name="srv_default">সেবায় সাময়িক সমস্যা হচ্ছে। আমরা কাজ করছি।</string>
 </resources>

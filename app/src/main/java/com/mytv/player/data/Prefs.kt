@@ -115,6 +115,10 @@ class Prefs(context: Context) {
 
     /** لغة الصوت المفضلة (للدبلجة): رمز اللغة مثل ar / en أو null = الافتراضي */
     /** الترجمة التلقائية: app = بلغة التطبيق، off = مقفلة، أو كود لغة */
+    /** الصورة داخل الصورة تلقائياً لما يطلع من التطبيق والفيديو شغّال */
+    var pipAuto: Boolean
+        get() = sp.getBoolean("pip_auto", true)
+        set(v) { sp.edit().putBoolean("pip_auto", v).apply() }
     var subAuto: String
         get() = sp.getString("sub_auto", "app") ?: "app"
         set(v) { sp.edit().putString("sub_auto", v).apply() }

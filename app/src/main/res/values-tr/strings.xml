@@ -430,4 +430,19 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="remote_short">Telefon</string>
     <string name="remote_qr_label">Telefondan kontrol için tarayın</string>
     <string name="update_bad_file">İndirilen dosya orijinal bir güncelleme değil ve silindi</string>
+    <string name="rec_start">Kaydet</string>
+    <string name="rec_stop">Kaydı durdur</string>
+    <string name="rec_how_long">Kayıt süresi</string>
+    <string name="rec_until_stop">Ben durdurana kadar</string>
+    <string name="rec_minutes">%1$d dakika</string>
+    <string name="rec_started">Kayıt başladı — İndirilenler\'de bulabilirsiniz</string>
+    <string name="rec_stopped">Kayıt İndirilenler\'e kaydedildi</string>
+    <string name="rec_running">Kaydediliyor</string>
+    <string name="rec_note">Not: bazı abonelikler tek bağlantıya izin verir, kayıt sırasında yayın durabilir.</string>
+    <string name="rec_failed">Kayıt başlatılamadı</string>
+    <string name="pip">Resim içinde resim</string>
+    <string name="pip_auto">Otomatik resim içinde resim</string>
+    <string name="srv_warn">Hizmet bildirimi</string>
+    <string name="srv_down">Hizmet kesintisi</string>
+    <string name="srv_default">Hizmette geçici bir sorun var. Üzerinde çalışıyoruz.</string>
 </resources>

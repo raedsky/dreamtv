@@ -430,4 +430,19 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="remote_short">Móvil</string>
     <string name="remote_qr_label">Escanea para controlar desde el móvil</string>
     <string name="update_bad_file">El archivo descargado no es una actualización auténtica y se eliminó</string>
+    <string name="rec_start">Grabar</string>
+    <string name="rec_stop">Detener grabación</string>
+    <string name="rec_how_long">Duración de la grabación</string>
+    <string name="rec_until_stop">Hasta que la detenga</string>
+    <string name="rec_minutes">%1$d minutos</string>
+    <string name="rec_started">Grabación iniciada — está en Descargas</string>
+    <string name="rec_stopped">Grabación guardada en Descargas</string>
+    <string name="rec_running">Grabando</string>
+    <string name="rec_note">Nota: algunas suscripciones solo permiten una conexión, la reproducción puede detenerse al grabar.</string>
+    <string name="rec_failed">No se pudo iniciar la grabación</string>
+    <string name="pip">Imagen en imagen</string>
+    <string name="pip_auto">Imagen en imagen automática</string>
+    <string name="srv_warn">Aviso del servicio</string>
+    <string name="srv_down">Caída del servicio</string>
+    <string name="srv_default">Hay un problema temporal con el servicio. Estamos trabajando en ello.</string>
 </resources>

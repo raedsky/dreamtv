@@ -427,4 +427,19 @@
     <string name="remote_short">Telefoon</string>
     <string name="remote_qr_label">Scan om met je telefoon te bedienen</string>
     <string name="update_bad_file">Het gedownloade bestand is geen echte update en is verwijderd</string>
+    <string name="rec_start">Opnemen</string>
+    <string name="rec_stop">Opname stoppen</string>
+    <string name="rec_how_long">Opnameduur</string>
+    <string name="rec_until_stop">Tot ik stop</string>
+    <string name="rec_minutes">%1$d minuten</string>
+    <string name="rec_started">Opname gestart — staat in Downloads</string>
+    <string name="rec_stopped">Opname opgeslagen in Downloads</string>
+    <string name="rec_running">Bezig met opnemen</string>
+    <string name="rec_note">Let op: sommige abonnementen staan maar één verbinding toe, het afspelen kan stoppen tijdens opnemen.</string>
+    <string name="rec_failed">Opname kon niet starten</string>
+    <string name="pip">Beeld-in-beeld</string>
+    <string name="pip_auto">Automatisch beeld-in-beeld</string>
+    <string name="srv_warn">Servicemelding</string>
+    <string name="srv_down">Storing</string>
+    <string name="srv_default">Er is een tijdelijk probleem met de dienst. We werken eraan.</string>
 </resources>

@@ -427,4 +427,19 @@
     <string name="remote_short">Telefono</string>
     <string name="remote_qr_label">Scansiona per controllare dal telefono</string>
     <string name="update_bad_file">Il file scaricato non è un aggiornamento autentico ed è stato eliminato</string>
+    <string name="rec_start">Registra</string>
+    <string name="rec_stop">Interrompi registrazione</string>
+    <string name="rec_how_long">Durata registrazione</string>
+    <string name="rec_until_stop">Finché non la fermo</string>
+    <string name="rec_minutes">%1$d minuti</string>
+    <string name="rec_started">Registrazione avviata — la trovi in Download</string>
+    <string name="rec_stopped">Registrazione salvata in Download</string>
+    <string name="rec_running">Registrazione in corso</string>
+    <string name="rec_note">Nota: alcuni abbonamenti consentono una sola connessione, la riproduzione può fermarsi durante la registrazione.</string>
+    <string name="rec_failed">Impossibile avviare la registrazione</string>
+    <string name="pip">Picture-in-picture</string>
+    <string name="pip_auto">Picture-in-picture automatico</string>
+    <string name="srv_warn">Avviso del servizio</string>
+    <string name="srv_down">Interruzione del servizio</string>
+    <string name="srv_default">C\'è un problema temporaneo con il servizio. Ci stiamo lavorando.</string>
 </resources>

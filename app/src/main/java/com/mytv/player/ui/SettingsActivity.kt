@@ -116,6 +116,10 @@ class SettingsActivity : BaseActivity() {
                     }.show()
             },
             Option(R.drawable.ic_hd, getString(R.string.netmode_title), { com.mytv.player.data.NetMode.label(this) }) { com.mytv.player.data.NetMode.choose(this) { refresh() } },
+            Option(R.drawable.ic_play_circle, getString(R.string.pip_auto), { getString(if (p.pipAuto) R.string.on else R.string.off) }) {
+                p.pipAuto = !p.pipAuto
+                refresh()
+            },
             Option(R.drawable.ic_hd, getString(R.string.sd_only_title), { getString(if (p.sdOnly) R.string.on else R.string.off) }) {
                 p.sdOnly = !p.sdOnly
                 refresh()

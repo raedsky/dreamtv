@@ -427,4 +427,19 @@
     <string name="remote_short">Телефон</string>
     <string name="remote_qr_label">Сканируйте для управления с телефона</string>
     <string name="update_bad_file">Загруженный файл не является подлинным обновлением и был удалён</string>
+    <string name="rec_start">Запись</string>
+    <string name="rec_stop">Остановить запись</string>
+    <string name="rec_how_long">Длительность записи</string>
+    <string name="rec_until_stop">Пока не остановлю</string>
+    <string name="rec_minutes">%1$d мин</string>
+    <string name="rec_started">Запись началась — она в Загрузках</string>
+    <string name="rec_stopped">Запись сохранена в Загрузках</string>
+    <string name="rec_running">Идёт запись</string>
+    <string name="rec_note">Примечание: некоторые подписки допускают одно подключение, во время записи воспроизведение может остановиться.</string>
+    <string name="rec_failed">Не удалось начать запись</string>
+    <string name="pip">Картинка в картинке</string>
+    <string name="pip_auto">Автоматическая картинка в картинке</string>
+    <string name="srv_warn">Уведомление сервиса</string>
+    <string name="srv_down">Сбой сервиса</string>
+    <string name="srv_default">В работе сервиса временная проблема. Мы её устраняем.</string>
 </resources>

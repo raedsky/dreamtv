@@ -433,4 +433,19 @@
     <string name="remote_short">الجوال</string>
     <string name="remote_qr_label">امسح للتحكم من الجوال</string>
     <string name="update_bad_file">الملف المحمّل ليس تحديثاً أصلياً وتم حذفه</string>
+    <string name="rec_start">تسجيل</string>
+    <string name="rec_stop">إيقاف التسجيل</string>
+    <string name="rec_how_long">مدة التسجيل</string>
+    <string name="rec_until_stop">لين أوقفه</string>
+    <string name="rec_minutes">%1$d دقيقة</string>
+    <string name="rec_started">بدأ التسجيل — تلقاه في التنزيلات</string>
+    <string name="rec_stopped">تم حفظ التسجيل في التنزيلات</string>
+    <string name="rec_running">جاري التسجيل</string>
+    <string name="rec_note">ملاحظة: بعض الاشتراكات تسمح باتصال واحد بس، فممكن يوقف البث أثناء التسجيل.</string>
+    <string name="rec_failed">ما قدرت أبدأ التسجيل</string>
+    <string name="pip">صورة داخل صورة</string>
+    <string name="pip_auto">صورة داخل صورة تلقائياً</string>
+    <string name="srv_warn">تنبيه من الخدمة</string>
+    <string name="srv_down">عطل في الخدمة</string>
+    <string name="srv_default">فيه مشكلة مؤقتة في الخدمة ونشتغل على حلها.</string>
 </resources>

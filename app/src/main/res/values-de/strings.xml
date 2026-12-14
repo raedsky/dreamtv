@@ -427,4 +427,19 @@
     <string name="remote_short">Handy</string>
     <string name="remote_qr_label">Scannen zur Steuerung per Handy</string>
     <string name="update_bad_file">Die heruntergeladene Datei ist kein echtes Update und wurde gelöscht</string>
+    <string name="rec_start">Aufnehmen</string>
+    <string name="rec_stop">Aufnahme stoppen</string>
+    <string name="rec_how_long">Aufnahmedauer</string>
+    <string name="rec_until_stop">Bis ich sie stoppe</string>
+    <string name="rec_minutes">%1$d Minuten</string>
+    <string name="rec_started">Aufnahme gestartet — unter Downloads</string>
+    <string name="rec_stopped">Aufnahme in Downloads gespeichert</string>
+    <string name="rec_running">Aufnahme läuft</string>
+    <string name="rec_note">Hinweis: Manche Abos erlauben nur eine Verbindung, die Wiedergabe kann während der Aufnahme stoppen.</string>
+    <string name="rec_failed">Aufnahme konnte nicht starten</string>
+    <string name="pip">Bild-im-Bild</string>
+    <string name="pip_auto">Automatisches Bild-im-Bild</string>
+    <string name="srv_warn">Dienstmeldung</string>
+    <string name="srv_down">Dienststörung</string>
+    <string name="srv_default">Es gibt ein vorübergehendes Problem mit dem Dienst. Wir arbeiten daran.</string>
 </resources>

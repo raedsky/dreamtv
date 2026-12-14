@@ -21,6 +21,8 @@ data class PanelPlaylist(
 )
 data class PanelMove(val from: String?, val to: String?)
 data class PanelMessage(val id: Long, val title: String?, val body: String?)
+/** حالة السيرفر من اللوحة: s = ok / warn / down، m = الرسالة، at = وقت آخر تحديث */
+data class PanelSrv(val s: String?, val m: String?, val at: Long? = null)
 data class PanelState(
     val device: PanelDevice?,
     val dns: List<PanelDns>?,
@@ -35,7 +37,9 @@ data class PanelState(
     /** نسخة التجربة: الزبون يكتب الهوست بنفسه */
     @com.google.gson.annotations.SerializedName("free_host") val freeHost: Boolean? = null,
     /** الموزع غيّر هوسته: القديم ⇒ الجديد */
-    @com.google.gson.annotations.SerializedName("dns_moved") val dnsMoved: List<PanelMove>? = null
+    @com.google.gson.annotations.SerializedName("dns_moved") val dnsMoved: List<PanelMove>? = null,
+    /** حالة السيرفر (عطل عام / صيانة) */
+    val srv: PanelSrv? = null
 )
 
 /** قناة محمية من صفحة «قنوات DRM» في اللوحة */

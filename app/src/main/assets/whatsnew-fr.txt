@@ -1,2 +1,3 @@
-• Phone remote now controls pop-up menus (like the player options menu)
-• Numbers are now always shown in Western digits
+• Record live channels (from the player menu) — find them in Downloads
+• Picture-in-picture: keep watching in a small window
+• Service notice when there is an outage or maintenance

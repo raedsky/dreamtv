@@ -430,4 +430,19 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="remote_short">Téléphone</string>
     <string name="remote_qr_label">Scannez pour contrôler depuis le téléphone</string>
     <string name="update_bad_file">Le fichier téléchargé n\'est pas une mise à jour authentique et a été supprimé</string>
+    <string name="rec_start">Enregistrer</string>
+    <string name="rec_stop">Arrêter l\'enregistrement</string>
+    <string name="rec_how_long">Durée d\'enregistrement</string>
+    <string name="rec_until_stop">Jusqu\'à ce que je l\'arrête</string>
+    <string name="rec_minutes">%1$d minutes</string>
+    <string name="rec_started">Enregistrement démarré — retrouvez-le dans Téléchargements</string>
+    <string name="rec_stopped">Enregistrement sauvegardé dans Téléchargements</string>
+    <string name="rec_running">Enregistrement en cours</string>
+    <string name="rec_note">Remarque : certains abonnements n\'autorisent qu\'une connexion, la lecture peut s\'arrêter pendant l\'enregistrement.</string>
+    <string name="rec_failed">Impossible de démarrer l\'enregistrement</string>
+    <string name="pip">Image dans l\'image</string>
+    <string name="pip_auto">Image dans l\'image automatique</string>
+    <string name="srv_warn">Avis de service</string>
+    <string name="srv_down">Panne du service</string>
+    <string name="srv_default">Un problème temporaire affecte le service. Nous y travaillons.</string>
 </resources>

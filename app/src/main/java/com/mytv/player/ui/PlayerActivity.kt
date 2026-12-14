@@ -246,6 +246,8 @@ class PlayerActivity : BaseActivity() {
 
 
     companion object {
+        /** آخر مشغّل مفتوح (عشان نقفل القديم لو كان بنافذة صغيرة) */
+        private var last: java.lang.ref.WeakReference<PlayerActivity>? = null
         /** موقوف بطلب صاحب التطبيق: لا تبديل روابط احتياطية ولا تبديل جودة ولا إعادة إنشاء المشغّل تلقائياً */
         const val AUTO_SWITCH = false
         fun start(ctx: Context) = ctx.startActivity(Intent(ctx, PlayerActivity::class.java))
@@ -343,6 +345,9 @@ class PlayerActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // مشغّل قديم شغّال بنافذة صغيرة (PiP)؟ نقفله عشان ما يشتغل فيديوين مع بعض
+        last?.get()?.let { old -> if (old !== this && !old.isFinishing) runCatching { old.finish() } }
+        last = java.lang.ref.WeakReference(this)
         com.mytv.player.data.PLog.resetIfOlder(8_000)
         com.mytv.player.data.PLog.add("player screen opened")
         // الشاشة تبقى شغالة طول ما المشغّل مفتوح (ما يقفل الجوال/التابلت أثناء المشاهدة)
@@ -967,6 +972,13 @@ class PlayerActivity : BaseActivity() {
             if (PlayQueue.entries.size > 1) { labels += "▦  " + getString(R.string.multiview); actions += { openMultiView() } }
         }
         labels += "📺  " + getString(R.string.cast_title); actions += { castToTv() }
+        if (PlayQueue.live && com.mytv.player.data.Downloads.enabled) {
+            if (com.mytv.player.data.Downloads.isRecording(this)) {
+                labels += "⏹  " + getString(R.string.rec_stop)
+                actions += { com.mytv.player.data.Downloads.stopRecording(); Toast.makeText(this, R.string.rec_stopped, Toast.LENGTH_LONG).show() }
+            } else { labels += "⏺  " + getString(R.string.rec_start); actions += { startRecording(e) } }
+        }
+        if (pipSupported()) { labels += "🗗  " + getString(R.string.pip); actions += { enterPip() } }
         val pr = App.instance.prefs
         labels += "⏱  " + getString(R.string.controls_time) + ": " + getString(R.string.n_seconds, pr.controlsSec)
         actions += {
@@ -986,6 +998,50 @@ class PlayerActivity : BaseActivity() {
     }
 
     /** إرسال القناة/الفيلم الحالي لتطبيقنا على الشاشة (نفس الواي فاي) */
+    // ===================== التسجيل =====================
+    private fun startRecording(e: PlayQueue.Entry) {
+        val opts = intArrayOf(30, 60, 90, 120, 0)
+        val names = opts.map { if (it == 0) getString(R.string.rec_until_stop) else getString(R.string.rec_minutes, it) }.toTypedArray()
+        AlertDialog.Builder(this).setTitle(R.string.rec_how_long)
+            .setItems(names) { _, w ->
+                val ok = com.mytv.player.data.Downloads.record(this, e.title, playingUrl ?: e.url, e.icon, opts[w])
+                Toast.makeText(this, if (ok) R.string.rec_started else R.string.rec_failed, Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        Toast.makeText(this, R.string.rec_note, Toast.LENGTH_LONG).show()
+    }
+
+    // ===================== الصورة داخل الصورة =====================
+    private fun pipSupported() = android.os.Build.VERSION.SDK_INT >= 26 &&
+        packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
+    private fun enterPip() {
+        if (!pipSupported() || android.os.Build.VERSION.SDK_INT < 26) return
+        val vs = player?.videoSize
+        val ratio = if (vs != null && vs.width > 0 && vs.height > 0)
+            android.util.Rational(vs.width, vs.height).let { r ->
+                // أندرويد يرفض النسب المتطرفة
+                val f = r.toFloat(); if (f < 0.42f || f > 2.39f) android.util.Rational(16, 9) else r
+            } else android.util.Rational(16, 9)
+        runCatching {
+            enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().setAspectRatio(ratio).build())
+        }
+    }
+
+    /** طلع المستخدم من التطبيق (زر الرئيسية) والفيديو شغّال ⇒ يكمل بنافذة صغيرة */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (App.instance.prefs.pipAuto && player?.isPlaying == true) enterPip()
+    }
+
+    override fun onPictureInPictureModeChanged(inPip: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(inPip, newConfig)
+        if (!::playerView.isInitialized) return
+        if (inPip) { playerView.hideController(); playerView.useController = false; ticker.setSuppressed(true) }
+        else { playerView.useController = true; ticker.setSuppressed(controllerVisible) }
+    }
+
     private fun castToTv() {
         val p = player ?: return
         val pos = if (PlayQueue.live) 0L else p.currentPosition.coerceAtLeast(0)

@@ -10,6 +10,7 @@ import com.google.gson.reflect.TypeToken
 import com.mytv.player.App
 import java.io.File
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** تنزيل الأفلام والحلقات للمشاهدة بدون إنترنت (عبر DownloadManager في أندرويد) */
 object Downloads {
@@ -285,6 +286,7 @@ object Downloads {
     }
 
     fun remove(ctx: Context, item: Item) {
+        if (item.key == recKey) stopRecording()
         runCatching { dm(ctx).remove(item.dmId) }
         if (item.dmId == OWN || item.dmId == OWN_TREE) ownJobs.remove(item.file)?.cancel()
         if (item.dmId == OWN_TREE) runCatching { android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, Uri.parse(item.file)) }
@@ -292,6 +294,166 @@ object Downloads {
         runCatching { File(item.file + ".part").delete() }
         save(ctx, list(ctx).filter { it.key != item.key })
     }
+
+    // ===================== تسجيل البث المباشر =====================
+    /** التسجيل الشغّال الحين (مفتاحه في قائمة التنزيلات) */
+    @Volatile var recKey: String? = null
+        private set
+    @Volatile private var recCall: okhttp3.Call? = null
+    @Volatile private var recStop = false
+
+    fun isRecording(ctx: Context) = recKey?.let { k -> find(ctx, k)?.let { ownJobs[it.file]?.isActive == true } } == true
+
+    /**
+     * يسجّل القناة لملف .ts في مكان التنزيل المختار (الجهاز أو الفلاش).
+     * minutes = 0 ⇒ لين المستخدم يوقفه (بحد أقصى 6 ساعات).
+     */
+    fun record(ctx: Context, title: String, url: String, poster: String?, minutes: Int): Boolean {
+        if (isRecording(ctx)) return false
+        val app = ctx.applicationContext
+        val now = System.currentTimeMillis()
+        val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH.mm", java.util.Locale.US).format(java.util.Date(now))
+        val name = safeName("$title $stamp")
+        val key = "REC:$now"
+        val endAt = now + (if (minutes > 0) minutes else 360) * 60_000L
+        val vol = current(ctx)
+        val target: String
+        val kindId: Long
+        if (vol.tree != null) {
+            val doc = runCatching {
+                android.provider.DocumentsContract.createDocument(ctx.contentResolver, treeDoc(Uri.parse(vol.tree)), "video/mp2t", "$name.ts")
+            }.getOrNull() ?: return false
+            target = doc.toString(); kindId = OWN_TREE
+        } else {
+            target = File(dir(ctx), "rec_${now}.ts").absolutePath; kindId = OWN
+        }
+        val items = list(ctx)
+        items.add(0, Item(key, "⏺ $title  ($stamp)", poster, "rec", null, kindId, target))
+        save(ctx, items)
+        recKey = key; recStop = false
+        ownJobs[target] = ownScope.launch {
+            val out: java.io.OutputStream? = runCatching {
+                if (kindId == OWN_TREE) app.contentResolver.openOutputStream(Uri.parse(target), "wt")
+                else java.io.FileOutputStream(File("$target.part"))
+            }.getOrNull()
+            try {
+                if (out != null) out.use { o ->
+                    val prog = LongArray(2).also { it[1] = -1 }
+                    ownProg[target] = prog
+                    if (url.contains(".m3u8", true)) recHls(url, o, endAt, prog, target) else recRaw(url, o, endAt, prog, target)
+                }
+            } catch (_: Throwable) {
+            } finally {
+                recCall = null
+                if (kindId == OWN) File("$target.part").let { if (it.length() > 0) it.renameTo(File(target)) else it.delete() }
+                val all = list(app)
+                val i = all.indexOfFirst { it.key == key }
+                if (i >= 0) {
+                    val size = if (kindId == OWN) File(target).length() else docSize(app, target)
+                    if (size > 0) { all[i] = all[i].copy(done = true); save(app, all) }
+                    else { save(app, all.filter { it.key != key }); if (kindId == OWN_TREE) runCatching { android.provider.DocumentsContract.deleteDocument(app.contentResolver, Uri.parse(target)) } }
+                }
+                ownJobs.remove(target)
+                if (recKey == key) recKey = null
+            }
+        }
+        return true
+    }
+
+    /** يوقف التسجيل ويحفظ الملف */
+    fun stopRecording() {
+        recStop = true
+        runCatching { recCall?.cancel() }
+    }
+
+    private fun live(job: String, endAt: Long) = !recStop && System.currentTimeMillis() < endAt && ownJobs[job]?.isActive != false
+
+    /** بث مباشر عادي (.ts): نقرأ ونكتب، ونعيد الاتصال لو انقطع */
+    private fun recRaw(url: String, o: java.io.OutputStream, endAt: Long, prog: LongArray, job: String) {
+        var fails = 0
+        while (live(job, endAt) && fails < 8) {
+            try {
+                val call = App.http.newCall(okhttp3.Request.Builder().url(url).header("User-Agent", App.USER_AGENT).build())
+                recCall = call
+                call.execute().use { r ->
+                    if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
+                    val inp = r.body?.byteStream() ?: throw java.io.IOException("empty")
+                    val buf = ByteArray(128 * 1024)
+                    while (live(job, endAt)) {
+                        val n = inp.read(buf); if (n < 0) break
+                        o.write(buf, 0, n); prog[0] += n.toLong(); fails = 0
+                    }
+                }
+            } catch (_: Throwable) { if (recStop) return; fails++ }
+            if (live(job, endAt)) Thread.sleep(1500)
+        }
+    }
+
+    private fun get(url: String): String? = runCatching {
+        val call = App.http.newCall(okhttp3.Request.Builder().url(url).header("User-Agent", App.USER_AGENT).build())
+        recCall = call
+        call.execute().use { if (it.isSuccessful) it.body?.string() else null }
+    }.getOrNull()
+
+    private fun abs(base: String, ref: String): String =
+        base.toHttpUrlOrNull()?.resolve(ref.trim())?.toString() ?: ref.trim()
+
+    /** بث مقطّع (m3u8): نتابع القائمة وننزّل كل مقطع جديد ونلصقه بالملف */
+    private fun recHls(url0: String, o: java.io.OutputStream, endAt: Long, prog: LongArray, job: String) {
+        var url = url0
+        var text = get(url) ?: return
+        if (text.contains("#EXT-X-STREAM-INF")) {
+            // نختار أعلى جودة
+            val lines = text.lines()
+            var best: String? = null; var bw = -1L
+            for (i in lines.indices) {
+                val l = lines[i]
+                if (!l.startsWith("#EXT-X-STREAM-INF")) continue
+                val b = Regex("BANDWIDTH=(\\d+)").find(l)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                val next = lines.drop(i + 1).firstOrNull { it.isNotBlank() && !it.startsWith("#") } ?: continue
+                if (b > bw) { bw = b; best = next }
+            }
+            url = abs(url, best ?: return)
+            text = get(url) ?: return
+        }
+        if (Regex("#EXT-X-KEY:.*METHOD=(AES|SAMPLE)").containsMatchIn(text)) return   // مشفّر: ما نقدر نسجله
+        val seen = LinkedHashSet<String>()
+        var mapDone = false
+        var fails = 0
+        while (live(job, endAt) && fails < 10) {
+            val lines = text.lines()
+            if (!mapDone) Regex("#EXT-X-MAP:.*URI=\"([^\"]+)\"").find(text)?.groupValues?.get(1)?.let { m ->
+                if (fetchTo(abs(url, m), o, prog)) mapDone = true
+            }
+            var got = false
+            for (l in lines) {
+                if (!live(job, endAt)) break
+                if (l.isBlank() || l.startsWith("#")) continue
+                val seg = abs(url, l)
+                if (!seen.add(seg)) continue
+                if (seen.size > 600) seen.remove(seen.first())
+                if (fetchTo(seg, o, prog)) got = true
+            }
+            if (text.contains("#EXT-X-ENDLIST")) break
+            fails = if (got) 0 else fails + 1
+            val td = Regex("#EXT-X-TARGETDURATION:(\\d+)").find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 4L
+            if (live(job, endAt)) Thread.sleep((td * 500).coerceIn(1000, 6000))
+            text = get(url) ?: run { fails++; text }
+        }
+    }
+
+    private fun fetchTo(u: String, o: java.io.OutputStream, prog: LongArray): Boolean = runCatching {
+        val call = App.http.newCall(okhttp3.Request.Builder().url(u).header("User-Agent", App.USER_AGENT).build())
+        recCall = call
+        call.execute().use { r ->
+            if (!r.isSuccessful) return@runCatching false
+            r.body?.byteStream()?.use { inp ->
+                val buf = ByteArray(128 * 1024)
+                while (true) { val n = inp.read(buf); if (n < 0) break; o.write(buf, 0, n); prog[0] += n.toLong() }
+            }
+            true
+        }
+    }.getOrDefault(false)
 
     fun formatSize(b: Long): String = when {
         b >= 1L shl 30 -> String.format(java.util.Locale.US, "%.1f GB", b / (1L shl 30).toDouble())

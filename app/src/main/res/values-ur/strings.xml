@@ -427,4 +427,19 @@
     <string name="remote_short">فون</string>
     <string name="remote_qr_label">فون سے کنٹرول کے لیے اسکین کریں</string>
     <string name="update_bad_file">ڈاؤن لوڈ کی گئی فائل اصل اپ ڈیٹ نہیں ہے اور حذف کر دی گئی</string>
+    <string name="rec_start">ریکارڈ</string>
+    <string name="rec_stop">ریکارڈنگ روکیں</string>
+    <string name="rec_how_long">ریکارڈنگ کا دورانیہ</string>
+    <string name="rec_until_stop">جب تک میں نہ روکوں</string>
+    <string name="rec_minutes">%1$d منٹ</string>
+    <string name="rec_started">ریکارڈنگ شروع — ڈاؤن لوڈز میں دیکھیں</string>
+    <string name="rec_stopped">ریکارڈنگ ڈاؤن لوڈز میں محفوظ ہو گئی</string>
+    <string name="rec_running">ریکارڈنگ جاری</string>
+    <string name="rec_note">نوٹ: کچھ سبسکرپشنز صرف ایک کنکشن کی اجازت دیتی ہیں، ریکارڈنگ کے دوران چلنا رک سکتا ہے۔</string>
+    <string name="rec_failed">ریکارڈنگ شروع نہیں ہو سکی</string>
+    <string name="pip">تصویر میں تصویر</string>
+    <string name="pip_auto">خودکار تصویر میں تصویر</string>
+    <string name="srv_warn">سروس اطلاع</string>
+    <string name="srv_down">سروس میں خرابی</string>
+    <string name="srv_default">سروس میں عارضی مسئلہ ہے۔ ہم اس پر کام کر رہے ہیں۔</string>
 </resources>
