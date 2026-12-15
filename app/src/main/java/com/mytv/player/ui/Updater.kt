@@ -153,23 +153,37 @@ object Updater {
      * لو أحد غيّر الملف في الطريق أو الرابط يودّي لتطبيق ثاني ⇒ نرفض ونحذفه.
      */
     private fun verify(ctx: Context, file: File) {
+        // 1) لازم يكون ملف APK فعلاً (مو صفحة خطأ من السيرفر)
+        val head = runCatching { file.inputStream().use { i -> ByteArray(2).also { i.read(it) } } }.getOrNull()
+        if (head == null || head[0] != 'P'.code.toByte() || head[1] != 'K'.code.toByte()) {
+            file.delete(); error(ctx.getString(R.string.update_bad_file) + " (download)")
+        }
         val pm = ctx.packageManager
         @Suppress("DEPRECATION")
         val flags = if (Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
                     else android.content.pm.PackageManager.GET_SIGNATURES
-        val info = pm.getPackageArchiveInfo(file.absolutePath, flags)
-        if (info == null) { file.delete(); error(ctx.getString(R.string.update_bad_file)) }
-        if (info.packageName != ctx.packageName) { file.delete(); error(ctx.getString(R.string.update_bad_file)) }
+        // بعض الأجهزة ما تقدر تقرأ معلومات الملف: نترك الحكم لأندرويد (يرفض أي توقيع مختلف لنفس التطبيق)
+        val info = runCatching { pm.getPackageArchiveInfo(file.absolutePath, flags) }.getOrNull()
+        if (info == null) { com.mytv.player.data.PLog.add("update: archive info null"); return }
+        // 2) نفس التطبيق (وإلا ينزل كتطبيق ثاني جنبه)
+        if (info.packageName != ctx.packageName) {
+            com.mytv.player.data.PLog.add("update: pkg ${info.packageName} != ${ctx.packageName}")
+            file.delete(); error(ctx.getString(R.string.update_bad_file) + " (" + info.packageName + ")")
+        }
+        // 3) نفس مفتاح التوقيع (لو الجهاز يرجّع التوقيع)
         @Suppress("DEPRECATION")
         val sigs = runCatching {
             if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.let { si ->
                 if (si.hasMultipleSigners()) si.apkContentsSigners else si.signingCertificateHistory
             } else info.signatures
-        }.getOrNull().orEmpty()
+        }.getOrNull().orEmpty().filterNotNull()
         val mine = com.mytv.player.data.Integrity.sigs(ctx)
-        if (sigs.isEmpty() || mine.isEmpty()) return   // أجهزة قديمة ما ترجع التوقيع: أندرويد نفسه يرفض توقيع مختلف
+        if (sigs.isEmpty() || mine.isEmpty()) return
         val theirs = sigs.map { s -> java.security.MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) } }
-        if (theirs.none { it in mine }) { file.delete(); error(ctx.getString(R.string.update_bad_file)) }
+        if (theirs.none { it in mine }) {
+            com.mytv.player.data.PLog.add("update: signature mismatch")
+            file.delete(); error(ctx.getString(R.string.update_bad_file) + " (sig)")
+        }
     }
 
     private fun install(act: Activity, file: File) {
