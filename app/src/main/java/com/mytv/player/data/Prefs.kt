@@ -109,6 +109,14 @@ class Prefs(context: Context) {
         set(v) { sp.edit().putString("panel_cache", v).apply() }
 
     /** آخر إشعار فوري من اللوحة */
+    /** آخر «تحديث من اللوحة» نفّذناه (وقت الطلب) */
+    var seenUpdPush: Long
+        get() = sp.getLong("seen_upd_push", 0L)
+        set(v) { sp.edit().putLong("seen_upd_push", v).apply() }
+    /** وصل طلب تحديث والتطبيق بالخلفية: ننفّذه أول ما تنفتح شاشة */
+    var pendingUpdPush: Boolean
+        get() = sp.getBoolean("pending_upd_push", false)
+        set(v) { sp.edit().putBoolean("pending_upd_push", v).apply() }
     var seenPushId: Long
         get() = sp.getLong("seen_push", 0L)
         set(v) { sp.edit().putLong("seen_push", v).apply() }

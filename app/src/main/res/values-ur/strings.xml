@@ -442,4 +442,5 @@
     <string name="srv_warn">سروس اطلاع</string>
     <string name="srv_down">سروس میں خرابی</string>
     <string name="srv_default">سروس میں عارضی مسئلہ ہے۔ ہم اس پر کام کر رہے ہیں۔</string>
+    <string name="update_pushed">آپ کے فراہم کنندہ کی درخواست پر ایپ اپ ڈیٹ ہو رہی ہے…</string>
 </resources>

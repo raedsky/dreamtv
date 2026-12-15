@@ -442,4 +442,5 @@
     <string name="srv_warn">Dienstmeldung</string>
     <string name="srv_down">Dienststörung</string>
     <string name="srv_default">Es gibt ein vorübergehendes Problem mit dem Dienst. Wir arbeiten daran.</string>
+    <string name="update_pushed">Die App wird auf Wunsch Ihres Anbieters aktualisiert…</string>
 </resources>

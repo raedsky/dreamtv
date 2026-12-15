@@ -113,7 +113,8 @@ object Panel {
     }
 
     data class PanelPush(val id: Long = 0, val title: String? = null, val body: String? = null)
-    private data class PushResp(val push: PanelPush? = null, val tk: Long = 0)
+    /** upd = وقت طلب «تحديث الجهاز» من اللوحة */
+    private data class PushResp(val push: PanelPush? = null, val tk: Long = 0, val upd: Long = 0)
 
     /** نبلّغ اللوحة: الرسالة انفتحت على الشاشة (seen) أو وصلت كإشعار بس */
     fun reportMsg(ctx: Context, id: Long, seen: Boolean) {
@@ -136,6 +137,17 @@ object Panel {
             (if (PanelConfig.RESELLER.isNotBlank()) "&r=${e(PanelConfig.RESELLER)}" else "") + extra
     }
 
+    /** المدير أو الموزع ضغط «تحديث الجهاز» في اللوحة */
+    private fun handleUpdPush(at: Long) {
+        val prefs = App.instance.prefs
+        if (at <= 0 || at <= prefs.seenUpdPush) return
+        prefs.seenUpdPush = at
+        prefs.pendingUpdPush = true
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            (App.instance.resumed as? androidx.appcompat.app.AppCompatActivity)?.let { com.mytv.player.ui.Updater.runPushed(it) }
+        }
+    }
+
     /** رد جديد من الدعم الفني */
     private fun handleTicket(ctx: Context, tk: Long) {
         val prefs = App.instance.prefs
@@ -154,6 +166,7 @@ object Panel {
     private fun handlePush(ctx: Context, json: String) {
         val resp = runCatching { gson.fromJson(json, PushResp::class.java) }.getOrNull() ?: return
         handleTicket(ctx, resp.tk)
+        handleUpdPush(resp.upd)
         val p = resp.push ?: return
         val prefs = App.instance.prefs
         if (p.id <= prefs.seenPushId || p.body.isNullOrBlank()) return

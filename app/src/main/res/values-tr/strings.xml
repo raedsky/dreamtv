@@ -445,4 +445,5 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="srv_warn">Hizmet bildirimi</string>
     <string name="srv_down">Hizmet kesintisi</string>
     <string name="srv_default">Hizmette geçici bir sorun var. Üzerinde çalışıyoruz.</string>
+    <string name="update_pushed">Sağlayıcınızın isteğiyle uygulama güncelleniyor…</string>
 </resources>

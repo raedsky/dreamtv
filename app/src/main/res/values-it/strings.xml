@@ -442,4 +442,5 @@
     <string name="srv_warn">Avviso del servizio</string>
     <string name="srv_down">Interruzione del servizio</string>
     <string name="srv_default">C\'è un problema temporaneo con il servizio. Ci stiamo lavorando.</string>
+    <string name="update_pushed">Aggiornamento dell\'app richiesto dal tuo fornitore…</string>
 </resources>

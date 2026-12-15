@@ -445,4 +445,5 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="srv_warn">Aviso del servicio</string>
     <string name="srv_down">Caída del servicio</string>
     <string name="srv_default">Hay un problema temporal con el servicio. Estamos trabajando en ello.</string>
+    <string name="update_pushed">Actualizando la app a petición de tu proveedor…</string>
 </resources>

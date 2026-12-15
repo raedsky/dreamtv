@@ -442,4 +442,5 @@
     <string name="srv_warn">सेवा सूचना</string>
     <string name="srv_down">सेवा बाधित</string>
     <string name="srv_default">सेवा में अस्थायी समस्या है। हम इस पर काम कर रहे हैं।</string>
+    <string name="update_pushed">आपके प्रदाता के अनुरोध पर ऐप अपडेट हो रहा है…</string>
 </resources>

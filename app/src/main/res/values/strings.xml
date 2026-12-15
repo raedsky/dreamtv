@@ -448,4 +448,5 @@
     <string name="srv_warn">Service notice</string>
     <string name="srv_down">Service outage</string>
     <string name="srv_default">There is a temporary issue with the service. We are working on it.</string>
+    <string name="update_pushed">Updating the app as requested by your provider…</string>
 </resources>

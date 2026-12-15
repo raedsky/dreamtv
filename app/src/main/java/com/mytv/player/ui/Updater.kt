@@ -18,7 +18,9 @@ import com.mytv.player.PanelConfig
 import com.mytv.player.R
 import com.mytv.player.data.Panel
 import com.mytv.player.data.PanelUpdate
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.File
@@ -219,6 +221,29 @@ object Updater {
             .setMessage(notes)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+    }
+
+    @Volatile private var pushRunning = false
+
+    /** تحديث مطلوب من اللوحة: نجيب آخر نسخة ونبدأ التحميل والتثبيت مباشرة (التثبيت يحتاج ضغطة «تثبيت» من المستخدم) */
+    fun runPushed(act: androidx.appcompat.app.AppCompatActivity) {
+        val prefs = App.instance.prefs
+        if (!prefs.pendingUpdPush || pushRunning || act.isFinishing || act is PlayerActivity) return
+        pushRunning = true
+        prefs.pendingUpdPush = false
+        act.lifecycleScope.launch {
+            try {
+                val u = latest(act, refresh = true)
+                if (act.isFinishing) return@launch
+                if (u == null || u.code <= currentCode(act)) {
+                    Toast.makeText(act, act.getString(R.string.update_latest, currentName(act)), Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(act, R.string.update_pushed, Toast.LENGTH_LONG).show()
+                    downloadAndInstall(act, u)
+                }
+            } catch (_: Throwable) {
+            } finally { pushRunning = false }
+        }
     }
 
     fun offer(act: Activity, u: PanelUpdate) {

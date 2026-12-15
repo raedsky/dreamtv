@@ -127,6 +127,8 @@ open class BaseActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // تحديث طلبته اللوحة والتطبيق كان بالخلفية
+        if (com.mytv.player.App.instance.prefs.pendingUpdPush) Updater.runPushed(this)
         voiceOpen = false
         applyImmersive()
     }
