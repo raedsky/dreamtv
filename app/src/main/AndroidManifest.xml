@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- تنبيه المباراة يطلع فوق الشاشة حتى لو التطبيق مقفل -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <!-- يسمح بالتثبيت على الشاشات والبوكسات التي ليس فيها لمس -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -88,6 +90,15 @@
         <activity android:name=".ui.GuideActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.MultiViewActivity" android:screenOrientation="sensorLandscape" />
         <activity android:name=".ui.SupportActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.ReminderActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=".reminder"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.MyTV.Reminder" />
         <receiver android:name=".ui.AlertReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

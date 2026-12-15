@@ -32,6 +32,26 @@ object DeviceMode {
         else -> 0
     }
 
+    /** إعدادات الشاشة حسب «نوع الجهاز» (أو null = تلقائي) — تُطبّق فوق إعدادات اللغة */
+    fun overrideConfig(base: Context): Configuration? {
+        val target = targetShortDp(get(base))
+        if (target == 0) return null
+        val dm = base.resources.displayMetrics
+        val shortPx = minOf(dm.widthPixels, dm.heightPixels)
+        val longPx = maxOf(dm.widthPixels, dm.heightPixels)
+        if (shortPx <= 0) return null
+        val dpi = (shortPx * 160 / target).coerceIn(80, 640)
+        val cfg = Configuration()   // نغيّر بس مقاسات الشاشة (اللغة تبقى زي ما هي)
+        cfg.densityDpi = dpi
+        val landscape = base.resources.configuration.orientation != Configuration.ORIENTATION_PORTRAIT
+        val shortDp = shortPx * 160 / dpi
+        val longDp = longPx * 160 / dpi
+        cfg.smallestScreenWidthDp = shortDp
+        cfg.screenWidthDp = if (landscape) longDp else shortDp
+        cfg.screenHeightDp = if (landscape) shortDp else longDp
+        return cfg
+    }
+
     fun wrap(base: Context): Context {
         val target = targetShortDp(get(base))
         if (target == 0) return base
@@ -55,7 +75,10 @@ object DeviceMode {
 /** كل شاشات التطبيق ترث منها حتى يطبَّق نوع الجهاز */
 open class BaseActivity : AppCompatActivity() {
     override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(DeviceMode.wrap(newBase))
+        // «نوع الجهاز» (تلفزيون/تابلت/جوال): كان يضيع لما التطبيق يطبّق اللغة (AppCompat يبني الإعدادات من جديد)
+        // ⇒ نطبّقه بعد اللغة كـ «تعديل إضافي» على الشاشة
+        super.attachBaseContext(newBase)
+        DeviceMode.overrideConfig(newBase)?.let { runCatching { applyOverrideConfiguration(it) } }
     }
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {

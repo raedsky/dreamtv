@@ -54,8 +54,15 @@ object Reminders {
     private fun schedule(ctx: Context, r: R) {
         val at = (r.start * 1000 - BEFORE_MS).coerceAtLeast(System.currentTimeMillis() + 5_000)
         val pi = pending(ctx, r.id, r)
-        if (Build.VERSION.SDK_INT >= 23) am(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-        else am(ctx).set(AlarmManager.RTC_WAKEUP, at, pi)
+        // منبّه دقيق (setAlarmClock): ما يتأخر حتى لو الجهاز نايم — المنبّه العادي كان يتأخر أو ما يطلع
+        val show = PendingIntent.getActivity(ctx, 0,
+            (ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: Intent()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0))
+        val ok = runCatching { am(ctx).setAlarmClock(AlarmManager.AlarmClockInfo(at, show), pi) }.isSuccess
+        if (!ok) {
+            if (Build.VERSION.SDK_INT >= 23) am(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+            else am(ctx).set(AlarmManager.RTC_WAKEUP, at, pi)
+        }
     }
 
     /** بعد إعادة تشغيل الجهاز: نعيد جدولة التذكيرات */

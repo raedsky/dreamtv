@@ -20,7 +20,14 @@ class AlertReceiver : BroadcastReceiver() {
         Reminders.remove(ctx, id)
         val open = Intent(ctx, SportsActivity::class.java).putExtra(SportsActivity.EXTRA_CHANNEL, r.channel)
         val body = r.title + if (r.channel.isNotBlank()) "\n📺 " + r.channel else ""
-        Notifier.show(ctx, ctx.getString(R.string.reminder_title), body, if (r.channel.isNotBlank()) open else null,
-            ctx.getString(R.string.watch_now))
+        val title = ctx.getString(R.string.reminder_title)
+        val front = com.mytv.player.App.instance.resumed
+        if (front != null && !front.isFinishing) {
+            // التطبيق مفتوح (حتى وقت المشاهدة): نافذة داخل التطبيق
+            Notifier.show(ctx, title, body, if (r.channel.isNotBlank()) open else null, ctx.getString(R.string.watch_now))
+        } else {
+            // التطبيق مقفل أو بالخلفية: تنبيه يطلع فوق الشاشة (التلفزيون ما يعرض الإشعارات العادية)
+            ReminderActivity.alert(ctx, title, body, r.channel)
+        }
     }
 }

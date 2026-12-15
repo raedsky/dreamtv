@@ -1,3 +1,5 @@
+• Match reminders now pop up on time, even when the app is closed
+• Fixed the device type option (TV / tablet / phone)
 • Your provider can now update the app remotely from the panel
 • Recording now works even with single-connection subscriptions
 • Series page on phones scrolls to show the cast
