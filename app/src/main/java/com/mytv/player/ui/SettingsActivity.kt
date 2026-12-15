@@ -312,7 +312,7 @@ class SettingsActivity : BaseActivity() {
                 // الأرقام تبقى إنجليزية بكل اللغات
                 val sysLang = androidx.core.os.ConfigurationCompat.getLocales(android.content.res.Resources.getSystem().configuration)[0] ?: java.util.Locale.getDefault()
                 val tag = if (code.isEmpty()) {
-                    if (sysLang.language in setOf("ar", "ur", "fa", "bn")) com.mytv.player.data.Digits.latn(sysLang).toLanguageTag() else ""
+                    if (com.mytv.player.data.Digits.resourcesSupport && sysLang.language in setOf("ar", "ur", "fa", "bn")) com.mytv.player.data.Digits.latn(sysLang).toLanguageTag() else ""
                 } else com.mytv.player.data.Digits.tag(code)
                 AppCompatDelegate.setApplicationLocales(
                     if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag))

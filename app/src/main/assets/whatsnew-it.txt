@@ -1,3 +1,1 @@
-• Record live channels (from the player menu) — find them in Downloads
-• Picture-in-picture: keep watching in a small window
-• Service notice when there is an outage or maintenance
+• Fix: switching the app language on some devices

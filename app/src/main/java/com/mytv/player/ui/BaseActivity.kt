@@ -64,6 +64,8 @@ open class BaseActivity : AppCompatActivity() {
         val appLoc = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0] ?: java.util.Locale.getDefault()
         java.util.Locale.setDefault(com.mytv.player.data.Digits.latn(appLoc))
         super.onCreate(savedInstanceState)
+        // بعد ما يتحمّل اختيار اللغة المحفوظ: يصلّح اللغة لو انحفظت بصيغة ما يفهمها الجهاز
+        runCatching { com.mytv.player.data.Digits.apply() }
     }
 
     /**
