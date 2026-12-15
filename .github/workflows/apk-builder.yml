@@ -69,9 +69,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD_ID: ${{ inputs.build_id }}
+          CONFIG_B64: ${{ inputs.config }}
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$APK" "app-build-$BUILD_ID.apk"
+          # اسم الملف = اسم التطبيق (حروف إنجليزية وأرقام بس)، مثل dreamtv.apk — وإلا app-build-N.apk
+          NAME=$(python3 -c "import os,json,base64,re;c=json.loads(base64.b64decode(os.environ.get('CONFIG_B64','')) or b'{}');n=re.sub(r'[^A-Za-z0-9._-]+','',str(c.get('app_name','')).replace(' ',''));print(n[:40])" 2>/dev/null || true)
+          [ -n "$NAME" ] || NAME="app-build-$BUILD_ID"
+          OUT="$NAME.apk"
+          cp "$APK" "$OUT"
           gh release delete "build-$BUILD_ID" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "build-$BUILD_ID" "app-build-$BUILD_ID.apk" \
+          gh release create "build-$BUILD_ID" "$OUT" \
             --title "Build $BUILD_ID" --notes "Built from the panel APK Builder" --latest=false
