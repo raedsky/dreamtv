@@ -232,9 +232,19 @@ object RemoteControl {
      * مفتوحة فوق الشاشة، الأزرار تروح لها هي — مو للشاشة اللي تحتها.
      */
     private fun targetRoot(a: Activity): android.view.View {
-        val roots = windowRoots().filter { it.isAttachedToWindow && it.isShown }
-        return roots.lastOrNull { it.hasWindowFocus() } ?: roots.lastOrNull { it.context.let { c ->
-            c === a || (c as? android.content.ContextWrapper)?.baseContext === a } } ?: a.window.decorView
+        val decor = a.window.decorView
+        // النوافذ التابعة لهذي الشاشة بس (الشاشة نفسها + قوائمها ونوافذها المنبثقة)، ونتجاهل التنبيهات العائمة
+        // بس النوافذ اللي تستقبل أزرار (الشاشة، القوائم، النوافذ المنبثقة) — مو التنبيهات العائمة أو الشرائط
+        val roots = windowRoots().filter { v ->
+            if (!v.isAttachedToWindow || !v.isShown) return@filter false
+            val lp = v.layoutParams as? android.view.WindowManager.LayoutParams ?: return@filter false
+            val focusable = lp.flags and android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0
+            val appWin = lp.type in 1..99 || lp.type in 1000..1999
+            focusable && appWin && (v === decor || (lp.token != null && (lp.token === (decor.layoutParams as? android.view.WindowManager.LayoutParams)?.token || lp.token === decor.windowToken)))
+        }
+        return roots.lastOrNull { it.hasWindowFocus() }
+            ?: roots.lastOrNull { it !== decor && (it.layoutParams as android.view.WindowManager.LayoutParams).type in 1..99 }
+            ?: decor
     }
 
     private fun press(a: Activity, code: Int) {

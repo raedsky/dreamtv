@@ -302,6 +302,35 @@ object Downloads {
     @Volatile private var recCall: okhttp3.Call? = null
     @Volatile private var recStop = false
 
+    // ----- التسجيل من نفس اتصال المشغّل -----
+    // أغلب الاشتراكات تسمح باتصال واحد: لو فتحنا اتصال ثاني للتسجيل السيرفر يرفضه.
+    // فوقت ما المشغّل شغّال على نفس القناة، ناخذ نسخة من البيانات اللي يحمّلها هو (بدون اتصال جديد).
+    // لو طلع المستخدم من القناة، التسجيل يكمل باتصاله الخاص.
+    /** رابط القناة اللي المشغّل الرئيسي يشغّلها الحين (يحدّثه المشغّل) */
+    @Volatile var playerUrl: String? = null
+    @Volatile private var recSrc: String? = null
+    @Volatile private var recOut: java.io.OutputStream? = null
+    @Volatile private var recProg: LongArray? = null
+    @Volatile private var tapOn = false
+    @Volatile private var lastTap = 0L
+    private val tapLock = Any()
+
+    /** المشغّل يسأل: أنسخ بيانات هذا الطلب للتسجيل؟ (المقاطع والبث، مو قوائم m3u8) */
+    fun tapWants(uri: android.net.Uri?): Boolean {
+        if (!tapOn || recOut == null || playerUrl == null || playerUrl != recSrc) return false
+        val p = uri?.path.orEmpty().lowercase()
+        return !(p.endsWith(".m3u8") || p.endsWith(".m3u") || p.endsWith(".key") || p.endsWith(".vtt") || p.endsWith(".srt"))
+    }
+
+    fun tapWrite(b: ByteArray, off: Int, n: Int) {
+        if (n <= 0) return
+        synchronized(tapLock) {
+            if (!tapOn) return
+            val o = recOut ?: return
+            try { o.write(b, off, n); recProg?.let { it[0] += n.toLong() }; lastTap = System.currentTimeMillis() } catch (_: Throwable) {}
+        }
+    }
+
     fun isRecording(ctx: Context) = recKey?.let { k -> find(ctx, k)?.let { ownJobs[it.file]?.isActive == true } } == true
 
     /**
@@ -340,10 +369,23 @@ object Downloads {
                 if (out != null) out.use { o ->
                     val prog = LongArray(2).also { it[1] = -1 }
                     ownProg[target] = prog
-                    if (url.contains(".m3u8", true)) recHls(url, o, endAt, prog, target) else recRaw(url, o, endAt, prog, target)
+                    recOut = o; recProg = prog; recSrc = url
+                    lastTap = System.currentTimeMillis()
+                    // المشغّل شغّال على نفس القناة؟ ننسخ من اتصاله
+                    tapOn = playerUrl == url
+                    while (tapOn && live(target, endAt)) {
+                        Thread.sleep(1000)
+                        // المشغّل طلع من القناة (أو وقف التحميل 12 ثانية) ⇒ نكمل باتصالنا
+                        if (playerUrl != url || System.currentTimeMillis() - lastTap > 12_000) synchronized(tapLock) { tapOn = false }
+                    }
+                    synchronized(tapLock) { tapOn = false }
+                    if (live(target, endAt)) {
+                        if (url.contains(".m3u8", true)) recHls(url, o, endAt, prog, target) else recRaw(url, o, endAt, prog, target)
+                    }
                 }
             } catch (_: Throwable) {
             } finally {
+                synchronized(tapLock) { tapOn = false; recOut = null; recProg = null; recSrc = null }
                 recCall = null
                 if (kindId == OWN) File("$target.part").let { if (it.length() > 0) it.renameTo(File(target)) else it.delete() }
                 val all = list(app)

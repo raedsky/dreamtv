@@ -206,10 +206,21 @@ class ItemAdapter(
         ThemeUi.apply(v)
         if (type != ContentType.LIVE) {
             // تكبير البوستر المحدد مثل IBO
+            // (باللمس في الجوال والتابلت ما نكبّر: كان البوستر يطلع فوق الإطار)
             v.setOnFocusChangeListener { view, has ->
-                val s = if (has) 1.07f else 1f
+                val s = if (has && !view.isInTouchMode) 1.07f else 1f
                 view.animate().scaleX(s).scaleY(s).setDuration(120).start()
-                view.translationZ = if (has) 8f else 0f
+                view.translationZ = if (has && !view.isInTouchMode) 8f else 0f
+            }
+            // طول البوستر يتناسب مع عرض الخانة (2:3) — يتناسق مع عرض أي شاشة: جوال، تابلت، تلفزيون
+            val rv = parent as? RecyclerView
+            val span = (rv?.layoutManager as? androidx.recyclerview.widget.GridLayoutManager)?.spanCount ?: 0
+            if (rv != null && rv.width > 0 && span > 0) {
+                val d = parent.resources.displayMetrics.density
+                val cellW = (rv.width - rv.paddingLeft - rv.paddingRight) / span - 22 * d
+                v.findViewById<View>(R.id.posterBox)?.let { box ->
+                    box.layoutParams = box.layoutParams.apply { height = (cellW * 1.45f).toInt().coerceIn((110 * d).toInt(), (330 * d).toInt()) }
+                }
             }
         }
         return VH(v)

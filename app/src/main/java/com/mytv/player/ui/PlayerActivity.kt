@@ -74,7 +74,10 @@ object Players {
             .setConnectTimeoutMs(15_000)
             .setReadTimeoutMs(12_000)
         // قنوات DRM: نضيف الـ Headers والـ User-Agent اللي حددتها اللوحة لنفس السيرفر
-        val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(DefaultDataSource.Factory(ctx, http)) { spec ->
+        // المشغّل الرئيسي: نمرّر البيانات للتسجيل لو فيه تسجيل شغّال على نفس القناة
+        val base: androidx.media3.datasource.DataSource.Factory =
+            if (multi) DefaultDataSource.Factory(ctx, http) else RecTapFactory(DefaultDataSource.Factory(ctx, http))
+        val dataSource = androidx.media3.datasource.ResolvingDataSource.Factory(base) { spec ->
             val h = com.mytv.player.data.Drm.headersForHost(spec.uri.host)
             if (h == null) spec else spec.withAdditionalHeaders(h)
         }
@@ -517,6 +520,7 @@ class PlayerActivity : BaseActivity() {
         if (::ticker.isInitialized) ticker.stop()
         saveProgress()
         if (::tvTitle.isInitialized) { tvTitle.removeCallbacks(saveTick); tvTitle.removeCallbacks(noFrameWatch) }
+        com.mytv.player.data.Downloads.playerUrl = null   // التسجيل (لو شغّال) يكمل باتصاله الخاص
         player?.release()
         player = null
     }
@@ -624,7 +628,7 @@ class PlayerActivity : BaseActivity() {
                 // بعد 3 محاولات فاشلة: نحوّل لرابط بديل لنفس القناة (إن وُجد)
                 if (AUTO_SWITCH && retries >= 3 && altIndex + 1 < altUrls.size) {
                     altIndex++
-                    playingUrl = altUrls[altIndex]
+                    playingUrl = altUrls[altIndex]; com.mytv.player.data.Downloads.playerUrl = playingUrl
                     retries = 0
                     tvTitle.text = getString(R.string.backup_link_used, altIndex + 1)
                     Toast.makeText(this, getString(R.string.backup_link_used, altIndex + 1), Toast.LENGTH_SHORT).show()
@@ -733,7 +737,7 @@ class PlayerActivity : BaseActivity() {
                             if (PlayQueue.current != e) return@launch
                             if (altIndex + 1 < altUrls.size) {
                                 altIndex++
-                                playingUrl = altUrls[altIndex]
+                                playingUrl = altUrls[altIndex]; com.mytv.player.data.Downloads.playerUrl = playingUrl
                                 retries = 0
                                 Toast.makeText(this@PlayerActivity, R.string.quality_unsupported_switch, Toast.LENGTH_LONG).show()
                                 p.setMediaItem(Players.mediaItem(playingUrl!!)); p.prepare(); p.playWhenReady = true
@@ -827,6 +831,7 @@ class PlayerActivity : BaseActivity() {
         com.mytv.player.data.PLog.add("play: ${e.title} · ${com.mytv.player.data.PLog.safeUrl(e.url)}")
         pendingSeek = -1
         playingUrl = e.url
+        com.mytv.player.data.Downloads.playerUrl = e.url
         altUrls = emptyList()
         altIndex = -1
         val same = reusedUrl != null && reusedUrl == e.url && p.playbackState != Player.STATE_IDLE
@@ -1106,4 +1111,30 @@ class PlayerActivity : BaseActivity() {
         if (dur > 0 && dur != androidx.media3.common.C.TIME_UNSET) t = t.coerceAtMost(dur - 1000)
         p.seekTo(t.coerceAtLeast(0))
     }
+}
+
+
+/** يمرّر نسخة من بيانات المشغّل للتسجيل (بدون اتصال ثاني بالسيرفر) */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+class RecTapFactory(private val up: androidx.media3.datasource.DataSource.Factory) : androidx.media3.datasource.DataSource.Factory {
+    override fun createDataSource(): androidx.media3.datasource.DataSource = RecTap(up.createDataSource())
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+class RecTap(private val up: androidx.media3.datasource.DataSource) : androidx.media3.datasource.DataSource {
+    private var tap = false
+    override fun addTransferListener(l: androidx.media3.datasource.TransferListener) = up.addTransferListener(l)
+    override fun open(spec: androidx.media3.datasource.DataSpec): Long {
+        val n = up.open(spec)
+        tap = com.mytv.player.data.Downloads.tapWants(up.uri ?: spec.uri)
+        return n
+    }
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        val n = up.read(buffer, offset, length)
+        if (tap && n > 0) com.mytv.player.data.Downloads.tapWrite(buffer, offset, n)
+        return n
+    }
+    override fun getUri(): android.net.Uri? = up.uri
+    override fun getResponseHeaders(): Map<String, List<String>> = up.responseHeaders
+    override fun close() { tap = false; up.close() }
 }

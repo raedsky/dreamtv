@@ -1,1 +1,4 @@
-• Fix: switching the app language on some devices
+• Recording now works even with single-connection subscriptions
+• Series page on phones scrolls to show the cast
+• Posters fit any screen width
+• Phone remote fixed on tablets
