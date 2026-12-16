@@ -446,4 +446,5 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="srv_down">Panne du service</string>
     <string name="srv_default">Un problème temporaire affecte le service. Nous y travaillons.</string>
     <string name="update_pushed">Mise à jour de l\'application demandée par votre fournisseur…</string>
+    <string name="open_link">Ouvrir</string>
 </resources>

@@ -443,4 +443,5 @@
     <string name="srv_down">Interruzione del servizio</string>
     <string name="srv_default">C\'è un problema temporaneo con il servizio. Ci stiamo lavorando.</string>
     <string name="update_pushed">Aggiornamento dell\'app richiesto dal tuo fornitore…</string>
+    <string name="open_link">Apri</string>
 </resources>

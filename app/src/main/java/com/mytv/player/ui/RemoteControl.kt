@@ -140,7 +140,7 @@ object RemoteControl {
             .setPositiveButton(android.R.string.ok, null).show()
     }
 
-    private fun qr(text: String, size: Int): Bitmap {
+    fun qr(text: String, size: Int): Bitmap {
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, mapOf(EncodeHintType.MARGIN to 1))
         val px = IntArray(size * size)
         for (y in 0 until size) for (x in 0 until size) px[y * size + x] = if (m[x, y]) Color.BLACK else Color.WHITE

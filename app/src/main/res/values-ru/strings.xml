@@ -443,4 +443,5 @@
     <string name="srv_down">Сбой сервиса</string>
     <string name="srv_default">В работе сервиса временная проблема. Мы её устраняем.</string>
     <string name="update_pushed">Обновление приложения по запросу вашего провайдера…</string>
+    <string name="open_link">Открыть</string>
 </resources>

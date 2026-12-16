@@ -443,4 +443,5 @@
     <string name="srv_down">Storing</string>
     <string name="srv_default">Er is een tijdelijk probleem met de dienst. We werken eraan.</string>
     <string name="update_pushed">De app wordt bijgewerkt op verzoek van je provider…</string>
+    <string name="open_link">Openen</string>
 </resources>

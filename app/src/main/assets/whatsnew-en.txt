@@ -1,3 +1,4 @@
+• Provider messages can now show a QR code (e.g. Telegram channel)
 • Fix: "not a genuine update" error on some devices
 • Match reminders now pop up on time, even when the app is closed
 • Fixed the device type option (TV / tablet / phone)

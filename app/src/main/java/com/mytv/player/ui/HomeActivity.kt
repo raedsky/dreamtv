@@ -274,11 +274,40 @@ class HomeActivity : BaseActivity() {
             st.message?.let { m ->
                 if (m.id > app.prefs.seenMessageId && !m.body.isNullOrBlank()) {
                     app.prefs.seenMessageId = m.id
-                    AlertDialog.Builder(this@HomeActivity)
+                    val b = AlertDialog.Builder(this@HomeActivity)
                         .setTitle(m.title?.takeIf { it.isNotBlank() } ?: getString(R.string.message))
-                        .setMessage(m.body)
                         .setPositiveButton(android.R.string.ok, null)
-                        .show()
+                    val link = m.qr?.trim().orEmpty()
+                    if (link.isNotEmpty()) {
+                        // رسالة فيها QR (مثل قناة التلغرام): النص + الكود يمسحه بجواله
+                        val d = resources.displayMetrics.density
+                        val pad = (20 * d).toInt()
+                        val box = android.widget.LinearLayout(this@HomeActivity).apply {
+                            orientation = android.widget.LinearLayout.VERTICAL
+                            gravity = android.view.Gravity.CENTER_HORIZONTAL
+                            setPadding(pad, pad / 2, pad, 0)
+                        }
+                        box.addView(android.widget.TextView(this@HomeActivity).apply {
+                            text = m.body; textSize = 16f; setLineSpacing(0f, 1.2f)
+                        })
+                        val px = (200 * d).toInt()
+                        val bmp = runCatching { RemoteControl.qr(link, px) }.getOrNull()
+                        if (bmp != null) box.addView(android.widget.ImageView(this@HomeActivity).apply {
+                            setImageBitmap(bmp)
+                            setBackgroundColor(android.graphics.Color.WHITE)
+                            val p = (8 * d).toInt(); setPadding(p, p, p, p)
+                        }, android.widget.LinearLayout.LayoutParams(px + (16 * d).toInt(), px + (16 * d).toInt()).apply { topMargin = (14 * d).toInt() })
+                        box.addView(android.widget.TextView(this@HomeActivity).apply {
+                            text = link.removePrefix("https://").removePrefix("http://"); textSize = 13f
+                            gravity = android.view.Gravity.CENTER; alpha = 0.8f
+                            setPadding(0, (6 * d).toInt(), 0, 0)
+                        })
+                        b.setView(box)
+                        if (link.startsWith("http")) b.setNeutralButton(R.string.open_link) { _, _ ->
+                            runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(link))) }
+                        }
+                    } else b.setMessage(m.body)
+                    b.show()
                     com.mytv.player.data.Panel.reportMsg(this@HomeActivity, m.id, seen = true)
                 }
             }

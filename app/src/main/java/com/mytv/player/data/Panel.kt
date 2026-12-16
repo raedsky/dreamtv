@@ -20,7 +20,8 @@ data class PanelPlaylist(
     val server: String?, val username: String?, val password: String?
 )
 data class PanelMove(val from: String?, val to: String?)
-data class PanelMessage(val id: Long, val title: String?, val body: String?)
+/** qr = رابط يطلع تحت الرسالة كـ QR (مثل قناة التلغرام) */
+data class PanelMessage(val id: Long, val title: String?, val body: String?, val qr: String? = null)
 /** حالة السيرفر من اللوحة: s = ok / warn / down، m = الرسالة، at = وقت آخر تحديث */
 data class PanelSrv(val s: String?, val m: String?, val at: Long? = null,
                     @com.google.gson.annotations.SerializedName("m_en") val mEn: String? = null) {
