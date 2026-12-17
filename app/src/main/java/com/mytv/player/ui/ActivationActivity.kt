@@ -50,7 +50,7 @@ class ActivationActivity : BaseActivity() {
     }
 
     private var payUrl: String? = null
-    private val autoCheck = object : Runnable {
+    private val autoCheck: Runnable = object : Runnable {
         override fun run() {
             if (isFinishing || payUrl == null) return
             lifecycleScope.launch {
