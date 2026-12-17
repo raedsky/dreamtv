@@ -444,4 +444,6 @@
     <string name="srv_default">সেবায় সাময়িক সমস্যা হচ্ছে। আমরা কাজ করছি।</string>
     <string name="update_pushed">আপনার প্রদানকারীর অনুরোধে অ্যাপ আপডেট হচ্ছে…</string>
     <string name="open_link">খুলুন</string>
+    <string name="more_episodes">আরও পর্ব</string>
+    <string name="all_episodes">সব পর্ব</string>
 </resources>

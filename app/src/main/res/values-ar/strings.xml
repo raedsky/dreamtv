@@ -450,4 +450,6 @@
     <string name="srv_default">فيه مشكلة مؤقتة في الخدمة ونشتغل على حلها.</string>
     <string name="update_pushed">جاري تحديث التطبيق بطلب من مزوّد الخدمة…</string>
     <string name="open_link">فتح الرابط</string>
+    <string name="more_episodes">المزيد من الحلقات</string>
+    <string name="all_episodes">كل الحلقات</string>
 </resources>

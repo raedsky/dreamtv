@@ -1,9 +1,3 @@
-• Provider messages can now show a QR code (e.g. Telegram channel)
-• Fix: "not a genuine update" error on some devices
-• Match reminders now pop up on time, even when the app is closed
-• Fixed the device type option (TV / tablet / phone)
-• Your provider can now update the app remotely from the panel
-• Recording now works even with single-connection subscriptions
-• Series page on phones scrolls to show the cast
-• Posters fit any screen width
-• Phone remote fixed on tablets
+• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
+• Down arrow opens "More episodes"
+• Recording badge with elapsed time

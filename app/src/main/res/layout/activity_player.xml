@@ -118,6 +118,59 @@
         android:textColor="@android:color/white" android:textSize="15sp" android:textStyle="bold"
         android:visibility="gone" />
 
+    <!-- علامة التسجيل: تظهر طول ما فيه تسجيل شغّال، مع المدة -->
+    <TextView
+        android:id="@+id/tvRec"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="76dp"
+        android:background="@drawable/bg_rec_badge"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="6dp" android:paddingBottom="6dp"
+        android:textColor="@android:color/white" android:textSize="16sp" android:textStyle="bold"
+        android:fontFamily="monospace"
+        android:visibility="gone" />
+
+    <!-- المسلسلات: سهم تحت يفتح شريط «المزيد من الحلقات» -->
+    <ImageButton
+        android:id="@+id/btnEpisodes"
+        android:layout_width="58dp" android:layout_height="58dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="70dp"
+        android:background="@drawable/bg_round_btn"
+        android:src="@drawable/ic_down" android:scaleType="centerInside" android:padding="12dp"
+        android:contentDescription="@string/more_episodes"
+        android:focusable="true" android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/episodeStrip"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_ep_strip"
+        android:orientation="vertical"
+        android:paddingTop="60dp" android:paddingBottom="18dp"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="28dp" android:paddingEnd="28dp" android:paddingBottom="10dp">
+            <TextView
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/more_episodes" android:textColor="@android:color/white"
+                android:textSize="19sp" android:textStyle="bold" />
+            <TextView
+                android:id="@+id/btnAllEpisodes"
+                android:layout_width="wrap_content" android:layout_height="44dp"
+                android:gravity="center" android:paddingStart="16dp" android:paddingEnd="16dp"
+                android:background="@drawable/bg_ep_card"
+                android:text="@string/all_episodes" android:textColor="@android:color/white"
+                android:textSize="16sp" android:focusable="true" android:clickable="true" />
+        </LinearLayout>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/episodeList"
+            android:layout_width="match_parent" android:layout_height="126dp"
+            android:paddingStart="22dp" android:paddingEnd="22dp" android:clipToPadding="false" />
+    </LinearLayout>
+
     <!-- قائمة القنوات الجانبية أثناء المشاهدة -->
     <LinearLayout
         android:id="@+id/channelPanel"

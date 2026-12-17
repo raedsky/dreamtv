@@ -447,4 +447,6 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="srv_default">Hizmette geçici bir sorun var. Üzerinde çalışıyoruz.</string>
     <string name="update_pushed">Sağlayıcınızın isteğiyle uygulama güncelleniyor…</string>
     <string name="open_link">Aç</string>
+    <string name="more_episodes">Diğer bölümler</string>
+    <string name="all_episodes">Tüm bölümler</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- بطاقة حلقة في شريط «المزيد من الحلقات» أثناء المشاهدة -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true"><shape><corners android:radius="8dp" /><solid android:color="#FF3A4A5C" /><stroke android:width="3dp" android:color="#FFB15CFF" /></shape></item>
+    <item android:state_selected="true"><shape><corners android:radius="8dp" /><solid android:color="#FF46586B" /><stroke android:width="2dp" android:color="#88B15CFF" /></shape></item>
+    <item><shape><corners android:radius="8dp" /><solid android:color="#FF46586B" /></shape></item>
+</selector>

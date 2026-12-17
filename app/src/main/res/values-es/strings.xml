@@ -447,4 +447,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="srv_default">Hay un problema temporal con el servicio. Estamos trabajando en ello.</string>
     <string name="update_pushed">Actualizando la app a petición de tu proveedor…</string>
     <string name="open_link">Abrir</string>
+    <string name="more_episodes">Más episodios</string>
+    <string name="all_episodes">Todos los episodios</string>
 </resources>

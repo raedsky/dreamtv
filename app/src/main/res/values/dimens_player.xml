@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أزرار التحكم في المشغّل أكبر وأوضح (تقديم / تشغيل / ترجيع) — تغطي قيم مكتبة Media3 -->
+<resources>
+    <dimen name="exo_icon_size">64dp</dimen>
+    <dimen name="exo_icon_horizontal_margin">36dp</dimen>
+    <dimen name="exo_large_icon_width">84dp</dimen>
+    <dimen name="exo_large_icon_height">84dp</dimen>
+</resources>

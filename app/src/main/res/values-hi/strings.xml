@@ -444,4 +444,6 @@
     <string name="srv_default">सेवा में अस्थायी समस्या है। हम इस पर काम कर रहे हैं।</string>
     <string name="update_pushed">आपके प्रदाता के अनुरोध पर ऐप अपडेट हो रहा है…</string>
     <string name="open_link">खोलें</string>
+    <string name="more_episodes">और एपिसोड</string>
+    <string name="all_episodes">सभी एपिसोड</string>
 </resources>

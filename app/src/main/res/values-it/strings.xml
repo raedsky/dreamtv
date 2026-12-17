@@ -444,4 +444,6 @@
     <string name="srv_default">C\'è un problema temporaneo con il servizio. Ci stiamo lavorando.</string>
     <string name="update_pushed">Aggiornamento dell\'app richiesto dal tuo fornitore…</string>
     <string name="open_link">Apri</string>
+    <string name="more_episodes">Altri episodi</string>
+    <string name="all_episodes">Tutti gli episodi</string>
 </resources>

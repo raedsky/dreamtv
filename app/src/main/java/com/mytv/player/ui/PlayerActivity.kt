@@ -141,6 +141,7 @@ object Players {
         val player = ExoPlayer.Builder(ctx, renderers)
             .setMediaSourceFactory(DefaultMediaSourceFactory(ctx).setDataSourceFactory(dataSource).setDrmSessionManagerProvider(drmProvider))
             .setLoadControl(loadControl)
+            .setSeekBackIncrementMs(10_000).setSeekForwardIncrementMs(10_000)   // ⟲10 و ⟳10
             .build()
         // الشاشة المتعددة: لا نغيّر معدل تحديث الشاشة (Google TV يبدّل التردد مع كل قناة ⇒ رمشة وتعليق)
         if (multi) player.videoChangeFrameRateStrategy = androidx.media3.common.C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF
@@ -282,6 +283,28 @@ class PlayerActivity : BaseActivity() {
     private lateinit var btnCast: View
     private lateinit var subs: Subtitles
     private lateinit var btnChannels: View
+    /** المسلسلات: سهم ⌄ + شريط «المزيد من الحلقات» */
+    private lateinit var btnEpisodes: View
+    /** علامة التسجيل ⏺ REC + المدة */
+    private lateinit var tvRec: TextView
+    private val recTick = object : Runnable {
+        override fun run() {
+            if (!::tvRec.isInitialized || isDestroyed) return
+            val key = com.mytv.player.data.Downloads.recKey
+            val on = key != null && com.mytv.player.data.Downloads.isRecording(this@PlayerActivity)
+            if (on) {
+                val start = key!!.removePrefix("REC:").toLongOrNull() ?: System.currentTimeMillis()
+                val sec = ((System.currentTimeMillis() - start) / 1000).coerceAtLeast(0)
+                val blink = sec % 2 == 0L
+                tvRec.text = (if (blink) "● " else "○ ") + "REC  " +
+                    String.format(java.util.Locale.US, "%02d:%02d:%02d", sec / 3600, (sec / 60) % 60, sec % 60)
+            }
+            tvRec.isVisible = on
+            tvRec.postDelayed(this, 1000)
+        }
+    }
+    private lateinit var episodeStrip: View
+    private lateinit var episodeList: androidx.recyclerview.widget.RecyclerView
     private lateinit var channels: ChannelPanel
     private lateinit var ticker: ScoreTicker
     /** الرابط الشغّال فعلياً (الأصلي أو احتياطي) + الروابط البديلة */
@@ -414,6 +437,9 @@ class PlayerActivity : BaseActivity() {
             if (controllerVisible) showHdr(flash = false) else if (hdrLabel != null) findViewById<View>(R.id.tvHdr)?.isVisible = false
             tvTime.removeCallbacks(timeTick)
             if (controllerVisible && !PlayQueue.live) timeTick.run() else tvTime.isVisible = false
+            // الريموت: التحديد يبدأ على زر التشغيل ⏯ عشان الأسهم تتنقل بين ⟲ ⏯ ⟳
+            if (controllerVisible && !PlayQueue.live && !hasTouch && !episodeStrip.isShown) playerView.post { if (currentFocus == null || currentFocus === playerView) focusPlayPause() }
+            if (!controllerVisible && ::episodeStrip.isInitialized && episodeStrip.isShown) episodeStrip.isVisible = false
             // مسلسل/فيلم: العنوان ورقم الحلقة يظهر مع لوحة المعلومات
             if (!PlayQueue.live) {
                 tvTitle.removeCallbacks(hideTitle)
@@ -424,7 +450,18 @@ class PlayerActivity : BaseActivity() {
         if (PlayQueue.live) {
             playerView.setShowFastForwardButton(false)
             playerView.setShowRewindButton(false)
+        } else {
+            // أفلام ومسلسلات: ⟲10  ⏯  ⟳10 في النص (بدون السابق/التالي) — الحلقات من السهم ⌄
+            playerView.setShowPreviousButton(false)
+            playerView.setShowNextButton(false)
         }
+        tvRec = findViewById(R.id.tvRec)
+        tvRec.post(recTick)
+        btnEpisodes = findViewById(R.id.btnEpisodes)
+        episodeStrip = findViewById(R.id.episodeStrip)
+        episodeList = findViewById(R.id.episodeList)
+        btnEpisodes.setOnClickListener { openEpisodes() }
+        findViewById<View>(R.id.btnAllEpisodes).setOnClickListener { closeEpisodes(); finish() }
         setOverlayVisible(false)
 
         // السحب لأعلى/لأسفل على الشاشة يغيّر القناة
@@ -807,6 +844,90 @@ class PlayerActivity : BaseActivity() {
         if (::btnMenu.isInitialized) btnMenu.isVisible = visible
         if (::btnCast.isInitialized) btnCast.isVisible = visible && hasTouch
         if (::btnChannels.isInitialized) btnChannels.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
+        if (::btnEpisodes.isInitialized) btnEpisodes.isVisible = visible && hasEpisodes() && !episodeStrip.isShown
+    }
+
+    // ---------------- المزيد من الحلقات ----------------
+
+    private fun hasEpisodes() = !PlayQueue.live && PlayQueue.entries.size > 1
+
+    /** أزرار التحكم اللي في النص (⟲ ⏯ ⟳) */
+    private fun centerButtons(): List<View> = listOfNotNull(
+        playerView.findViewById(androidx.media3.ui.R.id.exo_rew),
+        playerView.findViewById(androidx.media3.ui.R.id.exo_play_pause),
+        playerView.findViewById(androidx.media3.ui.R.id.exo_ffwd))
+
+    private fun focusPlayPause() {
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.let { if (it.isShown) it.requestFocus() }
+    }
+
+    private fun epLabel(e: PlayQueue.Entry, i: Int): String =
+        if (e.season != null && e.episode != null) "S${e.season}.E${e.episode}" else "E${i + 1}"
+
+    private fun openEpisodes() {
+        if (!hasEpisodes()) return
+        val list = PlayQueue.entries
+        val d = resources.displayMetrics.density
+        episodeList.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this, androidx.recyclerview.widget.RecyclerView.HORIZONTAL, false)
+        episodeList.adapter = object : androidx.recyclerview.widget.RecyclerView.Adapter<androidx.recyclerview.widget.RecyclerView.ViewHolder>() {
+            override fun getItemCount() = list.size
+            override fun onCreateViewHolder(parent: android.view.ViewGroup, type: Int): androidx.recyclerview.widget.RecyclerView.ViewHolder {
+                val card = android.widget.FrameLayout(parent.context).apply {
+                    layoutParams = android.view.ViewGroup.MarginLayoutParams((190 * d).toInt(), (114 * d).toInt()).apply {
+                        marginStart = (6 * d).toInt(); marginEnd = (6 * d).toInt()
+                    }
+                    setBackgroundResource(R.drawable.bg_ep_card)
+                    isFocusable = true; isClickable = true
+                    addView(android.widget.ImageView(parent.context).apply {
+                        tag = "img"; scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                        val m = (3 * d).toInt()
+                        layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1).apply { setMargins(m, m, m, m) }
+                    })
+                    addView(android.widget.ImageView(parent.context).apply {
+                        setImageResource(R.drawable.ic_play_circle); alpha = 0.9f
+                        layoutParams = android.widget.FrameLayout.LayoutParams((40 * d).toInt(), (40 * d).toInt(), android.view.Gravity.CENTER)
+                    })
+                    addView(TextView(parent.context).apply {
+                        tag = "lbl"; setTextColor(0xFFFF6B6B.toInt()); textSize = 15f; setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        setShadowLayer(4f, 0f, 1f, 0xCC000000.toInt())
+                        layoutParams = android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.BOTTOM or android.view.Gravity.START).apply {
+                            setMargins((10 * d).toInt(), 0, (10 * d).toInt(), (6 * d).toInt())
+                        }
+                    })
+                }
+                return object : androidx.recyclerview.widget.RecyclerView.ViewHolder(card) {}
+            }
+            override fun onBindViewHolder(h: androidx.recyclerview.widget.RecyclerView.ViewHolder, pos: Int) {
+                val e = list[pos]
+                val v = h.itemView as android.view.ViewGroup
+                (v.findViewWithTag<TextView>("lbl")).text = (if (pos == PlayQueue.index) "▶ " else "") + epLabel(e, pos)
+                v.isSelected = pos == PlayQueue.index
+                val img = v.findViewWithTag<android.widget.ImageView>("img")
+                val url = e.icon ?: e.series?.icon
+                Images.load(img, url)
+                v.setOnClickListener {
+                    closeEpisodes()
+                    if (pos != PlayQueue.index) { saveProgress(); PlayQueue.index = pos; playCurrent() }
+                }
+            }
+        }
+        episodeStrip.isVisible = true
+        btnEpisodes.isVisible = false
+        playerView.controllerShowTimeoutMs = 0          // ما يختفي وهو يختار حلقة
+        playerView.showController()
+        episodeList.scrollToPosition(PlayQueue.index)
+        episodeList.post {
+            (episodeList.findViewHolderForAdapterPosition(PlayQueue.index)?.itemView ?: episodeList.getChildAt(0))?.requestFocus()
+        }
+    }
+
+    private fun closeEpisodes() {
+        if (!::episodeStrip.isInitialized || !episodeStrip.isShown) return
+        episodeStrip.isVisible = false
+        playerView.controllerShowTimeoutMs = 5000
+        playerView.showController()
+        if (hasEpisodes()) btnEpisodes.isVisible = true
+        focusPlayPause()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
@@ -898,6 +1019,45 @@ class PlayerActivity : BaseActivity() {
             if (event.keyCode == KeyEvent.KEYCODE_CHANNEL_UP || event.keyCode == KeyEvent.KEYCODE_CHANNEL_DOWN) return true
             return super.dispatchKeyEvent(event)
         }
+        // شريط «المزيد من الحلقات» مفتوح: الأسهم بين الحلقات، والرجوع أو فوق يقفله
+        if (::episodeStrip.isInitialized && episodeStrip.isShown) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                if (event.action == KeyEvent.ACTION_UP) closeEpisodes()
+                return true
+            }
+            if (event.keyCode == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN) {
+                val f = currentFocus
+                if (f == null || episodeList.findContainingItemView(f) != null) { closeEpisodes(); return true }
+            }
+            return super.dispatchKeyEvent(event)
+        }
+        // أفلام ومسلسلات وشريط التحكم ظاهر: الأسهم تتنقل بين ⟲ ⏯ ⟳ (و ⌄ للحلقات)
+        if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && playerView.isControllerFullyVisible) {
+            val f = currentFocus
+            val center = centerButtons()
+            if (f != null && f in center) {
+                when (event.keyCode) {
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                        // نتنقل بين الثلاثة بالترتيب الظاهر على الشاشة
+                        val sorted = center.filter { it.isShown }.sortedBy { val l = IntArray(2); it.getLocationOnScreen(l); l[0] }
+                        val i = sorted.indexOf(f)
+                        val j = if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) i + 1 else i - 1
+                        sorted.getOrNull(j)?.requestFocus()
+                        playerView.showController()
+                        return true
+                    }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> if (hasEpisodes() && btnEpisodes.isShown) {
+                        btnEpisodes.requestFocus(); playerView.showController(); return true
+                    }
+                }
+            } else if (f === btnEpisodes) {
+                when (event.keyCode) {
+                    KeyEvent.KEYCODE_DPAD_DOWN -> { openEpisodes(); return true }
+                    KeyEvent.KEYCODE_DPAD_UP -> { focusPlayPause(); playerView.showController(); return true }
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> { playerView.showController(); return true }
+                }
+            }
+        }
         // المباشر: زر OK يفتح قائمة القنوات الجانبية
         if (PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible && PlayQueue.entries.size > 1 &&
             event.keyCode in intArrayOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)) {
@@ -928,7 +1088,8 @@ class PlayerActivity : BaseActivity() {
         // مسلسل/فيلم: التقديم والتأخير من الريموت دائماً (حتى لو شريط التحكم ظاهر)،
         // عشان بعض الشاشات تحرك التحديد بين الأزرار بدل ما تقدّم. ضغطة مطوّلة = أسرع.
         if (!PlayQueue.live && event.action == KeyEvent.ACTION_DOWN) {
-            val top = currentFocus?.let { f -> (::btnBack.isInitialized && f === btnBack) || (::btnSubs.isInitialized && f === btnSubs) || (::btnMenu.isInitialized && f === btnMenu) } == true
+            val top = currentFocus?.let { f -> (::btnBack.isInitialized && f === btnBack) || (::btnSubs.isInitialized && f === btnSubs) || (::btnMenu.isInitialized && f === btnMenu) ||
+                (playerView.isControllerFullyVisible && (f in centerButtons() || f === btnEpisodes)) } == true
             val step = when {
                 event.repeatCount >= 15 -> 60_000L
                 event.repeatCount >= 5 -> 30_000L
