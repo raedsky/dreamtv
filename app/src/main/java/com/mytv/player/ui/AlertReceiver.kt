@@ -11,7 +11,16 @@ class AlertReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             Reminders.rescheduleAll(ctx)
+            com.mytv.player.data.RecSchedule.rescheduleAll(ctx)
             BgJob.schedule(ctx)
+            return
+        }
+        // تسجيل مجدول من دليل البرامج: وقته جا ⇒ نبدأ التسجيل
+        if (intent.getStringExtra("kind") == "rec") {
+            val id = intent.getStringExtra("id") ?: return
+            val j = com.mytv.player.data.RecSchedule.get(id) ?: return
+            com.mytv.player.data.RecSchedule.remove(ctx, id)
+            if (j.end * 1000 > System.currentTimeMillis()) com.mytv.player.data.RecSchedule.startNow(ctx, j)
             return
         }
         if (intent.getStringExtra("kind") != "reminder") return

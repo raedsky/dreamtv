@@ -226,12 +226,12 @@ class HomeActivity : BaseActivity() {
         lifecycleScope.launch {
             val st = Panel.sync(this@HomeActivity) ?: Panel.cached()
             if (st == null) { askAddPlaylist(); return@launch }
-            warnExpiry(st.device?.expires_at)
+            warnExpiry(st.device?.expires_at, st.device?.status, st.payUrl)
             // اللوحة تقدر توقف ميزة التنزيل (قسم التنزيلات يبقى للي نزل قبل)
             com.mytv.player.data.Downloads.enabled = st.downloads != false
             val device = st.device ?: return@launch
             if (!device.allowed) {
-                ActivationActivity.start(this@HomeActivity, device.status)
+                ActivationActivity.start(this@HomeActivity, device.status, st.payUrl)
                 finish()
                 return@launch
             }
@@ -388,7 +388,7 @@ class HomeActivity : BaseActivity() {
         val exp = panelDevice?.expires_at
         val until = if (exp != null) "  •  " + getString(R.string.device_until,
             DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(exp * 1000))) else ""
-        return "MAC: $mac$until"
+        return "MAC: $mac$until  •  " + getString(R.string.cast_code_line, Cast.myCode(this))
     }
 
     /** "الانتهاء: غير محدود" والقيمة بلون الثيم */
@@ -402,8 +402,13 @@ class HomeActivity : BaseActivity() {
     }
 
     /** تنبيه قرب انتهاء الاشتراك (مرة في اليوم): اشتراك الجهاز في اللوحة أو حساب Xtream */
-    private fun warnExpiry(deviceExp: Long?) {
+    private fun warnExpiry(deviceExp: Long?, status: String? = null, payUrl: String? = null) {
         val now = System.currentTimeMillis() / 1000
+        // فترة التجربة: من اليوم الخامس (باقي يومين أو أقل) نذكّره مرة باليوم ونعرض QR الدفع
+        if (status == "trial" && deviceExp != null && deviceExp > now && payUrl != null) {
+            val left = ((deviceExp - now + 86399) / 86400).toInt()
+            if (left <= 2) { trialReminder(left, payUrl); return }
+        }
         val xt = app.prefs.profile?.takeIf { it.kind == Profile.XTREAM }?.expiry
         val exp = listOfNotNull(deviceExp, xt).filter { it > now }.minOrNull() ?: return
         val days = ((exp - now) / 86400).toInt()
@@ -418,6 +423,37 @@ class HomeActivity : BaseActivity() {
             .setTitle(R.string.exp_warn_title)
             .setMessage(msg)
             .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    /** تذكير نهاية التجربة مع QR الدفع (مرة باليوم) */
+    private fun trialReminder(daysLeft: Int, payUrl: String) {
+        val sp = getSharedPreferences("settings", MODE_PRIVATE)
+        val today = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(Date())
+        if (sp.getString("trial_warn_day", "") == today) return
+        sp.edit().putString("trial_warn_day", today).apply()
+        val d = resources.displayMetrics.density
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL
+            setPadding((20 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), 0)
+        }
+        box.addView(android.widget.TextView(this).apply {
+            text = if (daysLeft <= 1) getString(R.string.trial_last_day) else getString(R.string.trial_days_left, daysLeft)
+            textSize = 17f; gravity = android.view.Gravity.CENTER
+        })
+        box.addView(android.widget.ImageView(this).apply {
+            runCatching { setImageBitmap(RemoteControl.qr(payUrl, 420)) }
+            setBackgroundColor(android.graphics.Color.WHITE); setPadding((6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt())
+            setOnClickListener { runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(payUrl))) } }
+        }, android.widget.LinearLayout.LayoutParams((200 * d).toInt(), (200 * d).toInt()).apply { topMargin = (12 * d).toInt() })
+        box.addView(android.widget.TextView(this).apply {
+            text = getString(R.string.pay_hint); textSize = 14f; gravity = android.view.Gravity.CENTER
+            setPadding(0, (10 * d).toInt(), 0, 0)
+        })
+        android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.trial_ending_title)
+            .setView(box)
+            .setPositiveButton(R.string.later, null)
             .show()
     }
 

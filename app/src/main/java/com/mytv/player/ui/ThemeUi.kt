@@ -181,9 +181,13 @@ object ThemeUi {
         if (v is ViewGroup) {
             // العنصر المحدد يتكبّر: ما نقص إطاره الأبيض عند حدود الحاوية
             // الحاويات فقط (مو البطاقة نفسها): محتوى البطاقة يبقى داخلها
-            if (!v.isFocusable) v.clipChildren = false
-            if (!v.isFocusable && v !is android.widget.ScrollView && v !is android.widget.HorizontalScrollView &&
-                v !is androidx.recyclerview.widget.RecyclerView) v.clipToPadding = false
+            // القوائم اللي تتمرر (البوسترات/القنوات): لازم تقص محتواها عند حدودها، وإلا لما
+            // تسحب لفوق الصور تطلع فوق العنوان والشريط العلوي. التكبير يبقى داخل الـ padding.
+            val scroller = v is android.widget.ScrollView || v is android.widget.HorizontalScrollView ||
+                v is androidx.recyclerview.widget.RecyclerView || v is androidx.core.widget.NestedScrollView
+            if (scroller) v.clipChildren = true
+            else if (!v.isFocusable) v.clipChildren = false
+            if (!v.isFocusable && !scroller) v.clipToPadding = false
             for (i in 0 until v.childCount) apply(v.getChildAt(i))
         }
     }

@@ -44,7 +44,9 @@ data class PanelState(
     /** الموزع غيّر هوسته: القديم ⇒ الجديد */
     @com.google.gson.annotations.SerializedName("dns_moved") val dnsMoved: List<PanelMove>? = null,
     /** حالة السيرفر (عطل عام / صيانة) */
-    val srv: PanelSrv? = null
+    val srv: PanelSrv? = null,
+    /** صفحة الدفع الإلكتروني لهذا الجهاز (تجربة / منتهي) — تظهر QR في التطبيق */
+    @com.google.gson.annotations.SerializedName("pay_url") val payUrl: String? = null
 )
 
 /** قناة محمية من صفحة «قنوات DRM» في اللوحة */

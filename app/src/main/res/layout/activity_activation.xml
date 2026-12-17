@@ -44,6 +44,29 @@
                     android:fontFamily="monospace" android:textDirection="ltr"
                     android:textColor="#FFC4B5FD" android:textSize="32sp" android:textStyle="bold"
                     android:textIsSelectable="true" />
+                <!-- الدفع: QR يفتح صفحة الدفع بالجوال، والجهاز يتفعّل تلقائياً بعد الدفع -->
+                <LinearLayout
+                    android:id="@+id/payBox"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:gravity="center_horizontal" android:orientation="vertical"
+                    android:visibility="gone">
+                    <TextView
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/pay_title" android:gravity="center"
+                        android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold" />
+                    <ImageView
+                        android:id="@+id/ivPayQr"
+                        android:layout_width="220dp" android:layout_height="220dp"
+                        android:layout_marginTop="12dp"
+                        android:background="#FFFFFFFF" android:padding="8dp"
+                        android:contentDescription="@string/pay_title" />
+                    <TextView
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp" android:maxWidth="440dp"
+                        android:text="@string/pay_hint" android:gravity="center"
+                        android:textColor="@color/text_secondary" android:textSize="15sp" />
+                </LinearLayout>
                 <LinearLayout
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginTop="28dp" android:orientation="horizontal">

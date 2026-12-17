@@ -280,6 +280,8 @@ class PlayerActivity : BaseActivity() {
     private lateinit var zapButtons: View
     private lateinit var btnSubs: View
     private lateinit var btnMenu: View
+    private lateinit var btnMatch: View
+    private var matchPanel: MatchPanel? = null
     private lateinit var btnCast: View
     private lateinit var subs: Subtitles
     private lateinit var btnChannels: View
@@ -407,6 +409,8 @@ class PlayerActivity : BaseActivity() {
         btnMenu.setOnClickListener { showOptions() }
         btnCast = findViewById(R.id.btnCast)
         btnCast.setOnClickListener { castToTv() }
+        btnMatch = findViewById(R.id.btnMatch)
+        btnMatch.setOnClickListener { openMatchMode() }
         btnChannels = findViewById(R.id.btnChannels)
         channels = ChannelPanel(this, findViewById(R.id.channelPanel), findViewById(R.id.channelList),
             findViewById(R.id.channelPanelTitle)) { pos ->
@@ -547,6 +551,11 @@ class PlayerActivity : BaseActivity() {
             player?.release()
             player = null
         }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) MatchPanel.pending = null
+        super.onDestroy()
     }
 
     override fun onStop() {
@@ -843,6 +852,8 @@ class PlayerActivity : BaseActivity() {
         if (::btnSubs.isInitialized) btnSubs.isVisible = visible && !PlayQueue.live
         if (::btnMenu.isInitialized) btnMenu.isVisible = visible
         if (::btnCast.isInitialized) btnCast.isVisible = visible && hasTouch
+        if (::btnMatch.isInitialized) btnMatch.isVisible = visible && PlayQueue.live && matchPanel?.isShown != true &&
+            (MatchPanel.pending != null || PlayQueue.current?.let { MatchPanel.forChannel(it.title) } != null)
         if (::btnChannels.isInitialized) btnChannels.isVisible = visible && PlayQueue.live && PlayQueue.entries.size > 1
         if (::btnEpisodes.isInitialized) btnEpisodes.isVisible = visible && hasEpisodes() && !episodeStrip.isShown
     }
@@ -1009,6 +1020,8 @@ class PlayerActivity : BaseActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // لوحة «وضع المباراة»: الرجوع يقفلها (والأسهم بين تبويباتها)
+        if (matchPanel?.onKey(event) == true) return true
         // قائمة القنوات الجانبية مفتوحة: الأسهم تتحرك فيها، والرجوع يقفلها
         if (::channels.isInitialized && channels.isShown) {
             if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
@@ -1137,6 +1150,7 @@ class PlayerActivity : BaseActivity() {
             labels += "📅  " + getString(R.string.tv_guide); actions += { openGuide() }
             if (PlayQueue.entries.size > 1) { labels += "▦  " + getString(R.string.multiview); actions += { openMultiView() } }
         }
+        if (PlayQueue.live) { labels += "📊  " + getString(R.string.mp_title); actions += { openMatchMode() } }
         labels += "📺  " + getString(R.string.cast_title); actions += { castToTv() }
         if (PlayQueue.live && com.mytv.player.data.Downloads.enabled) {
             if (com.mytv.player.data.Downloads.isRecording(this)) {
@@ -1164,6 +1178,36 @@ class PlayerActivity : BaseActivity() {
     }
 
     /** إرسال القناة/الفيلم الحالي لتطبيقنا على الشاشة (نفس الواي فاي) */
+    // ===================== وضع المباراة =====================
+    private fun openMatchMode() {
+        lifecycleScope.launch {
+            com.mytv.player.data.Scores.fetch()
+            val title = PlayQueue.current?.title.orEmpty()
+            // أحدث نسخة من المباراة اللي جاي منها من صفحة الرياضة، وإلا مباراة القناة
+            val m = MatchPanel.pending?.let { p -> com.mytv.player.data.Scores.matches.firstOrNull { it.id == p.id } ?: p }
+                ?: MatchPanel.forChannel(title)
+            if (m != null) { showMatch(m); return@launch }
+            // ما عرفنا مباراة القناة: نعرض مباريات اليوم يختار منها
+            val now = System.currentTimeMillis() / 1000
+            val list = com.mytv.player.data.Scores.matches
+                .filter { it.state == "in" || (it.state == "pre" && it.start - now < 3 * 3600) || (it.state == "post" && now - it.start < 4 * 3600) }
+                .sortedBy { if (it.state == "in") 0 else if (it.state == "pre") 1 else 2 }
+            if (list.isEmpty()) { Toast.makeText(this@PlayerActivity, R.string.mp_none, Toast.LENGTH_LONG).show(); return@launch }
+            AlertDialog.Builder(this@PlayerActivity).setTitle(R.string.mp_pick)
+                .setItems(list.map { (if (it.state == "in") "🔴 " else "") + "${it.home} ${it.home_score ?: ""} - ${it.away_score ?: ""} ${it.away}" }.toTypedArray()) { _, w ->
+                    showMatch(list[w])
+                }.setNegativeButton(android.R.string.cancel, null).show()
+        }
+    }
+
+    private fun showMatch(m: SportsActivity.Match) {
+        val root = playerView.parent as? android.widget.FrameLayout ?: return
+        val mp = matchPanel ?: MatchPanel(this, root, playerView).also { matchPanel = it }
+        mp.show(m)
+        playerView.hideController()
+        setOverlayVisible(false)
+    }
+
     // ===================== التسجيل =====================
     private fun startRecording(e: PlayQueue.Entry) {
         val opts = intArrayOf(30, 60, 90, 120, 0)

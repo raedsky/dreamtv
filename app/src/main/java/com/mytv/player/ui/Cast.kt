@@ -22,6 +22,8 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.URL
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
  * «إرسال للشاشة»: الجوال يرسل القناة/الفيلم اللي يشغّله لتطبيقنا على الشاشة (نفس شبكة الواي فاي).
@@ -57,6 +59,7 @@ object Cast {
 
     @Synchronized
     fun startReceiver(ctx: Context) {
+        startRelayPoll(ctx.applicationContext)
         if (server != null) return
         val app = ctx.applicationContext
         try {
@@ -106,6 +109,7 @@ object Cast {
 
     @Synchronized
     fun stopReceiver(ctx: Context) {
+        stopRelayPoll()
         try { reg?.let { (ctx.applicationContext.getSystemService(Context.NSD_SERVICE) as NsdManager).unregisterService(it) } } catch (_: Throwable) {}
         reg = null
         try { server?.close() } catch (_: Throwable) {}
@@ -267,9 +271,12 @@ object Cast {
         }, timeoutMs)
     }
 
+    /** عناوين الجوال على الشبكة المحلية — الواي فاي/الإيثرنت أولاً (مو بيانات الجوال) */
     private fun lanIps(): List<java.net.Inet4Address> = try {
         java.net.NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback && !it.isVirtual }
+            .sortedBy { n -> val nm = n.name.lowercase(); if (nm.startsWith("wlan") || nm.startsWith("eth") || nm.startsWith("ap")) 0 else 1 }
             .flatMap { it.inetAddresses.toList() }.filterIsInstance<java.net.Inet4Address>().filter { it.isSiteLocalAddress }
+            .distinctBy { it.hostAddress }
     } catch (_: Throwable) { emptyList() }
 
     /** يفحص 254 عنوان بالشبكة المحلية (/24) على منفذ الشاشة ويسأل /hello */
@@ -279,7 +286,7 @@ object Cast {
         Thread {
             val pool = java.util.concurrent.Executors.newFixedThreadPool(48)
             val end = System.currentTimeMillis() + budgetMs
-            for (a in mine.take(2)) {
+            for (a in mine.take(3)) {
                 val b = a.address
                 val own = (b[3].toInt() and 0xff)
                 for (i in 1..254) {
@@ -333,14 +340,142 @@ object Cast {
             if (!wait.isShowing || act.isFinishing) return@discover
             wait.dismiss()
             if (list.isEmpty()) {
-                AlertDialog.Builder(act).setTitle(R.string.cast_title).setMessage(R.string.cast_none)
-                    .setPositiveButton(android.R.string.ok, null).show()
+                // ما لقينا الشاشة على الشبكة (الراوتر يعزل الأجهزة / شبكتين): نرسل عن طريق اللوحة بكود الشاشة
+                val b = AlertDialog.Builder(act).setTitle(R.string.cast_title).setMessage(R.string.cast_none)
+                    .setNegativeButton(android.R.string.cancel, null)
+                if (relayOn()) b.setPositiveButton(R.string.cast_code_btn) { _, _ -> askCode(act, positionMs, onSent) }
+                b.show()
                 return@discover
             }
+            val names = list.map { "📺  " + it.name } + (if (relayOn()) listOf("🔢  " + act.getString(R.string.cast_code_btn)) else emptyList())
             AlertDialog.Builder(act).setTitle(R.string.cast_choose)
-                .setItems(list.map { "📺  " + it.name }.toTypedArray()) { _, w -> doSend(act, list[w], positionMs, onSent) }
+                .setItems(names.toTypedArray()) { _, w ->
+                    if (w < list.size) doSend(act, list[w], positionMs, onSent) else askCode(act, positionMs, onSent)
+                }
                 .setNegativeButton(android.R.string.cancel, null).show()
         }
+    }
+
+    private fun payloadFor(act: Activity, positionMs: Long): Payload? {
+        val all = PlayQueue.entries
+        if (all.isEmpty()) return null
+        val from = (PlayQueue.index - 200).coerceAtLeast(0)
+        val to = (from + 400).coerceAtMost(all.size)
+        val slice = all.subList(from, to).map {
+            Item(it.title, it.url, it.key, it.icon, it.archive, it.subQuery, it.season, it.episode, it.seriesKey)
+        }
+        return Payload(from = myId(act), fromName = myName(), live = PlayQueue.live,
+            pos = positionMs, index = PlayQueue.index - from, list = slice)
+    }
+
+    // ============ الإرسال عن طريق اللوحة (كود الشاشة) ============
+
+    private fun relayOn() = com.mytv.player.PanelConfig.enabled
+    private fun relayBase() = com.mytv.player.PanelConfig.API_URL.substringBefore('?').substringBeforeLast('/')
+
+    /** كود الشاشة = آخر 6 خانات من الـ MAC (يظهر في الصفحة الرئيسية للشاشة) */
+    fun myCode(ctx: Context): String = myId(ctx).replace(":", "").takeLast(6).uppercase()
+
+    private fun token(key: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest("cast:$key".toByteArray())
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }.take(32)
+
+    private fun authQs(ctx: Context): String {
+        val (mac, key) = com.mytv.player.data.Panel.deviceIds(ctx)
+        fun e(x: String) = java.net.URLEncoder.encode(x, "UTF-8")
+        return "mac=${e(mac)}&dkey=${e(key)}"
+    }
+
+    private fun askCode(act: PlayerActivity, positionMs: Long, onSent: () -> Unit) {
+        val sp = act.getSharedPreferences("cast", Context.MODE_PRIVATE)
+        val et = android.widget.EditText(act).apply {
+            setText(sp.getString("code", "")); setSelection(text.length)
+            hint = "A1B2C3"; isSingleLine = true; textSize = 26f; gravity = android.view.Gravity.CENTER
+            textDirection = android.view.View.TEXT_DIRECTION_LTR
+            filters = arrayOf(android.text.InputFilter.LengthFilter(6), android.text.InputFilter.AllCaps())
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        }
+        val pad = (20 * act.resources.displayMetrics.density).toInt()
+        val box = android.widget.FrameLayout(act).apply { setPadding(pad, pad / 2, pad, 0); addView(et) }
+        AlertDialog.Builder(act).setTitle(R.string.cast_code_title).setMessage(R.string.cast_code_msg).setView(box)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.cast_send) { _, _ ->
+                val code = et.text.toString().uppercase().filter { it in '0'..'9' || it in 'A'..'F' }
+                if (code.length != 6) { Toast.makeText(act, R.string.cast_code_bad, Toast.LENGTH_LONG).show(); return@setPositiveButton }
+                sp.edit().putString("code", code).apply()
+                val p = payloadFor(act, positionMs) ?: return@setPositiveButton
+                Toast.makeText(act, act.getString(R.string.cast_sending, code), Toast.LENGTH_SHORT).show()
+                sendRelay(act, code, p) { err ->
+                    if (act.isFinishing) return@sendRelay
+                    when (err) {
+                        null -> { Toast.makeText(act, act.getString(R.string.cast_relay_sent, code), Toast.LENGTH_LONG).show(); onSent() }
+                        "code", "ambiguous", "self" -> Toast.makeText(act, R.string.cast_code_bad, Toast.LENGTH_LONG).show()
+                        else -> Toast.makeText(act, R.string.cast_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }.show()
+    }
+
+    /** يرسل عن طريق اللوحة — done(null) = تم، وإلا رمز الخطأ */
+    private fun sendRelay(ctx: Context, code: String, p: Payload, done: (String?) -> Unit) {
+        val app = ctx.applicationContext
+        Thread {
+            val err: String? = try {
+                val body = gson.toJson(p).toRequestBody("application/json; charset=utf-8".toMediaType())
+                val req = okhttp3.Request.Builder().url("${relayBase()}/cast.php?a=push&to=$code&${authQs(app)}").post(body).build()
+                App.http.newCall(req).execute().use { r ->
+                    @Suppress("UNCHECKED_CAST")
+                    val m = gson.fromJson(r.body?.string().orEmpty(), Map::class.java) as? Map<String, Any?>
+                    if (m?.get("ok") == true) null else (m?.get("error")?.toString() ?: "net")
+                }
+            } catch (_: Throwable) { "net" }
+            main.post { done(err) }
+        }.start()
+    }
+
+    // الشاشة: تفحص ملفها على اللوحة كل 5 ثواني (ملف ثابت صغير، ما يضغط السيرفر)
+    @Volatile private var pollOn = false
+    private var pollThread: Thread? = null
+
+    @Synchronized
+    private fun startRelayPoll(app: Context) {
+        if (!relayOn() || pollOn) return
+        // الجوالات ما تستقبل: الفحص بس على الشاشات والبوكسات (نخفف على السيرفر)
+        val pm = app.packageManager
+        val tv = pm.hasSystemFeature("android.software.leanback") || !pm.hasSystemFeature("android.hardware.touchscreen")
+        if (!tv) return
+        pollOn = true
+        val key = com.mytv.player.data.Panel.deviceIds(app).second
+        val url = "${relayBase()}/castq/${token(key)}.json"
+        pollThread = Thread({
+            while (pollOn) {
+                try {
+                    val hit = App.http.newCall(okhttp3.Request.Builder().url("$url?t=${System.currentTimeMillis() / 1000}")
+                        .header("Cache-Control", "no-cache").build()).execute().use { it.code == 200 }
+                    if (hit) {
+                        val txt = App.http.newCall(okhttp3.Request.Builder()
+                            .url("${relayBase()}/cast.php?a=pull&${authQs(app)}").build()).execute().use { it.body?.string() }
+                        val o = com.google.gson.JsonParser.parseString(txt.orEmpty()).asJsonObject
+                        val pj = o.get("p")
+                        if (pj != null && pj.isJsonObject) {
+                            val raw = gson.fromJson(pj, Payload::class.java)
+                            val ok = raw?.list.orEmpty().filter { safeUrl(it.url) }.take(5000)
+                            if (raw != null && ok.isNotEmpty())
+                                receive(app, raw.copy(list = ok, index = raw.index.coerceIn(0, ok.size - 1)))
+                        }
+                    }
+                } catch (_: Throwable) {}
+                try { Thread.sleep(5000) } catch (_: InterruptedException) { break }
+            }
+        }, "cast-relay").apply { isDaemon = true; start() }
+    }
+
+    @Synchronized
+    private fun stopRelayPoll() {
+        pollOn = false
+        try { pollThread?.interrupt() } catch (_: Throwable) {}
+        pollThread = null
     }
 
     private fun doSend(act: PlayerActivity, t: Target, positionMs: Long, onSent: () -> Unit) {

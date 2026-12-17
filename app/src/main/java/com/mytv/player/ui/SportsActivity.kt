@@ -293,7 +293,11 @@ class SportsActivity : BaseActivity() {
             }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
-    private fun openChannel(m: Match) = openChannelName(m.channel?.trim().orEmpty())
+    private fun openChannel(m: Match) {
+        // من صفحة الرياضة: المشغّل يعرف أي مباراة (زر «📊 المباراة» يفتح لوحتها)
+        MatchPanel.pending = m
+        openChannelName(m.channel?.trim().orEmpty())
+    }
 
     private fun openChannelName(ch: String) {
         if (ch.isEmpty()) {

@@ -15,6 +15,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- تنبيه المباراة يطلع فوق الشاشة حتى لو التطبيق مقفل -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- يسمح بالتثبيت على الشاشات والبوكسات التي ليس فيها لمس -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -104,6 +106,9 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- التسجيل المجدول من دليل البرامج -->
+        <service android:name=".ui.RecService" android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <service android:name=".ui.BgJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity

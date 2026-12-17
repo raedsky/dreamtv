@@ -219,6 +219,33 @@ class GuideActivity : BaseActivity() {
                 }
             }
         }
+        // التسجيل من الدليل: برنامج جاي ⇒ تسجيل مجدول، برنامج شغّال ⇒ سجّل لين نهايته
+        if (p != null && p.end > now && com.mytv.player.data.Downloads.enabled) {
+            val RS = com.mytv.player.data.RecSchedule
+            val jid = "rec:${e.key ?: e.url.hashCode()}:${p.start}"
+            val job = com.mytv.player.data.RecSchedule.Job(jid, "${p.title} — ${e.title}", e.title, e.url, e.icon, p.start, p.end)
+            if (p.start > now) {
+                val has = RS.has(jid)
+                opts.add(1, if (has) "⏹  " + getString(R.string.rec_sched_cancel) else "⏺  " + getString(R.string.rec_sched))
+                acts.add(1) {
+                    if (has) { RS.remove(this, jid); Toast.makeText(this, R.string.rec_sched_removed, Toast.LENGTH_SHORT).show() }
+                    else {
+                        val c = RS.clash(p.start, p.end)
+                        if (c != null) Toast.makeText(this, getString(R.string.rec_sched_clash, c.title), Toast.LENGTH_LONG).show()
+                        else {
+                            Notifier.askPermission(this)
+                            RS.add(this, job)
+                            Toast.makeText(this, getString(R.string.rec_sched_added, tf.format(Date(p.start * 1000))), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            } else if (!com.mytv.player.data.Downloads.isRecording(this)) {
+                opts.add(1, "⏺  " + getString(R.string.rec_until_end)); acts.add(1) {
+                    RS.startNow(this, job)
+                    Toast.makeText(this, R.string.rec_started, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
         val title = p?.title ?: e.title
         val msg = if (p != null) tf.format(Date(p.start * 1000)) + " - " + tf.format(Date(p.end * 1000)) +
             (p.desc?.takeIf { it.isNotBlank() }?.let { "\n\n$it" } ?: "") else null
@@ -227,7 +254,12 @@ class GuideActivity : BaseActivity() {
             // الوصف + الأزرار
             b.setMessage(msg)
             b.setPositiveButton(opts[0].substringAfter("  ")) { _, _ -> acts[0]() }
-            if (opts.size > 1) b.setNeutralButton(opts[1].substringAfter("  ")) { _, _ -> acts[1]() }
+            if (opts.size == 2) b.setNeutralButton(opts[1].substringAfter("  ")) { _, _ -> acts[1]() }
+            else if (opts.size > 2) b.setNeutralButton(R.string.more_options) { _, _ ->
+                // تسجيل + تذكير + إعادة: قائمة بالباقي
+                AlertDialog.Builder(this).setTitle(title)
+                    .setItems(opts.drop(1).toTypedArray()) { _, w -> acts[w + 1]() }.show()
+            }
             b.setNegativeButton(R.string.close, null)
         } else b.setItems(opts.toTypedArray()) { _, w -> acts[w]() }
         b.show()
