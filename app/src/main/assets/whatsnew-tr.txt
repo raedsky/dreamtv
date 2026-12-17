@@ -1,3 +1,4 @@
-• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
-• Down arrow opens "More episodes"
-• Recording badge with elapsed time
+• Maç modu 📊: yayının yanında istatistik, kadrolar ve puan durumu
+• Uygulama kapalıyken bile TV rehberinden kayıt
+• TV ağda bulunamazsa TV koduyla gönderme
+• Kaydırırken üst üste binen afişler düzeltildi

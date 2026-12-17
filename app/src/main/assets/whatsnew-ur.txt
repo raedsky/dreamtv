@@ -1,3 +1,4 @@
-• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
-• Down arrow opens "More episodes"
-• Recording badge with elapsed time
+• میچ موڈ 📊: اسٹریم کے ساتھ اعداد و شمار، لائن اپ اور ٹیبل
+• ٹی وی گائیڈ سے ریکارڈنگ، ایپ بند ہو تب بھی
+• ٹی وی نیٹ ورک پر نہ ملے تو ٹی وی کوڈ سے بھیجیں
+• اسکرول کرتے وقت پوسٹرز کا مسئلہ ٹھیک

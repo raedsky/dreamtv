@@ -1,3 +1,4 @@
-• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
-• Down arrow opens "More episodes"
-• Recording badge with elapsed time
+• Match mode 📊: stats, lineups and table next to the stream
+• Record shows from the TV guide, even with the app closed
+• Cast with the TV code when the TV isn't found on the network
+• Fixed posters overlapping when scrolling

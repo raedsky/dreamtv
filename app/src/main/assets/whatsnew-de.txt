@@ -1,3 +1,4 @@
-• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
-• Down arrow opens "More episodes"
-• Recording badge with elapsed time
+• Spielmodus 📊: Statistik, Aufstellungen und Tabelle neben dem Stream
+• Sendungen aus der TV-Übersicht aufnehmen, auch bei geschlossener App
+• Mit TV-Code an den Fernseher senden, wenn er nicht gefunden wird
+• Überlappende Poster beim Scrollen behoben

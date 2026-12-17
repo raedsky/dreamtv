@@ -1,3 +1,4 @@
-• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
-• Down arrow opens "More episodes"
-• Recording badge with elapsed time
+• मैच मोड 📊: स्ट्रीम के साथ आंकड़े, लाइनअप और अंक तालिका
+• टीवी गाइड से रिकॉर्डिंग, ऐप बंद होने पर भी
+• नेटवर्क पर टीवी न मिले तो टीवी कोड से भेजें
+• स्क्रॉल करते समय पोस्टर ठीक किए

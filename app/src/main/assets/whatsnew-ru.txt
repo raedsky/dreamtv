@@ -1,3 +1,4 @@
-• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
-• Down arrow opens "More episodes"
-• Recording badge with elapsed time
+• Режим матча 📊: статистика, составы и таблица рядом с трансляцией
+• Запись передач из телегида, даже при закрытом приложении
+• Отправка на ТВ по коду, если ТВ не найден в сети
+• Исправлены постеры при прокрутке

@@ -1,3 +1,4 @@
-• Player: bigger ⟲10 ⏯ ⟳10 buttons you can reach with the remote
-• Down arrow opens "More episodes"
-• Recording badge with elapsed time
+• Modo partido 📊: estadísticas, alineaciones y clasificación junto al directo
+• Graba programas desde la guía, aunque la app esté cerrada
+• Envía a la TV con su código si no aparece en la red
+• Corregidos los pósters al desplazar
