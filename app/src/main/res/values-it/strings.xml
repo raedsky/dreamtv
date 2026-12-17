@@ -481,4 +481,12 @@
     <string name="trial_ending_title">La prova gratuita sta per finire</string>
     <string name="trial_days_left">Mancano %1$d giorni di prova. Attiva ora per continuare a guardare.</string>
     <string name="trial_last_day">La prova gratuita finisce oggi. Attiva ora per continuare a guardare.</string>
+    <string name="move_category">Sposta pacchetto</string>
+    <string name="move_item">Sposta canale</string>
+    <string name="move_up">Su</string>
+    <string name="move_down">Giù</string>
+    <string name="move_first">In cima</string>
+    <string name="move_last">In fondo</string>
+    <string name="move_to_number">Sposta al numero…</string>
+    <string name="done">Fatto</string>
 </resources>

@@ -1,4 +1,3 @@
-• Mode match 📊 : stats, compositions et classement à côté du direct
-• Enregistrez depuis le guide TV, même app fermée
-• Envoi à la TV avec le code TV si elle n'est pas trouvée
-• Affiches corrigées pendant le défilement
+• Avance/recul de 10 s avec les flèches
+• Déplacez bouquets et chaînes dans votre ordre
+• Appui long sur OK en direct : options

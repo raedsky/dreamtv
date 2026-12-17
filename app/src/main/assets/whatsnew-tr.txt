@@ -1,4 +1,3 @@
-• Maç modu 📊: yayının yanında istatistik, kadrolar ve puan durumu
-• Uygulama kapalıyken bile TV rehberinden kayıt
-• TV ağda bulunamazsa TV koduyla gönderme
-• Kaydırırken üst üste binen afişler düzeltildi
+• Oklarla 10 saniye ileri/geri
+• Paketleri ve kanalları istediğiniz gibi sıralayın
+• Canlı yayında OK'a uzun basınca seçenekler açılır

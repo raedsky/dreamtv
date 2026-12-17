@@ -481,4 +481,12 @@
     <string name="trial_ending_title">বিনামূল্যে ট্রায়াল শেষ হচ্ছে</string>
     <string name="trial_days_left">বিনামূল্যে ট্রায়ালের %1$d দিন বাকি। দেখা চালিয়ে যেতে এখনই সক্রিয় করুন।</string>
     <string name="trial_last_day">বিনামূল্যে ট্রায়াল আজ শেষ হচ্ছে। দেখা চালিয়ে যেতে এখনই সক্রিয় করুন।</string>
+    <string name="move_category">প্যাকেজ সরান</string>
+    <string name="move_item">চ্যানেল সরান</string>
+    <string name="move_up">উপরে</string>
+    <string name="move_down">নিচে</string>
+    <string name="move_first">একদম উপরে</string>
+    <string name="move_last">একদম নিচে</string>
+    <string name="move_to_number">নম্বরে সরান…</string>
+    <string name="done">হয়েছে</string>
 </resources>

@@ -1,4 +1,3 @@
-• Match mode 📊: stats, lineups and table next to the stream
-• Record shows from the TV guide, even with the app closed
-• Cast with the TV code when the TV isn't found on the network
-• Fixed posters overlapping when scrolling
+• Skip 10 seconds forward/back with the arrows in movies and series
+• Move packages and channels into your own order
+• Long-press OK in live TV opens the options

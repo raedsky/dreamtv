@@ -481,4 +481,12 @@
     <string name="trial_ending_title">Бесплатный период заканчивается</string>
     <string name="trial_days_left">Осталось %1$d дн. бесплатного периода. Активируйте сейчас, чтобы продолжить.</string>
     <string name="trial_last_day">Бесплатный период заканчивается сегодня. Активируйте сейчас, чтобы продолжить.</string>
+    <string name="move_category">Переместить пакет</string>
+    <string name="move_item">Переместить канал</string>
+    <string name="move_up">Вверх</string>
+    <string name="move_down">Вниз</string>
+    <string name="move_first">В начало</string>
+    <string name="move_last">В конец</string>
+    <string name="move_to_number">На номер…</string>
+    <string name="done">Готово</string>
 </resources>

@@ -481,4 +481,12 @@
     <string name="trial_ending_title">आपका मुफ़्त ट्रायल खत्म हो रहा है</string>
     <string name="trial_days_left">मुफ़्त ट्रायल के %1$d दिन बचे हैं। देखना जारी रखने के लिए अभी सक्रिय करें।</string>
     <string name="trial_last_day">आपका मुफ़्त ट्रायल आज खत्म हो रहा है। देखना जारी रखने के लिए अभी सक्रिय करें।</string>
+    <string name="move_category">पैकेज खिसकाएं</string>
+    <string name="move_item">चैनल खिसकाएं</string>
+    <string name="move_up">ऊपर</string>
+    <string name="move_down">नीचे</string>
+    <string name="move_first">सबसे ऊपर</string>
+    <string name="move_last">सबसे नीचे</string>
+    <string name="move_to_number">नंबर पर ले जाएं…</string>
+    <string name="done">हो गया</string>
 </resources>

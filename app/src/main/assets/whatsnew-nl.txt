@@ -1,4 +1,3 @@
-• Wedstrijdmodus 📊: statistieken, opstellingen en stand naast de stream
-• Opnemen vanuit de tv-gids, ook als de app dicht is
-• Naar de tv sturen met de tv-code als hij niet gevonden wordt
-• Posters overlappen niet meer bij scrollen
+• 10 seconden vooruit/terug met de pijlen
+• Pakketten en zenders zelf ordenen
+• Lang OK indrukken bij live tv opent de opties

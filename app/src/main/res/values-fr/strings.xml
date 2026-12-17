@@ -484,4 +484,12 @@ Appuyez encore sur OK pour le plein écran.</string>
     <string name="trial_ending_title">Votre essai gratuit se termine</string>
     <string name="trial_days_left">Il reste %1$d jours d\'essai gratuit. Activez maintenant pour continuer.</string>
     <string name="trial_last_day">Votre essai gratuit se termine aujourd\'hui. Activez maintenant pour continuer.</string>
+    <string name="move_category">Déplacer le bouquet</string>
+    <string name="move_item">Déplacer la chaîne</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
+    <string name="move_first">En haut</string>
+    <string name="move_last">En bas</string>
+    <string name="move_to_number">Déplacer au numéro…</string>
+    <string name="done">Terminé</string>
 </resources>

@@ -282,6 +282,8 @@ class PlayerActivity : BaseActivity() {
     private lateinit var btnMenu: View
     private lateinit var btnMatch: View
     private var matchPanel: MatchPanel? = null
+    private var okPending = false
+    private var menuDown = false
     private lateinit var btnCast: View
     private lateinit var subs: Subtitles
     private lateinit var btnChannels: View
@@ -864,9 +866,12 @@ class PlayerActivity : BaseActivity() {
 
     /** أزرار التحكم اللي في النص (⟲ ⏯ ⟳) */
     private fun centerButtons(): List<View> = listOfNotNull(
-        playerView.findViewById(androidx.media3.ui.R.id.exo_rew),
+        // أزرار ⟲10 و ⟳10 في Media3 اسمها exo_rew_with_amount / exo_ffwd_with_amount (وفي تصاميم ثانية exo_rew / exo_ffwd)
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_rew_with_amount)?.takeIf { it.isShown }
+            ?: playerView.findViewById(androidx.media3.ui.R.id.exo_rew),
         playerView.findViewById(androidx.media3.ui.R.id.exo_play_pause),
-        playerView.findViewById(androidx.media3.ui.R.id.exo_ffwd))
+        playerView.findViewById<View>(androidx.media3.ui.R.id.exo_ffwd_with_amount)?.takeIf { it.isShown }
+            ?: playerView.findViewById(androidx.media3.ui.R.id.exo_ffwd))
 
     private fun focusPlayPause() {
         playerView.findViewById<View>(androidx.media3.ui.R.id.exo_play_pause)?.let { if (it.isShown) it.requestFocus() }
@@ -1055,7 +1060,12 @@ class PlayerActivity : BaseActivity() {
                         val sorted = center.filter { it.isShown }.sortedBy { val l = IntArray(2); it.getLocationOnScreen(l); l[0] }
                         val i = sorted.indexOf(f)
                         val j = if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) i + 1 else i - 1
-                        sorted.getOrNull(j)?.requestFocus()
+                        val to = sorted.getOrNull(j)
+                        if (to != null) to.requestFocus()
+                        else {
+                            // ما فيه زر بهالاتجاه: نقدّم/نرجّع 10 ثواني مباشرة
+                            seekBy(if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 10_000 else -10_000)
+                        }
                         playerView.showController()
                         return true
                     }
@@ -1071,10 +1081,19 @@ class PlayerActivity : BaseActivity() {
                 }
             }
         }
-        // المباشر: زر OK يفتح قائمة القنوات الجانبية
-        if (PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible && PlayQueue.entries.size > 1 &&
+        // المباشر: OK = قائمة القنوات، ضغطة مطوّلة على OK = الخيارات (للريموتات اللي ما فيها زر قائمة)
+        if (PlayQueue.live && !playerView.isControllerFullyVisible &&
             event.keyCode in intArrayOf(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)) {
-            openChannels(); return true
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                if (event.repeatCount == 0) okPending = true
+                else if (okPending) { okPending = false; showOptions() }
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_UP && okPending) {
+                okPending = false
+                if (PlayQueue.entries.size > 1) openChannels() else showOptions()
+                return true
+            }
         }
         if (PlayQueue.live && event.action == KeyEvent.ACTION_DOWN && !playerView.isControllerFullyVisible) {
             when (event.keyCode) {
@@ -1093,9 +1112,15 @@ class PlayerActivity : BaseActivity() {
             player?.let { subs.show(it) }; return true
         }
         // زر القائمة ☰ في الريموت = خيارات المشغّل (الصوت، الإعادة، الدليل، الشاشة المتعددة)
-        if (event.action == KeyEvent.ACTION_DOWN &&
-            event.keyCode in intArrayOf(KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_GUIDE, KeyEvent.KEYCODE_PROG_BLUE)) {
-            if (event.keyCode == KeyEvent.KEYCODE_GUIDE && PlayQueue.live) openGuide() else showOptions()
+        // بعض الريموتات ترسل الزر عند الرفع بس — نقبله بالحالتين مرة وحدة
+        if (event.keyCode in intArrayOf(KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_GUIDE, KeyEvent.KEYCODE_PROG_BLUE, KeyEvent.KEYCODE_SETTINGS)) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                menuDown = true
+                if (event.keyCode == KeyEvent.KEYCODE_GUIDE && PlayQueue.live) openGuide() else showOptions()
+            } else if (event.action == KeyEvent.ACTION_UP) {
+                if (!menuDown) { if (event.keyCode == KeyEvent.KEYCODE_GUIDE && PlayQueue.live) openGuide() else showOptions() }
+                menuDown = false
+            }
             return true
         }
         // مسلسل/فيلم: التقديم والتأخير من الريموت دائماً (حتى لو شريط التحكم ظاهر)،

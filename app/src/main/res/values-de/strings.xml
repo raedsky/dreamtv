@@ -481,4 +481,12 @@
     <string name="trial_ending_title">Deine Testphase endet bald</string>
     <string name="trial_days_left">Noch %1$d Tage Testphase. Jetzt aktivieren und weiterschauen.</string>
     <string name="trial_last_day">Deine Testphase endet heute. Jetzt aktivieren und weiterschauen.</string>
+    <string name="move_category">Paket verschieben</string>
+    <string name="move_item">Sender verschieben</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="move_first">Ganz nach oben</string>
+    <string name="move_last">Ganz nach unten</string>
+    <string name="move_to_number">Auf Nummer verschieben…</string>
+    <string name="done">Fertig</string>
 </resources>

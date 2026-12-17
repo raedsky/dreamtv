@@ -487,4 +487,12 @@
     <string name="trial_ending_title">Your free trial is ending</string>
     <string name="trial_days_left">%1$d days left in your free trial. Activate now to keep watching.</string>
     <string name="trial_last_day">Your free trial ends today. Activate now to keep watching.</string>
+    <string name="move_category">Move package</string>
+    <string name="move_item">Move channel</string>
+    <string name="move_up">Up</string>
+    <string name="move_down">Down</string>
+    <string name="move_first">To the top</string>
+    <string name="move_last">To the bottom</string>
+    <string name="move_to_number">Move to number…</string>
+    <string name="done">Done</string>
 </resources>

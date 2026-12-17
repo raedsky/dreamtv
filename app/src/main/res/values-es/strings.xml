@@ -484,4 +484,12 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="trial_ending_title">Tu prueba gratis está por terminar</string>
     <string name="trial_days_left">Quedan %1$d días de prueba gratis. Activa ahora para seguir viendo.</string>
     <string name="trial_last_day">Tu prueba gratis termina hoy. Activa ahora para seguir viendo.</string>
+    <string name="move_category">Mover paquete</string>
+    <string name="move_item">Mover canal</string>
+    <string name="move_up">Subir</string>
+    <string name="move_down">Bajar</string>
+    <string name="move_first">Al principio</string>
+    <string name="move_last">Al final</string>
+    <string name="move_to_number">Mover al número…</string>
+    <string name="done">Listo</string>
 </resources>

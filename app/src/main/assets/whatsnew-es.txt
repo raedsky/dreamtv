@@ -1,4 +1,3 @@
-• Modo partido 📊: estadísticas, alineaciones y clasificación junto al directo
-• Graba programas desde la guía, aunque la app esté cerrada
-• Envía a la TV con su código si no aparece en la red
-• Corregidos los pósters al desplazar
+• Avanza/retrocede 10 s con las flechas
+• Ordena paquetes y canales a tu gusto
+• Mantén OK en directo para abrir opciones

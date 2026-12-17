@@ -481,4 +481,12 @@
     <string name="trial_ending_title">Je gratis proef loopt af</string>
     <string name="trial_days_left">Nog %1$d dagen gratis proef. Activeer nu om verder te kijken.</string>
     <string name="trial_last_day">Je gratis proef eindigt vandaag. Activeer nu om verder te kijken.</string>
+    <string name="move_category">Pakket verplaatsen</string>
+    <string name="move_item">Zender verplaatsen</string>
+    <string name="move_up">Omhoog</string>
+    <string name="move_down">Omlaag</string>
+    <string name="move_first">Bovenaan</string>
+    <string name="move_last">Onderaan</string>
+    <string name="move_to_number">Naar nummer…</string>
+    <string name="done">Klaar</string>
 </resources>

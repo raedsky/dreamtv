@@ -1,4 +1,3 @@
-• Spielmodus 📊: Statistik, Aufstellungen und Tabelle neben dem Stream
-• Sendungen aus der TV-Übersicht aufnehmen, auch bei geschlossener App
-• Mit TV-Code an den Fernseher senden, wenn er nicht gefunden wird
-• Überlappende Poster beim Scrollen behoben
+• 10 Sekunden vor/zurück mit den Pfeilen
+• Pakete und Sender selbst sortieren
+• Langes Drücken auf OK im Live-TV öffnet die Optionen

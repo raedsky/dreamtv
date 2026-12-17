@@ -224,7 +224,7 @@ class BrowseActivity : BaseActivity() {
             rows += CategoryRow(Kind.GROUP, g.id, g.name, g.items.count { it in index })
         }
         rows += CategoryRow(Kind.ADD_GROUP, "add", getString(R.string.add_group), -1)
-        for (cat in c.categories) {
+        for (cat in app.groups.applyOrder(c.categories, app.groups.categoryOrder(type)) { it.id }) {
             val locked = cat.id in lockedIds
             rows += CategoryRow(Kind.SERVER, cat.id, if (locked) "🔒 " + cat.name else cat.name, if (locked) -1 else counts[cat.id] ?: 0)
         }
@@ -258,7 +258,7 @@ class BrowseActivity : BaseActivity() {
             Kind.FAVORITES -> app.groups.favorites(type).mapNotNull { index[it] }
             Kind.GROUP -> (app.groups.groups(type).find { it.id == row.id }?.items ?: emptyList())
                 .mapNotNull { index[it] }
-            Kind.SERVER -> c.items.filter { it.categoryId == row.id }
+            Kind.SERVER -> app.groups.applyOrder(c.items.filter { it.categoryId == row.id }, app.groups.itemOrder(type, row.id)) { it.key }
             Kind.ADD_GROUP -> emptyList()
         }
     }
@@ -384,7 +384,9 @@ class BrowseActivity : BaseActivity() {
             Kind.GROUP -> groupOptions(row)
             Kind.SERVER -> AlertDialog.Builder(this)
                 .setTitle(row.name)
-                .setItems(arrayOf(getString(R.string.add_category_to_group, row.name), getString(R.string.hide_category))) { _, which ->
+                .setItems(arrayOf(getString(R.string.add_category_to_group, row.name), getString(R.string.hide_category),
+                    "↕  " + getString(R.string.move_category))) { _, which ->
+                    if (which == 2) { moveCategory(row); return@setItems }
                     if (which == 0) {
                         // إضافة كل عناصر التصنيف إلى قروب خاص دفعة واحدة
                         val keys = content?.items?.filter { it.categoryId == row.id }?.map { it.key } ?: return@setItems
@@ -403,6 +405,61 @@ class BrowseActivity : BaseActivity() {
                 .show()
             else -> Unit
         }
+    }
+
+    // ---------------- ترتيب الباقات والقنوات ----------------
+
+    /** نافذة التحريك: فوق/تحت تتكرر (تضغط OK كذا مرة)، أو أول/آخر/رقم معيّن */
+    private fun moveDialog(title: String, size: Int, posNow: () -> Int, moveTo: (Int) -> Unit, last: Int = 0) {
+        if (size < 2) return
+        val p = posNow()
+        val opts = arrayOf("⬆  " + getString(R.string.move_up), "⬇  " + getString(R.string.move_down),
+            "⏫  " + getString(R.string.move_first), "⏬  " + getString(R.string.move_last), "🔢  " + getString(R.string.move_to_number))
+        AlertDialog.Builder(this)
+            .setTitle("$title  (${p + 1}/$size)")
+            .setSingleChoiceItems(opts, last) { d, w ->
+                d.dismiss()
+                when (w) {
+                    0 -> if (p > 0) moveTo(p - 1)
+                    1 -> if (p < size - 1) moveTo(p + 1)
+                    2 -> moveTo(0)
+                    3 -> moveTo(size - 1)
+                    4 -> { inputDialog(R.string.move_to_number, "${p + 1}") { t ->
+                            t.trim().toIntOrNull()?.let { n -> moveTo((n - 1).coerceIn(0, size - 1)) } }
+                        return@setSingleChoiceItems }
+                }
+                // فوق/تحت: نرجع نفتح النافذة على نفس الخيار عشان يكمل بضغطة OK
+                if (w <= 1) moveDialog(title, size, posNow, moveTo, w)
+            }
+            .setNegativeButton(R.string.done, null)
+            .show()
+    }
+
+    private fun moveCategory(row: CategoryRow) {
+        val c = content ?: return
+        fun ids() = app.groups.applyOrder(c.categories, app.groups.categoryOrder(type)) { it.id }.map { it.id }
+        moveDialog(row.name, ids().size, { ids().indexOf(row.id) }, { to ->
+            val l = ids().toMutableList(); l.remove(row.id); l.add(to.coerceIn(0, l.size), row.id)
+            app.groups.setCategoryOrder(type, l)
+            refresh(reloadItems = false)
+        })
+    }
+
+    private fun moveItem(item: StreamItem) {
+        val cat = current?.takeIf { it.kind == Kind.SERVER } ?: return
+        // الترتيب اليدوي يحتاج «ترتيب السيرفر» (مو بالاسم أو الأحدث)
+        if (app.prefs.sortMode(type) in setOf("added", "name")) { app.prefs.setSortMode(type, "default"); updateSortLabel() }
+        fun keys() = itemsFor(cat).map { it.key }
+        moveDialog(item.name, keys().size, { keys().indexOf(item.key) }, { to ->
+            val l = keys().toMutableList(); l.remove(item.key); l.add(to.coerceIn(0, l.size), item.key)
+            app.groups.setItemOrder(type, cat.id, l)
+            currentItems = itemsFor(cat)
+            applyFilter()
+            rvItems.post {
+                rvItems.scrollToPosition(to)
+                rvItems.post { rvItems.findViewHolderForAdapterPosition(to)?.itemView?.requestFocus() }
+            }
+        })
     }
 
     private fun groupOptions(row: CategoryRow) {
@@ -445,6 +502,7 @@ class BrowseActivity : BaseActivity() {
         labels += getString(R.string.image_info)
         val hideIndex = labels.size
         labels += getString(R.string.hide_item)
+        val moveIndex = if (current?.kind == Kind.SERVER && etSearch.text.isNullOrBlank()) labels.size.also { labels += "↕  " + getString(R.string.move_item) } else -1
 
         AlertDialog.Builder(this)
             .setTitle(item.name)
@@ -456,6 +514,7 @@ class BrowseActivity : BaseActivity() {
                     }
                     1 -> chooseGroups(item)
                     infoIndex -> showImageInfo(item)
+                    moveIndex -> moveItem(item)
                     hideIndex -> {
                         app.groups.setItemHidden(type, item.key, item.name, true)
                         reapplyHidden()

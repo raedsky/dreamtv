@@ -1,4 +1,3 @@
-• Modalità partita 📊: statistiche, formazioni e classifica accanto alla diretta
-• Registra dalla guida TV, anche con app chiusa
-• Invia alla TV con il codice TV se non viene trovata
-• Corrette le locandine durante lo scorrimento
+• Avanti/indietro di 10 s con le frecce
+• Ordina pacchetti e canali come vuoi
+• Tieni premuto OK in diretta per le opzioni

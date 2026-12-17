@@ -484,4 +484,12 @@ Tam ekran için tekrar OK\'a basın.</string>
     <string name="trial_ending_title">Ücretsiz deneme bitiyor</string>
     <string name="trial_days_left">Ücretsiz denemenin bitmesine %1$d gün kaldı. İzlemeye devam etmek için şimdi etkinleştirin.</string>
     <string name="trial_last_day">Ücretsiz deneme bugün bitiyor. İzlemeye devam etmek için şimdi etkinleştirin.</string>
+    <string name="move_category">Paketi taşı</string>
+    <string name="move_item">Kanalı taşı</string>
+    <string name="move_up">Yukarı</string>
+    <string name="move_down">Aşağı</string>
+    <string name="move_first">En üste</string>
+    <string name="move_last">En alta</string>
+    <string name="move_to_number">Numaraya taşı…</string>
+    <string name="done">Tamam</string>
 </resources>

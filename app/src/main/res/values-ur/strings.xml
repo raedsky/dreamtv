@@ -481,4 +481,12 @@
     <string name="trial_ending_title">مفت آزمائش ختم ہونے والی ہے</string>
     <string name="trial_days_left">مفت آزمائش کے %1$d دن باقی ہیں۔ دیکھتے رہنے کے لیے ابھی فعال کریں۔</string>
     <string name="trial_last_day">مفت آزمائش آج ختم ہو رہی ہے۔ دیکھتے رہنے کے لیے ابھی فعال کریں۔</string>
+    <string name="move_category">پیکج منتقل کریں</string>
+    <string name="move_item">چینل منتقل کریں</string>
+    <string name="move_up">اوپر</string>
+    <string name="move_down">نیچے</string>
+    <string name="move_first">سب سے اوپر</string>
+    <string name="move_last">سب سے نیچے</string>
+    <string name="move_to_number">نمبر پر منتقل کریں…</string>
+    <string name="done">ہو گیا</string>
 </resources>

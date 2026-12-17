@@ -160,4 +160,29 @@ class GroupStore(context: Context, suffix: String = "") {
         if (hidden) m[key] = name else m.remove(key)
         sp.edit().putString("hi_${type.name}", gson.toJson(m)).apply()
     }
+
+    // ---------- ترتيب المستخدم: الباقات، والقنوات داخل كل باقة ----------
+
+    private fun readList(name: String): MutableList<String> =
+        runCatching { gson.fromJson<MutableList<String>>(sp.getString(name, null) ?: "[]", stringListType) }.getOrNull() ?: mutableListOf()
+
+    /** ترتيب الباقات (ids) — اللي مو في القائمة تجي بعدها بترتيب السيرفر */
+    fun categoryOrder(type: ContentType): MutableList<String> = readList("co_${type.name}")
+    fun setCategoryOrder(type: ContentType, ids: List<String>) { sp.edit().putString("co_${type.name}", gson.toJson(ids)).apply() }
+
+    /** ترتيب العناصر داخل باقة (keys) */
+    fun itemOrder(type: ContentType, catId: String): MutableList<String> = readList("io_${type.name}_$catId")
+    fun setItemOrder(type: ContentType, catId: String, keys: List<String>) { sp.edit().putString("io_${type.name}_$catId", gson.toJson(keys)).apply() }
+    fun clearOrders(type: ContentType) {
+        val e = sp.edit()
+        sp.all.keys.filter { it == "co_${type.name}" || it.startsWith("io_${type.name}_") }.forEach { e.remove(it) }
+        e.apply()
+    }
+
+    /** يرتّب حسب قائمة محفوظة: المحفوظ أول بترتيبه، والباقي بعده بترتيبه الأصلي */
+    fun <T> applyOrder(list: List<T>, order: List<String>, key: (T) -> String): List<T> {
+        if (order.isEmpty()) return list
+        val pos = HashMap<String, Int>(order.size * 2).also { m -> order.forEachIndexed { i, k -> m[k] = i } }
+        return list.withIndex().sortedBy { pos[key(it.value)] ?: (order.size + it.index) }.map { it.value }
+    }
 }
