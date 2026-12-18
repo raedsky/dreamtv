@@ -496,4 +496,6 @@
     <string name="move_item_to_cat">Sender in ein anderes Paket verschieben</string>
     <string name="move_item_back">Zurück ins ursprüngliche Paket</string>
     <string name="moved_to">Verschoben nach: %1$s</string>
+    <string name="vod_unsupported_title">Dein Gerät kann dieses Video nicht anzeigen</string>
+    <string name="vod_unsupported_msg">Dieses Video ist %1$s — mehr, als dein Gerät darstellen kann. Ton läuft evtl., aber kein Bild. Probiere eine 1080p-Version oder ein 4K-fähiges Gerät.</string>
 </resources>

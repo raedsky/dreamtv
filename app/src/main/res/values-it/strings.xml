@@ -496,4 +496,6 @@
     <string name="move_item_to_cat">Sposta il canale in un altro pacchetto</string>
     <string name="move_item_back">Riporta al pacchetto originale</string>
     <string name="moved_to">Spostato in: %1$s</string>
+    <string name="vod_unsupported_title">Il dispositivo non può mostrare questo video</string>
+    <string name="vod_unsupported_msg">Questo video è %1$s, oltre le capacità del dispositivo. L\'audio può funzionare ma non l\'immagine. Prova una versione 1080p o un dispositivo 4K.</string>
 </resources>

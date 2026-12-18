@@ -373,8 +373,7 @@ class HomeActivity : BaseActivity() {
             setExpiry(tvExpiry, "—")
             return
         }
-        val user = if (p.kind == Profile.XTREAM) "  •  ${p.username}" else ""
-        tvAccount.text = getString(R.string.active_playlist, p.name.ifBlank { Prefs.defaultName(p) }) + user
+        tvAccount.text = getString(R.string.active_playlist, Prefs.displayName(p))
         setExpiry(tvExpiry, if (p.kind == Profile.XTREAM) {
             val exp = p.expiry
             if (exp != null) DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(exp * 1000))
@@ -542,7 +541,7 @@ class HomeActivity : BaseActivity() {
     private fun showPlaylistsDialog() {
         val list = app.prefs.profiles()
         val activeId = app.prefs.profile?.id
-        val names = list.map { (if (it.id == activeId) "✓  " else "     ") + it.name.ifBlank { Prefs.defaultName(it) } } +
+        val names = list.map { (if (it.id == activeId) "✓  " else "     ") + Prefs.displayName(it) } +
             ("＋  " + getString(R.string.add_playlist))
         AlertDialog.Builder(this)
             .setTitle(R.string.playlists)
@@ -553,7 +552,7 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun playlistOptions(p: Profile) {
-        val name = p.name.ifBlank { Prefs.defaultName(p) }
+        val name = Prefs.displayName(p)
         AlertDialog.Builder(this)
             .setTitle(name)
             .setItems(arrayOf(getString(R.string.use), getString(R.string.edit), getString(R.string.delete))) { _, which ->

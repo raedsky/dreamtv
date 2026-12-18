@@ -499,4 +499,6 @@ Pulsa OK otra vez para pantalla completa.</string>
     <string name="move_item_to_cat">Mover canal a otro paquete</string>
     <string name="move_item_back">Volver a su paquete original</string>
     <string name="moved_to">Movido a: %1$s</string>
+    <string name="vod_unsupported_title">Tu dispositivo no puede mostrar este vídeo</string>
+    <string name="vod_unsupported_msg">Este vídeo es %1$s, más de lo que tu dispositivo puede mostrar. Puede sonar pero sin imagen. Prueba una versión 1080p o un dispositivo compatible con 4K.</string>
 </resources>

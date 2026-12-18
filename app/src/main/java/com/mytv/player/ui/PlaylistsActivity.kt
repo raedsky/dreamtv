@@ -107,7 +107,7 @@ class PlaylistsActivity : BaseActivity() {
     }
 
     private fun options(p: Profile) {
-        val name = p.name.ifBlank { Prefs.defaultName(p) }
+        val name = Prefs.displayName(p)
         AlertDialog.Builder(this)
             .setTitle(name)
             .setItems(arrayOf(getString(R.string.use), getString(R.string.edit), getString(R.string.delete))) { _, which ->
@@ -167,7 +167,7 @@ class PlaylistsActivity : BaseActivity() {
             val p = list[position - 1]
             val active = p.id == app.prefs.profile?.id
             h.icon.text = if (active) "✓" else "▶"
-            h.name.text = p.name.ifBlank { Prefs.defaultName(p) }
+            h.name.text = Prefs.displayName(p)
             h.sub.isVisible = active
             h.sub.setText(R.string.active_now)
             h.itemView.setOnClickListener { use(p) }

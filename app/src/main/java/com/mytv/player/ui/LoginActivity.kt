@@ -272,7 +272,8 @@ class LoginActivity : BaseActivity() {
             Profile(Profile.M3U, id = id, m3uUrl = url)
         }
         val old = editingId?.let { eid -> App.instance.prefs.profiles().firstOrNull { it.id == eid } }
-        profile = profile.copy(name = old?.name?.takeIf { it.isNotBlank() } ?: Prefs.defaultName(profile))
+        // اسم الاشتراك = الاسم اللي كتبه (اسمه أو اسم السيرفر)، مو رقم الاشتراك
+        profile = profile.copy(name = old?.name?.takeIf { it.isNotBlank() && it != old.username } ?: custName)
 
         setBusy(true)
         lifecycleScope.launch {

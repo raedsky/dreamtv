@@ -496,4 +496,6 @@
     <string name="move_item_to_cat">চ্যানেল অন্য প্যাকেজে সরান</string>
     <string name="move_item_back">আসল প্যাকেজে ফেরত দিন</string>
     <string name="moved_to">সরানো হয়েছে: %1$s</string>
+    <string name="vod_unsupported_title">আপনার ডিভাইস এই ভিডিও দেখাতে পারছে না</string>
+    <string name="vod_unsupported_msg">এই ভিডিও %1$s, যা আপনার ডিভাইসের ক্ষমতার বেশি। শব্দ আসতে পারে কিন্তু ছবি আসবে না। 1080p ভার্সন বা 4K ডিভাইস চেষ্টা করুন।</string>
 </resources>

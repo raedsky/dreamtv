@@ -549,7 +549,7 @@ class PlayerActivity : BaseActivity() {
         if (isFinishing) {
             com.mytv.player.data.PLog.add("player closed (back)")
             com.mytv.player.data.PLog.send(this, "closed")
-            if (::tvTitle.isInitialized) { tvTitle.removeCallbacks(noFrameWatch); tvTitle.removeCallbacks(stallWatch) }
+            if (::tvTitle.isInitialized) { tvTitle.removeCallbacks(noFrameWatch); tvTitle.removeCallbacks(stallWatch); tvTitle.removeCallbacks(vodFrameWatch) }
             player?.release()
             player = null
         }
@@ -641,6 +641,33 @@ class PlayerActivity : BaseActivity() {
     // لما مفكّك الفيديو ما تحرّر من المعاينة بسرعة). نعيد إنشاء المشغّل من جديد.
     private var frameSeen = false
     private var hardRestarts = 0
+    /** فيلم/حلقة: الصوت يمشي بس الصورة ما طلعت (4K/HEVC أعلى من قدرة الجهاز) ⇒ نوضّح للمشترك بدل التعليق */
+    private var vodChecks = 0
+    private var vodWarned = false
+    private val vodFrameWatch: Runnable = object : Runnable {
+        override fun run() {
+            val p = player ?: return
+            if (isFinishing || frameSeen || PlayQueue.live || vodWarned) return
+            val hasVideo = p.currentTracks.groups.any { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
+            val unsupported = Players.videoUnsupported(p.currentTracks)
+            val audioOnly = hasVideo && p.currentPosition > 5_000
+            vodChecks++
+            if (unsupported || audioOnly || (hasVideo && vodChecks >= 5)) {
+                vodWarned = true
+                val fmt = p.videoFormat ?: p.currentTracks.groups.firstOrNull { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }?.getTrackFormat(0)
+                val q = fmt?.let { f -> (if (f.height >= 2000 || f.width >= 3800) "4K " else "") + (f.sampleMimeType?.substringAfter('/')?.uppercase() ?: "") }.orEmpty().trim()
+                com.mytv.player.data.PLog.add("VOD no picture: $q pos=${p.currentPosition}")
+                com.mytv.player.data.PLog.send(this@PlayerActivity, "vod no picture $q")
+                AlertDialog.Builder(this@PlayerActivity)
+                    .setTitle(R.string.vod_unsupported_title)
+                    .setMessage(getString(R.string.vod_unsupported_msg, q.ifBlank { "4K" }))
+                    .setPositiveButton(android.R.string.ok, null).show()
+                return
+            }
+            tvTitle.postDelayed(this, 6_000)
+        }
+    }
+
     private val noFrameWatch = Runnable {
         val p = player ?: return@Runnable
         if (isFinishing || frameSeen || !PlayQueue.live) return@Runnable
@@ -965,6 +992,8 @@ class PlayerActivity : BaseActivity() {
         frameSeen = false
         tvTitle.removeCallbacks(noFrameWatch)
         if (PlayQueue.live) tvTitle.postDelayed(noFrameWatch, 9_000)
+        tvTitle.removeCallbacks(vodFrameWatch); vodChecks = 0; vodWarned = false
+        if (!PlayQueue.live) tvTitle.postDelayed(vodFrameWatch, 12_000)
         com.mytv.player.data.PLog.add("play: ${e.title} · ${com.mytv.player.data.PLog.safeUrl(e.url)}")
         pendingSeek = -1
         playingUrl = e.url

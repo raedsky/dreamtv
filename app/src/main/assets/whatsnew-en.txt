@@ -1,2 +1,4 @@
-• Move a channel or a whole package into another package
-• A banner on the home screen when support replies
+• Big subscriptions: movies and series load without freezing
+• The playlist shows your name instead of the subscription number
+• Turning subtitles off hides them completely
+• Clear notice when a 4K video is beyond the device

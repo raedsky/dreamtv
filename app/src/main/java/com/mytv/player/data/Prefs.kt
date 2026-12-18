@@ -220,5 +220,12 @@ class Prefs(context: Context) {
         fun defaultName(p: Profile): String =
             // لا نعرض الهوست للمستخدم — اسم المستخدم فقط
             if (p.kind == Profile.XTREAM) p.username.ifBlank { "Xtream" } else "M3U"
+
+        /** الاسم اللي يظهر للاشتراك: الاسم اللي كتبه المشترك (اسمه أو اسم السيرفر) بدل رقم الاشتراك */
+        fun displayName(p: Profile): String {
+            val n = p.name.trim()
+            if (n.isNotEmpty() && n != p.username) return n
+            return com.mytv.player.App.instance.prefs.custName.trim().ifBlank { defaultName(p) }
+        }
     }
 }

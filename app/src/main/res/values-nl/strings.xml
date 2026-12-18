@@ -496,4 +496,6 @@
     <string name="move_item_to_cat">Zender naar ander pakket verplaatsen</string>
     <string name="move_item_back">Terug naar oorspronkelijk pakket</string>
     <string name="moved_to">Verplaatst naar: %1$s</string>
+    <string name="vod_unsupported_title">Je apparaat kan deze video niet tonen</string>
+    <string name="vod_unsupported_msg">Deze video is %1$s, meer dan je apparaat kan weergeven. Geluid werkt mogelijk, beeld niet. Probeer een 1080p-versie of een 4K-apparaat.</string>
 </resources>

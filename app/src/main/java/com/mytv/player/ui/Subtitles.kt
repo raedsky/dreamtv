@@ -54,6 +54,7 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
     fun autoLoad(player: ExoPlayer) {
         val e = PlayQueue.current ?: return
         if (e.url in off) {
+            playerView.subtitleView?.visibility = android.view.View.GONE
             // وقّفها المشترك: نتأكد إنها مطفية (المشغّل الجديد بعد انقطاع يرجّع الترجمة الافتراضية)
             if (C.TRACK_TYPE_TEXT !in player.trackSelectionParameters.disabledTrackTypes)
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
@@ -67,6 +68,7 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
             for (i in 0 until g.length) {
                 val l = g.getTrackFormat(i).language?.lowercase() ?: continue
                 if (l == want || l.startsWith("$want-") || (want == "ar" && l == "ara") || (want == "en" && l == "eng")) {
+                    playerView.subtitleView?.visibility = android.view.View.VISIBLE
                     player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                         .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                         .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i)).build()
@@ -137,6 +139,7 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
             labels += "🎬  " + (f.label ?: f.language?.let { langName(it) } ?: act.getString(R.string.subs_embedded))
             actions += {
                 PlayQueue.current?.let { off.remove(it.url) }
+                playerView.subtitleView?.visibility = android.view.View.VISIBLE
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                     .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i)).build()
@@ -161,6 +164,8 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
             .clearOverridesOfType(C.TRACK_TYPE_TEXT)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
         playerView.subtitleView?.setCues(emptyList())
+        // نخفي مكان الترجمة نفسه (بعض الملفات فيها ترجمة مدمجة CC ما تنطفي من المسار)
+        playerView.subtitleView?.visibility = android.view.View.GONE
         if (e != null) {
             off.add(e.url)
             // ترجمة منزّلة: نشيل الملف من الفيديو نفسه ونكمل من نفس المكان (عشان ما ترجع)
@@ -215,6 +220,7 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
         val sub = MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(file))
             .setMimeType(mime).setLanguage(lang).setSelectionFlags(C.SELECTION_FLAG_DEFAULT or C.SELECTION_FLAG_FORCED).build()
         val item = Players.mediaItem(url).buildUpon().setSubtitleConfigurations(listOf(sub)).build()
+        playerView.subtitleView?.visibility = android.view.View.VISIBLE
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
             .clearOverridesOfType(C.TRACK_TYPE_TEXT)

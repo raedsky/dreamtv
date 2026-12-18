@@ -496,4 +496,6 @@
     <string name="move_item_to_cat">चैनल को दूसरे पैकेज में डालें</string>
     <string name="move_item_back">मूल पैकेज में वापस करें</string>
     <string name="moved_to">यहां ले जाया गया: %1$s</string>
+    <string name="vod_unsupported_title">आपका डिवाइस यह वीडियो नहीं दिखा सकता</string>
+    <string name="vod_unsupported_msg">यह वीडियो %1$s है, जो आपके डिवाइस की क्षमता से ज़्यादा है। आवाज़ आ सकती है पर तस्वीर नहीं। 1080p वर्ज़न या 4K डिवाइस आज़माएं।</string>
 </resources>

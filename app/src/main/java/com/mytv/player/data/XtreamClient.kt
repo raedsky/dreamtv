@@ -65,38 +65,110 @@ class XtreamClient(
         }
     }
 
+    /**
+     * كل العناصر. نقرأ الرد عنصر عنصر (بدون ما نحمّل كل الرد في الذاكرة) — الاشتراكات الكبيرة
+     * (عشرات الآلاف من الأفلام) كانت تعلّق التطبيق أو تطلع «رد غير صالح».
+     * لو السيرفر رفض/قطع القائمة الكاملة: نجيبها باقة باقة.
+     */
     fun streams(type: ContentType): List<StreamItem> {
         val action = when (type) {
             ContentType.LIVE -> "get_live_streams"
             ContentType.MOVIE -> "get_vod_streams"
             ContentType.SERIES -> "get_series"
         }
-        val arr = request(action).takeIf { it.isJsonArray }?.asJsonArray ?: return emptyList()
-        return arr.mapNotNull { e ->
-            val o = e.takeIf { it.isJsonObject }?.asJsonObject ?: return@mapNotNull null
-            val name = o.str("name") ?: ""
-            val cat = o.str("category_id") ?: ""
-            when (type) {
-                ContentType.LIVE -> {
-                    val id = o.str("stream_id") ?: return@mapNotNull null
-                    val arch = if (o.str("tv_archive") == "1") (o.str("tv_archive_duration")?.toIntOrNull() ?: 1).coerceAtLeast(1) else 0
-                    StreamItem("L:$id", id, name, o.str("stream_icon"), cat, type,
-                        "$base/live/$user/$pass/$id.$liveExt", o.str("added")?.toLongOrNull() ?: 0,
-                        num = o.str("num")?.toIntOrNull() ?: 0, archive = arch,
-                        epgId = o.str("epg_channel_id")?.takeIf { it.isNotBlank() })
+        val firstErr: Throwable = try {
+            val out = ArrayList<StreamItem>(4096)
+            requestEach(action, "") { o -> toItem(type, o)?.let { out += it } }
+            return out
+        } catch (e: OutOfMemoryError) { e } catch (e: IOException) { e }
+        // خطة ثانية: باقة باقة (أخف على السيرفر والجهاز)
+        val cats = try { categories(type) } catch (_: Exception) { emptyList() }
+        if (cats.isEmpty()) throw (firstErr as? IOException ?: IOException("Invalid server response"))
+        val out = ArrayList<StreamItem>(4096)
+        val seen = HashSet<String>()
+        var ok = 0
+        for (c in cats) {
+            try {
+                requestEach(action, "&category_id=" + enc(c.id)) { o ->
+                    toItem(type, o)?.let { if (seen.add(it.key)) out += it }
                 }
-                ContentType.MOVIE -> {
-                    val id = o.str("stream_id") ?: return@mapNotNull null
-                    val ext = o.str("container_extension")?.takeIf { it.isNotBlank() } ?: "mp4"
-                    StreamItem("M:$id", id, name, o.str("stream_icon"), cat, type,
-                        "$base/movie/$user/$pass/$id.$ext", o.str("added")?.toLongOrNull() ?: 0,
-                        rating = rating(o))
+                ok++
+            } catch (_: Exception) {
+            } catch (_: OutOfMemoryError) { break }
+        }
+        if (ok == 0) throw (firstErr as? IOException ?: IOException("Invalid server response"))
+        return out
+    }
+
+    /** يقرأ مصفوفة JSON من السيرفر عنصر عنصر */
+    private fun requestEach(action: String, extra: String, onItem: (JsonObject) -> Unit) {
+        val url = buildString {
+            append(base).append("/player_api.php?username=").append(enc(user))
+            append("&password=").append(enc(pass))
+            append("&action=").append(action)
+            append(extra)
+        }
+        http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+            if (!resp.isSuccessful) throw IOException("HTTP ${resp.code}")
+            val body = resp.body ?: throw IOException("Empty response")
+            try {
+                com.google.gson.stream.JsonReader(body.charStream()).use { r ->
+                    r.isLenient = true
+                    when (r.peek()) {
+                        com.google.gson.stream.JsonToken.BEGIN_ARRAY -> {
+                            r.beginArray()
+                            while (r.hasNext()) {
+                                val e = JsonParser.parseReader(r)
+                                if (e.isJsonObject) onItem(e.asJsonObject)
+                            }
+                            r.endArray()
+                        }
+                        // بعض السيرفرات ترجع كائن {id: {...}} بدل مصفوفة
+                        com.google.gson.stream.JsonToken.BEGIN_OBJECT -> {
+                            r.beginObject()
+                            while (r.hasNext()) {
+                                r.nextName()
+                                val e = JsonParser.parseReader(r)
+                                if (e.isJsonObject) onItem(e.asJsonObject)
+                            }
+                            r.endObject()
+                        }
+                        else -> throw IOException("Invalid server response")
+                    }
                 }
-                ContentType.SERIES -> {
-                    val id = o.str("series_id") ?: return@mapNotNull null
-                    StreamItem("S:$id", id, name, o.str("cover"), cat, type, null,
-                        o.str("last_modified")?.toLongOrNull() ?: 0, rating = rating(o))
-                }
+            } catch (e: IOException) {
+                throw IOException("Invalid server response")
+            } catch (e: com.google.gson.JsonParseException) {
+                throw IOException("Invalid server response")
+            } catch (e: IllegalStateException) {
+                throw IOException("Invalid server response")
+            }
+        }
+    }
+
+    private fun toItem(type: ContentType, o: JsonObject): StreamItem? {
+        val name = o.str("name") ?: ""
+        val cat = o.str("category_id") ?: ""
+        return when (type) {
+            ContentType.LIVE -> {
+                val id = o.str("stream_id") ?: return null
+                val arch = if (o.str("tv_archive") == "1") (o.str("tv_archive_duration")?.toIntOrNull() ?: 1).coerceAtLeast(1) else 0
+                StreamItem("L:$id", id, name, o.str("stream_icon"), cat, type,
+                    "$base/live/$user/$pass/$id.$liveExt", o.str("added")?.toLongOrNull() ?: 0,
+                    num = o.str("num")?.toIntOrNull() ?: 0, archive = arch,
+                    epgId = o.str("epg_channel_id")?.takeIf { it.isNotBlank() })
+            }
+            ContentType.MOVIE -> {
+                val id = o.str("stream_id") ?: return null
+                val ext = o.str("container_extension")?.takeIf { it.isNotBlank() } ?: "mp4"
+                StreamItem("M:$id", id, name, o.str("stream_icon"), cat, type,
+                    "$base/movie/$user/$pass/$id.$ext", o.str("added")?.toLongOrNull() ?: 0,
+                    rating = rating(o))
+            }
+            ContentType.SERIES -> {
+                val id = o.str("series_id") ?: return null
+                StreamItem("S:$id", id, name, o.str("cover"), cat, type, null,
+                    o.str("last_modified")?.toLongOrNull() ?: 0, rating = rating(o))
             }
         }
     }

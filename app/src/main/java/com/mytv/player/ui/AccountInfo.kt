@@ -27,7 +27,7 @@ object AccountInfo {
         }
         if (p == null) lines += act.getString(R.string.no_playlist)
         else {
-            lines += act.getString(R.string.active_playlist, p.name.ifBlank { Prefs.defaultName(p) })
+            lines += act.getString(R.string.active_playlist, Prefs.displayName(p))
             if (p.kind == Profile.XTREAM) {
                 lines += act.getString(R.string.username) + ": " + p.username
                 lines += act.getString(R.string.password) + ": " + p.password

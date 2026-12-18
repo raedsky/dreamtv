@@ -496,4 +496,6 @@
     <string name="move_item_to_cat">چینل کو دوسرے پیکج میں منتقل کریں</string>
     <string name="move_item_back">اصل پیکج میں واپس کریں</string>
     <string name="moved_to">منتقل ہو گیا: %1$s</string>
+    <string name="vod_unsupported_title">آپ کی ڈیوائس یہ ویڈیو نہیں دکھا سکتی</string>
+    <string name="vod_unsupported_msg">یہ ویڈیو %1$s ہے، جو آپ کی ڈیوائس کی صلاحیت سے زیادہ ہے۔ آواز آ سکتی ہے مگر تصویر نہیں۔ 1080p ورژن یا 4K والی ڈیوائس آزمائیں۔</string>
 </resources>

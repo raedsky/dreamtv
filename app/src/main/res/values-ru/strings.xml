@@ -496,4 +496,6 @@
     <string name="move_item_to_cat">Переместить канал в другой пакет</string>
     <string name="move_item_back">Вернуть в исходный пакет</string>
     <string name="moved_to">Перемещено в: %1$s</string>
+    <string name="vod_unsupported_title">Устройство не может показать это видео</string>
+    <string name="vod_unsupported_msg">Это видео в %1$s — выше возможностей устройства. Звук может идти, а изображения не будет. Попробуйте версию 1080p или устройство с 4K.</string>
 </resources>
