@@ -13,7 +13,7 @@ import base64, datetime as dt, html, json, os, pathlib, sys, urllib.request, zon
 HERE = pathlib.Path(__file__).resolve().parent
 TZ = zoneinfo.ZoneInfo("Asia/Riyadh")
 SPORTS_URL = os.environ.get("SPORTS_URL", "https://skytv.online/panel/sports_api.php")
-APP_LINK = os.environ.get("APP_LINK", "skytv.online/dreamtv")
+APP_LINK = os.environ.get("APP_LINK", "dreamtv.ink")
 APP_CODE = os.environ.get("APP_CODE", "2528121")
 UA = {"User-Agent": "Mozilla/5.0 DreamTV-Poster"}
 
