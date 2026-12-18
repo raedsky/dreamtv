@@ -502,6 +502,6 @@
     <string name="move_item_to_cat">Move channel to another package</string>
     <string name="move_item_back">Return to its original package</string>
     <string name="moved_to">Moved to: %1$s</string>
-    <string name="vod_unsupported_title">Your device can't show this video</string>
-    <string name="vod_unsupported_msg">This video is %1$s — higher than what your device can display. Sound may play but the picture won't. Try a 1080p version of the same title, or play it on a 4K-capable device.</string>
+    <string name="vod_unsupported_title">Your device can\'t show this video</string>
+    <string name="vod_unsupported_msg">This video is %1$s — higher than what your device can display. Sound may play but the picture won\'t. Try a 1080p version of the same title, or play it on a 4K-capable device.</string>
 </resources>
