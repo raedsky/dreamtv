@@ -144,6 +144,10 @@ class Prefs(context: Context) {
     var seenTicketMsg: Long
         get() = sp.getLong("seen_ticket", 0L)
         set(v) { sp.edit().putLong("seen_ticket", v).apply() }
+    /** فيه رد من الدعم ما انقرأ (يظهر شريط تنبيه في الرئيسية لين يفتح الدعم) */
+    var ticketUnread: Boolean
+        get() = sp.getBoolean("ticket_unread", false)
+        set(v) { sp.edit().putBoolean("ticket_unread", v).apply() }
 
     var audioLang: String?
         get() = sp.getString("audio_lang", null)

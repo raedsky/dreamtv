@@ -1,2 +1,2 @@
-• Turning subtitles off now really stops them
-• Match mode panel works with the remote (arrows switch tabs, down scrolls)
+• Move a channel or a whole package into another package
+• A banner on the home screen when support replies

@@ -52,6 +52,7 @@ class SupportActivity : BaseActivity() {
     private var tickets: List<Ticket> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        App.instance.prefs.ticketUnread = false
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

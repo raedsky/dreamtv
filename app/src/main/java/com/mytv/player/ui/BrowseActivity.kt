@@ -85,10 +85,23 @@ class BrowseActivity : BaseActivity() {
             raw0.items.filter { it.categoryId !in lockedIds })
         val hc = app.groups.hiddenCategories(type).keys
         val hi = app.groups.hiddenItems(type).keys
-        if (hc.isEmpty() && hi.isEmpty()) return raw
+        // النقل: قنوات لباقة ثانية + باقات مدموجة في باقة ثانية
+        val moved = app.groups.movedItems(type)
+        val merged = app.groups.mergedCategories(type)
+        val rawM = if (moved.isEmpty() && merged.isEmpty()) raw else {
+            val ids = raw.categories.map { it.id }.toHashSet()
+            fun target(cat: String): String = merged[cat]?.takeIf { it in ids } ?: cat
+            Repository.Content(
+                raw.categories.filter { c -> merged[c.id]?.let { it !in ids } ?: true },
+                raw.items.map { item ->
+                    val to = moved[item.key]?.takeIf { c -> c in ids }?.let { c -> target(c) } ?: target(item.categoryId)
+                    if (to == item.categoryId) item else item.copy(categoryId = to)
+                })
+        }
+        if (hc.isEmpty() && hi.isEmpty()) return rawM
         return Repository.Content(
-            raw.categories.filter { it.id !in hc },
-            raw.items.filter { it.key !in hi && it.categoryId !in hc }
+            rawM.categories.filter { it.id !in hc },
+            rawM.items.filter { it.key !in hi && it.categoryId !in hc }
         )
     }
 
@@ -385,8 +398,11 @@ class BrowseActivity : BaseActivity() {
             Kind.SERVER -> AlertDialog.Builder(this)
                 .setTitle(row.name)
                 .setItems(arrayOf(getString(R.string.add_category_to_group, row.name), getString(R.string.hide_category),
-                    "↕  " + getString(R.string.move_category))) { _, which ->
+                    "↕  " + getString(R.string.move_category), "📦  " + getString(R.string.merge_category)) +
+                    (if (app.groups.mergedCategories(type).containsValue(row.id)) arrayOf("↩  " + getString(R.string.unmerge_categories)) else emptyArray())) { _, which ->
                     if (which == 2) { moveCategory(row); return@setItems }
+                    if (which == 3) { mergeCategory(row); return@setItems }
+                    if (which == 4) { unmergeCategories(row); return@setItems }
                     if (which == 0) {
                         // إضافة كل عناصر التصنيف إلى قروب خاص دفعة واحدة
                         val keys = content?.items?.filter { it.categoryId == row.id }?.map { it.key } ?: return@setItems
@@ -433,6 +449,40 @@ class BrowseActivity : BaseActivity() {
             }
             .setNegativeButton(R.string.done, null)
             .show()
+    }
+
+    /** قائمة باقات السيرفر يختار منها (للنقل) */
+    private fun chooseCategory(title: String, exclude: String?, onPick: (com.mytv.player.data.Category) -> Unit) {
+        val c = content ?: return
+        val cats = app.groups.applyOrder(c.categories, app.groups.categoryOrder(type)) { it.id }.filter { it.id != exclude }
+        if (cats.isEmpty()) return
+        AlertDialog.Builder(this).setTitle(title)
+            .setItems(cats.map { it.name }.toTypedArray()) { _, w -> onPick(cats[w]) }
+            .setNegativeButton(R.string.cancel, null).show()
+    }
+
+    /** نقل الباقة كاملة داخل باقة ثانية (تختفي وقنواتها تصير في الثانية) */
+    private fun mergeCategory(row: CategoryRow) {
+        chooseCategory(getString(R.string.merge_category), exclude = row.id) { cat ->
+            app.groups.mergeCategoryInto(type, row.id, cat.id)
+            if (current?.key == row.key) current = CategoryRow(Kind.SERVER, cat.id, cat.name, 0)
+            reapplyHidden()
+            Toast.makeText(this, getString(R.string.moved_to, cat.name), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** فصل الباقات اللي اندمجت في هالباقة (ترجع لحالها) */
+    private fun unmergeCategories(row: CategoryRow) {
+        val raw = rawContent ?: return
+        val ids = app.groups.mergedCategories(type).filterValues { it == row.id }.keys.toList()
+        val names = ids.map { id -> raw.categories.firstOrNull { it.id == id }?.name ?: id }
+        if (ids.isEmpty()) return
+        AlertDialog.Builder(this).setTitle(R.string.unmerge_categories)
+            .setItems((listOf("✔  " + getString(R.string.unmerge_all)) + names).toTypedArray()) { _, w ->
+                if (w == 0) ids.forEach { app.groups.mergeCategoryInto(type, it, null) }
+                else app.groups.mergeCategoryInto(type, ids[w - 1], null)
+                reapplyHidden()
+            }.setNegativeButton(R.string.cancel, null).show()
     }
 
     private fun moveCategory(row: CategoryRow) {
@@ -503,6 +553,8 @@ class BrowseActivity : BaseActivity() {
         val hideIndex = labels.size
         labels += getString(R.string.hide_item)
         val moveIndex = if (current?.kind == Kind.SERVER && etSearch.text.isNullOrBlank()) labels.size.also { labels += "↕  " + getString(R.string.move_item) } else -1
+        val toCatIndex = labels.size.also { labels += "📦  " + getString(R.string.move_item_to_cat) }
+        val backIndex = if (app.groups.movedItems(type).containsKey(item.key)) labels.size.also { labels += "↩  " + getString(R.string.move_item_back) } else -1
 
         AlertDialog.Builder(this)
             .setTitle(item.name)
@@ -515,6 +567,12 @@ class BrowseActivity : BaseActivity() {
                     1 -> chooseGroups(item)
                     infoIndex -> showImageInfo(item)
                     moveIndex -> moveItem(item)
+                    toCatIndex -> chooseCategory(getString(R.string.move_item_to_cat), exclude = item.categoryId) { cat ->
+                        app.groups.moveItemTo(type, item.key, cat.id)
+                        reapplyHidden()
+                        Toast.makeText(this, getString(R.string.moved_to, cat.name), Toast.LENGTH_SHORT).show()
+                    }
+                    backIndex -> { app.groups.moveItemTo(type, item.key, null); reapplyHidden() }
                     hideIndex -> {
                         app.groups.setItemHidden(type, item.key, item.name, true)
                         reapplyHidden()

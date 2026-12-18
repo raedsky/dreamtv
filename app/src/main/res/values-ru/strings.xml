@@ -489,4 +489,11 @@
     <string name="move_last">В конец</string>
     <string name="move_to_number">На номер…</string>
     <string name="done">Готово</string>
+    <string name="support_badge">💬 Новое сообщение от поддержки — нажмите, чтобы прочитать</string>
+    <string name="merge_category">Переместить пакет в другой</string>
+    <string name="unmerge_categories">Разделить объединённые пакеты</string>
+    <string name="unmerge_all">Разделить все</string>
+    <string name="move_item_to_cat">Переместить канал в другой пакет</string>
+    <string name="move_item_back">Вернуть в исходный пакет</string>
+    <string name="moved_to">Перемещено в: %1$s</string>
 </resources>

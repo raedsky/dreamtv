@@ -101,6 +101,7 @@ class HomeActivity : BaseActivity() {
         if (themeShown != null && themeShown != com.mytv.player.data.Themes.current.id) { recreate(); return }
         if (layoutShown != null && layoutShown != HomeLayouts.current) { recreate(); return }
         HomeLayouts.setup(this)
+        showSupportBadge()
         val qr = RemoteControl.homeQr(this)
         findViewById<android.widget.ImageView>(R.id.ivRemoteQr)?.setImageBitmap(qr)
         findViewById<View>(R.id.btnRemote)?.visibility = if (qr != null) View.VISIBLE else View.GONE
@@ -424,6 +425,40 @@ class HomeActivity : BaseActivity() {
             .setMessage(msg)
             .setPositiveButton(android.R.string.ok, null)
             .show()
+    }
+
+    private var supportBadge: android.widget.TextView? = null
+
+    /** شريط «رسالة جديدة من الدعم الفني» أعلى الرئيسية — يبقى لين يفتح الدعم */
+    fun showSupportBadge() {
+        val show = App.instance.prefs.ticketUnread
+        if (!show) { supportBadge?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }; supportBadge = null; return }
+        if (supportBadge != null) return
+        val root = findViewById<android.widget.FrameLayout>(android.R.id.content) ?: return
+        val d = resources.displayMetrics.density
+        val tv = android.widget.TextView(this).apply {
+            text = getString(R.string.support_badge)
+            setTextColor(android.graphics.Color.WHITE); textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding((22 * d).toInt(), (10 * d).toInt(), (22 * d).toInt(), (10 * d).toInt())
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 40 * d; setColor(0xFFE11D48.toInt()); setStroke((2 * d).toInt(), 0x00FFFFFF)
+            }
+            elevation = 12 * d
+            isFocusable = true; isClickable = true
+            setOnFocusChangeListener { v, f ->
+                (v.background as? android.graphics.drawable.GradientDrawable)?.setStroke((3 * d).toInt(), if (f) android.graphics.Color.WHITE else 0x00FFFFFF)
+                v.scaleX = if (f) 1.06f else 1f; v.scaleY = v.scaleX
+            }
+            setOnClickListener { SupportActivity.open(this@HomeActivity) }
+        }
+        root.addView(tv, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL).apply {
+            topMargin = (14 * d).toInt()
+        })
+        supportBadge = tv
+        // نومض الشريط شوي عشان ينتبه له
+        tv.alpha = 0f; tv.animate().alpha(1f).setDuration(400).start()
     }
 
     /** تذكير نهاية التجربة مع QR الدفع (مرة باليوم) */

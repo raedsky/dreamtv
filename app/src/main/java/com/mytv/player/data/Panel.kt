@@ -159,6 +159,8 @@ object Panel {
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             val front = App.instance.resumed
             if (front is com.mytv.player.ui.SupportActivity) { front.reload(); return@post }
+            prefs.ticketUnread = true
+            (front as? com.mytv.player.ui.HomeActivity)?.showSupportBadge()
             com.mytv.player.ui.Notifier.show(ctx, ctx.getString(com.mytv.player.R.string.support_reply_title),
                 ctx.getString(com.mytv.player.R.string.support_reply_body),
                 android.content.Intent(ctx, com.mytv.player.ui.SupportActivity::class.java), ctx.getString(com.mytv.player.R.string.open))

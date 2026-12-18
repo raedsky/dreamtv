@@ -185,4 +185,27 @@ class GroupStore(context: Context, suffix: String = "") {
         val pos = HashMap<String, Int>(order.size * 2).also { m -> order.forEachIndexed { i, k -> m[k] = i } }
         return list.withIndex().sortedBy { pos[key(it.value)] ?: (order.size + it.index) }.map { it.value }
     }
+
+    // ---------- نقل قناة أو باقة كاملة إلى باقة ثانية (غير المفضلة والقروبات) ----------
+
+    /** قناة منقولة: key -> id الباقة الجديدة */
+    fun movedItems(type: ContentType): LinkedHashMap<String, String> = readMap("im_${type.name}")
+    /** باقة مدموجة في باقة ثانية: id -> id الباقة الجديدة */
+    fun mergedCategories(type: ContentType): LinkedHashMap<String, String> = readMap("cm_${type.name}")
+
+    fun moveItemTo(type: ContentType, key: String, catId: String?) {
+        val m = movedItems(type); if (catId == null) m.remove(key) else m[key] = catId
+        sp.edit().putString("im_${type.name}", gson.toJson(m)).apply()
+    }
+
+    fun mergeCategoryInto(type: ContentType, id: String, target: String?) {
+        val m = mergedCategories(type)
+        if (target == null) m.remove(id) else {
+            m[id] = target
+            // اللي كانت مدموجة في هالباقة تروح معها للجديدة (ما نخلي سلسلة)
+            for ((k, v) in m.entries.toList()) if (v == id) m[k] = target
+            m.remove(target)
+        }
+        sp.edit().putString("cm_${type.name}", gson.toJson(m)).apply()
+    }
 }
