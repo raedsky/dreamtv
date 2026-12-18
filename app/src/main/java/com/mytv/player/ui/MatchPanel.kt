@@ -56,6 +56,8 @@ class MatchPanel(private val act: PlayerActivity, private val root: FrameLayout,
     private fun px(v: Int) = (v * d).toInt()
     private var panel: LinearLayout? = null
     private lateinit var body: LinearLayout
+    private lateinit var scroll: ScrollView
+    private lateinit var closeBtn: TextView
     private lateinit var scoreLine: TextView
     private lateinit var sub: TextView
     private val tabs = ArrayList<TextView>()
@@ -79,7 +81,7 @@ class MatchPanel(private val act: PlayerActivity, private val root: FrameLayout,
                 delay(45_000)
             }
         }
-        tabs.getOrNull(tab)?.requestFocus()
+        panel?.post { tabs.getOrNull(tab)?.requestFocus() }
     }
 
     fun hide() {
@@ -96,6 +98,40 @@ class MatchPanel(private val act: PlayerActivity, private val root: FrameLayout,
             if (e.action == KeyEvent.ACTION_UP) hide()
             return true
         }
+        val f = act.currentFocus
+        // التحديد لازم يكون داخل اللوحة (مو على المشغّل)
+        if (f == null || !isInside(f)) {
+            if (e.action == KeyEvent.ACTION_DOWN) tabs.getOrNull(tab)?.requestFocus()
+            return true
+        }
+        if (e.action != KeyEvent.ACTION_DOWN) return false
+        val onTabs = f in tabs
+        when (e.keyCode) {
+            // فوق/تحت على التبويبات: تمرير المحتوى، وتحت بعد آخره ينزل لزر الإغلاق
+            KeyEvent.KEYCODE_DPAD_DOWN -> if (onTabs) {
+                if (scroll.canScrollVertically(1)) scroll.smoothScrollBy(0, px(160)) else closeBtn.requestFocus()
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                if (f === closeBtn) { tabs.getOrNull(tab)?.requestFocus(); return true }
+                if (onTabs) { scroll.smoothScrollBy(0, -px(160)); return true }
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> if (onTabs) {
+                // يمين/يسار بين التبويبات حسب ترتيبها على الشاشة
+                val rtl = panel?.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val next = (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) != rtl
+                val i = (tabs.indexOf(f) + (if (next) 1 else -1)).coerceIn(0, tabs.size - 1)
+                tabs[i].requestFocus()
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun isInside(v: View): Boolean {
+        var p: android.view.ViewParent? = v.parent
+        if (v === panel) return true
+        while (p != null) { if (p === panel) return true; p = p.parent }
         return false
     }
 
@@ -125,14 +161,19 @@ class MatchPanel(private val act: PlayerActivity, private val root: FrameLayout,
                 text = act.getString(r); textSize = 14f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
                 setPadding(px(4), px(8), px(4), px(8)); isFocusable = true; isClickable = true
                 setOnClickListener { tab = i; render() }
-                setOnFocusChangeListener { _, f -> if (f && tab != i) { tab = i; render() } }
+                setOnFocusChangeListener { v, f ->
+                    if (f && tab != i) { tab = i; render() }
+                    v.alpha = if (f || tab == i) 1f else 0.75f
+                    v.scaleX = if (f) 1.06f else 1f; v.scaleY = v.scaleX
+                }
             }
             tabs += t
             bar.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = px(4) })
         }
         p.addView(bar)
         body = LinearLayout(act).apply { orientation = LinearLayout.VERTICAL; setPadding(0, px(10), 0, px(10)) }
-        val sc = ScrollView(act).apply { isFocusable = false; addView(body) }
+        val sc = ScrollView(act).apply { isFocusable = false; descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS; addView(body) }
+        scroll = sc
         p.addView(sc, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         val close = TextView(act).apply {
             text = act.getString(R.string.mp_close); textSize = 14f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
@@ -140,6 +181,7 @@ class MatchPanel(private val act: PlayerActivity, private val root: FrameLayout,
             background = pill(false); setOnClickListener { hide() }
             setOnFocusChangeListener { v, f -> v.background = pill(f) }
         }
+        closeBtn = close
         p.addView(close)
         root.addView(p, FrameLayout.LayoutParams(pw, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END))
         panel = p

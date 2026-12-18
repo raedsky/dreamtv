@@ -1027,6 +1027,8 @@ class PlayerActivity : BaseActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // لوحة «وضع المباراة»: الرجوع يقفلها (والأسهم بين تبويباتها)
         if (matchPanel?.onKey(event) == true) return true
+        // اللوحة مفتوحة: الأسهم وOK للوحة نفسها (مو تقليب القنوات)
+        if (matchPanel?.isShown == true) return super.dispatchKeyEvent(event)
         // قائمة القنوات الجانبية مفتوحة: الأسهم تتحرك فيها، والرجوع يقفلها
         if (::channels.isInitialized && channels.isShown) {
             if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {

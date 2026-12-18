@@ -44,12 +44,21 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
     /** الروابط اللي جرّبنا لها الترجمة التلقائية (مرة وحدة لكل فيديو) */
     private val autoTried = HashSet<String>()
 
+    /** الفيديوهات اللي المشترك وقّف ترجمتها — ما نرجّعها لحالها (حتى لو انعاد تشغيل المشغّل) */
+    private val off = HashSet<String>()
+
     /**
      * ترجمة تلقائية: إذا الفيديو ما فيه ترجمة باللغة المطلوبة نبحث وننزّل أول ترجمة مناسبة.
      * تُستدعى لما تجهز مسارات الفيديو.
      */
     fun autoLoad(player: ExoPlayer) {
         val e = PlayQueue.current ?: return
+        if (e.url in off) {
+            // وقّفها المشترك: نتأكد إنها مطفية (المشغّل الجديد بعد انقطاع يرجّع الترجمة الافتراضية)
+            if (C.TRACK_TYPE_TEXT !in player.trackSelectionParameters.disabledTrackTypes)
+                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
+            return
+        }
         if (PlayQueue.live || e.url in chosen || !autoTried.add(e.url)) return
         val want = SubStyle.autoLang() ?: return
         // فيه ترجمة مدمجة بنفس اللغة؟ نشغّلها وخلاص
@@ -127,6 +136,7 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
             val f = g.getTrackFormat(i)
             labels += "🎬  " + (f.label ?: f.language?.let { langName(it) } ?: act.getString(R.string.subs_embedded))
             actions += {
+                PlayQueue.current?.let { off.remove(it.url) }
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                     .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i)).build()
@@ -146,13 +156,26 @@ class Subtitles(private val act: PlayerActivity, private val playerView: PlayerV
     }
 
     private fun disable(player: ExoPlayer) {
+        val e = PlayQueue.current
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
-        PlayQueue.current?.let { chosen.remove(it.url) }
+        playerView.subtitleView?.setCues(emptyList())
+        if (e != null) {
+            off.add(e.url)
+            // ترجمة منزّلة: نشيل الملف من الفيديو نفسه ونكمل من نفس المكان (عشان ما ترجع)
+            if (chosen.remove(e.url) != null) {
+                val pos = player.currentPosition
+                player.setMediaItem(Players.mediaItem(e.url), pos)
+                player.prepare(); player.playWhenReady = true
+            }
+        }
+        Toast.makeText(act, R.string.subs_off, Toast.LENGTH_SHORT).show()
     }
 
     private fun load(player: ExoPlayer, item: Item, silent: Boolean = false) {
         val e = PlayQueue.current ?: return
+        if (!silent) off.remove(e.url)
         if (!silent) Toast.makeText(act, R.string.subs_loading, Toast.LENGTH_SHORT).show()
         act.lifecycleScope.launch {
             var quota = false

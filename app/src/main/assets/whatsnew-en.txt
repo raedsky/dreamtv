@@ -1,3 +1,2 @@
-• Skip 10 seconds forward/back with the arrows in movies and series
-• Move packages and channels into your own order
-• Long-press OK in live TV opens the options
+• Turning subtitles off now really stops them
+• Match mode panel works with the remote (arrows switch tabs, down scrolls)
