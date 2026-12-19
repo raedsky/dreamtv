@@ -1,3 +1,4 @@
+• Stabile Fernbedienungs-Navigation in Downloads
 • 10 Sekunden vor/zurück mit den Pfeilen
 • Pakete und Sender selbst sortieren
 • Langes Drücken auf OK im Live-TV öffnet die Optionen

@@ -1,3 +1,4 @@
+• İndirilenler'de kumanda ile gezinme artık sabit
 • Oklarla 10 saniye ileri/geri
 • Paketleri ve kanalları istediğiniz gibi sıralayın
 • Canlı yayında OK'a uzun basınca seçenekler açılır

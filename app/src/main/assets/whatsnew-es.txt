@@ -1,3 +1,4 @@
+• Navegación con el mando estable en Descargas
 • Avanza/retrocede 10 s con las flechas
 • Ordena paquetes y canales a tu gusto
 • Mantén OK en directo para abrir opciones

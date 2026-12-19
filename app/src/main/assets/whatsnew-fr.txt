@@ -1,3 +1,4 @@
+• Navigation à la télécommande stable dans Téléchargements
 • Avance/recul de 10 s avec les flèches
 • Déplacez bouquets et chaînes dans votre ordre
 • Appui long sur OK en direct : options

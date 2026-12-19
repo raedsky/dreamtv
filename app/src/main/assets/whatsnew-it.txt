@@ -1,3 +1,4 @@
+• Navigazione col telecomando stabile in Download
 • Avanti/indietro di 10 s con le frecce
 • Ordina pacchetti e canali come vuoi
 • Tieni premuto OK in diretta per le opzioni

@@ -100,7 +100,7 @@ class DownloadsActivity : BaseActivity() {
         // زر تغيير مكان التنزيل (يظهر لما يكون فيه فلاش/هارد موصول)
         locBtn = TextView(this).apply {
             setTextColor(Color.WHITE); textSize = 14f; setPadding(px(14), px(8), px(14), px(8))
-            background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = px(10).toFloat(); setColor(0x33FFFFFF) }
+            background = ThemeUi.row(context)
             isFocusable = true; isClickable = true
             setOnClickListener { DownloadUi.chooseLocation(this@DownloadsActivity) { showHint() } }
         }
@@ -113,7 +113,8 @@ class DownloadsActivity : BaseActivity() {
         root.addView(empty)
         list = RecyclerView(this).apply {
             layoutManager = LinearLayoutManager(this@DownloadsActivity)
-            adapter = Adapter()
+            itemAnimator = null
+            adapter = Adapter().apply { setHasStableIds(true) }
         }
         root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
@@ -125,10 +126,29 @@ class DownloadsActivity : BaseActivity() {
 
     private fun refresh() {
         val firstLoad = items.isEmpty()
+        val old = items
         items = Downloads.list(this)
         empty.visibility = if (items.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+        if (!firstLoad && old.map { it.key } == items.map { it.key }) {
+            // نفس القائمة: نحدّث النسبة في الصفوف الظاهرة بدون ما نعيد بناءها (عشان التركيز ما يضيع مع الريموت)
+            for (i in 0 until list.childCount) {
+                val h = list.getChildViewHolder(list.getChildAt(i)) as? VH ?: continue
+                val pos = h.bindingAdapterPosition
+                if (pos in items.indices) h.bind(items[pos])
+            }
+            return
+        }
+        // القائمة تغيّرت (تنزيل جديد/حذف): نعيد البناء ونرجّع التركيز لنفس العنصر
+        val focusedKey = list.focusedChild?.let { list.getChildAdapterPosition(it) }?.let { old.getOrNull(it)?.key }
         list.adapter?.notifyDataSetChanged()
-        if (firstLoad && items.isNotEmpty()) list.post { list.getChildAt(0)?.requestFocus() }
+        if (items.isEmpty()) return
+        list.post {
+            val idx = items.indexOfFirst { it.key == focusedKey }
+            when {
+                idx >= 0 -> { list.scrollToPosition(idx); list.post { list.findViewHolderForAdapterPosition(idx)?.itemView?.requestFocus() } }
+                firstLoad || focusedKey != null -> list.getChildAt(0)?.requestFocus()
+            }
+        }
     }
 
     private fun open(it: Downloads.Item) {
@@ -158,6 +178,7 @@ class DownloadsActivity : BaseActivity() {
 
     private inner class Adapter : RecyclerView.Adapter<VH>() {
         override fun getItemCount() = items.size
+        override fun getItemId(position: Int) = items[position].key.hashCode().toLong()
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(parent)
         override fun onBindViewHolder(h: VH, position: Int) = h.bind(items[position])
     }
